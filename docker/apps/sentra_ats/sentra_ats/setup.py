@@ -714,13 +714,14 @@ def setup_default_settings():
 	"""Inisialisasi nilai awal Background Check Settings."""
 	if not frappe.db.exists("DocType", "Background Check Settings"):
 		return
+	# Tavily is the only provider offered. Written directly: a full save re-validates the page fetching
+	# switches and fails on a site whose risk was never acknowledged, which would abort the migrate.
+	if frappe.db.get_single_value("Background Check Settings", "search_provider") != "Tavily":
+		frappe.db.set_single_value("Background Check Settings", "search_provider", "Tavily")
 	settings = frappe.get_single("Background Check Settings")
 	dirty = False
 	if not settings.retention_days:
 		settings.retention_days = 90
-		dirty = True
-	if settings.search_provider != "Tavily":  # the only search provider offered
-		settings.search_provider = "Tavily"
 		dirty = True
 	if not settings.min_match_confidence:
 		settings.min_match_confidence = 50
