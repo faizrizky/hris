@@ -173,3 +173,68 @@
 		flex-shrink: 0;
 	}
 }
+
+/* Risk banner above the form. The dot carries the risk colour; the text stays readable in both modes. */
+.form-message:has(> .bgc-banner) {
+	padding: 14px 16px;
+	background: var(--card-bg);
+}
+
+.bgc-banner {
+	--bgc-risk: var(--surface-gray-7);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	color: var(--ink-gray-7);
+}
+
+.bgc-banner[data-theme-risk="green"] {
+	--bgc-risk: var(--surface-green-7);
+}
+
+.bgc-banner[data-theme-risk="amber"] {
+	--bgc-risk: var(--surface-amber-7);
+}
+
+.bgc-banner[data-theme-risk="red"] {
+	--bgc-risk: var(--surface-red-7);
+}
+
+.bgc-banner[data-theme-risk="violet"] {
+	--bgc-risk: var(--surface-violet-7);
+}
+
+.bgc-banner-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+.bgc-banner-title {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--ink-gray-9);
+}
+
+.bgc-banner-title::before {
+	content: "";
+	flex-shrink: 0;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--bgc-risk);
+}
+
+.bgc-banner-text {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+	font-size: 14px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}

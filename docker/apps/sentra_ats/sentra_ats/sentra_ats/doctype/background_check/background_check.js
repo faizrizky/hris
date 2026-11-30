@@ -144,71 +144,41 @@ frappe.ui.form.on("Background Check", {
 
 	render_banner(frm) {
 		if (frm.is_new()) return;
+		const fp = bgc_footprint;
+		// empty until a check has run: do not present an unchecked candidate as low risk
+		const risk = frm.doc.risk_level_final || frm.doc.risk_level_auto || "Not assessed";
+		const is_final = !!frm.doc.risk_level_final;
+		const risk_theme =
+			{ ...fp.severity_theme, "Needs verification": "violet", "Perlu verifikasi": "violet", Low: "green", Rendah: "green" }[risk] || "gray";
+		const status_theme = { Done: "green", Failed: "red", Crawling: "blue", Queued: "blue" }[frm.doc.status] || "gray";
+		const consent_theme = { Granted: "green", Pending: "amber" }[frm.doc.consent_status] || "red";
 
-		let risk = frm.doc.risk_level_final || frm.doc.risk_level_auto || "Low";
-		let color_map = {
-			"High": { bg: "#fff5f5", border: "#e53e3e", text: "#9b2c2c" },
-			"Tinggi": { bg: "#fff5f5", border: "#e53e3e", text: "#9b2c2c" },
-			"Needs verification": { bg: "#faf5ff", border: "#805ad5", text: "#553c9a" },
-			"Perlu verifikasi": { bg: "#faf5ff", border: "#805ad5", text: "#553c9a" },
-			"Medium": { bg: "#fffaf0", border: "#dd6b20", text: "#9c4221" },
-			"Sedang": { bg: "#fffaf0", border: "#dd6b20", text: "#9c4221" },
-			"Low": { bg: "#f0fff4", border: "#38a169", text: "#22543d" },
-			"Rendah": { bg: "#f0fff4", border: "#38a169", text: "#22543d" }
-		};
-
-		let style = color_map[risk] || color_map["Low"];
-		let is_final = !!frm.doc.risk_level_final;
-		let badge_text = is_final ? __("Final HR Decision") : __("Automated Indication");
-
-		let html = `
-			<div class="bgc-banner" style="
-				background-color: ${style.bg};
-				border-left: 6px solid ${style.border};
-				padding: 16px 20px;
-				margin-bottom: 20px;
-				border-radius: 6px;
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-			">
-				<div>
-					<div style="display: flex; align-items: center; gap: 10px;">
-						<span style="font-size: 1.25rem; font-weight: 700; color: ${style.text};">
-							${__("Risk Level")}: ${__(risk)}
-						</span>
-						<span class="badge ${is_final ? 'badge-primary' : 'badge-default'}" style="font-size: 0.75rem;">
-							${badge_text}
-						</span>
-						<span class="badge badge-info" style="font-size: 0.75rem;">
-							${__("Status")}: ${__(frm.doc.status)}
-						</span>
-					</div>
-					${["Queued", "Crawling"].includes(frm.doc.status) ? `
-					<div class="bgc-progress" style="margin-top: 6px; color: #2b6cb0; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;">
-						<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-						<span class="bgc-progress-text">${frappe.utils.escape_html(frm.doc.progress_message || __("Waiting for the background worker..."))}</span>
-					</div>
-					<div style="margin-top: 2px; color: #718096; font-size: 0.8rem;">${__("Results appear below as soon as each source or account is finished.")}</div>` : `
-					<div style="margin-top: 6px; color: #4a5568; font-size: 0.9rem;">
-						${frm.doc.summary_auto || __("Screening has not been executed or no findings recorded.")}
-					</div>`}
-					${frm.doc.hr_conclusion ? `<div style="margin-top: 4px; font-weight: 600; color: #2d3748; font-size: 0.85rem;">${__("HR Conclusion")}: ${frm.doc.hr_conclusion}</div>` : ""}
+		const body = ["Queued", "Crawling"].includes(frm.doc.status)
+			? `<div class="bgc-banner-text">
+					<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+					<span class="bgc-progress-text">${fp.esc(frm.doc.progress_message || __("Waiting for the background worker..."))}</span>
 				</div>
-				<div style="text-align: right; min-width: 140px;">
-					<div style="font-size: 0.8rem; text-transform: uppercase; color: #718096;">
-						${__("Consent Status")}
-					</div>
-					<div style="font-weight: 700; color: ${frm.doc.consent_status === 'Granted' ? '#38a169' : '#e53e3e'}; font-size: 1.1rem; margin-top: 2px;">
-						${__(frm.doc.consent_status)}
-					</div>
-				</div>
+				<div class="bgc-fp-note">${fp.esc(__("Results appear below as soon as each source or account is finished."))}</div>`
+			: `<div class="bgc-banner-text">${fp.esc(frm.doc.summary_auto || __("Screening has not been executed or no findings recorded."))}</div>`;
+
+		const html = `<div class="bgc-banner" data-theme-risk="${risk_theme}">
+			<div class="bgc-banner-head">
+				<span class="bgc-banner-title">${fp.esc(__("Risk Level"))}: ${fp.esc(__(risk))}</span>
+				<span class="bgc-fp-badges">
+					${risk === "Not assessed" ? "" : fp.badge(is_final ? __("Final HR Decision") : __("Automated Indication"), is_final ? "blue" : "gray")}
+					${fp.badge(`${__("Status")}: ${__(frm.doc.status)}`, status_theme)}
+					${fp.badge(`${__("Consent Status")}: ${__(frm.doc.consent_status)}`, consent_theme)}
+				</span>
 			</div>
-		`;
+			${body}
+			${frm.doc.hr_conclusion
+				? `<div class="bgc-banner-text"><strong>${fp.esc(__("HR Conclusion"))}:</strong> <span>${fp.esc(frm.doc.hr_conclusion)}</span></div>`
+				: ""}
+		</div>`;
 
 		frm.dashboard.clear_headline();
 		// permanent = true: banner status tidak punya tombol close
-		frm.dashboard.set_headline(html, "blue", true);
+		frm.dashboard.set_headline(html, "white", true);
 	},
 
 	setup_realtime_listener(frm) {
