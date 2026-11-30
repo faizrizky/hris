@@ -148,7 +148,6 @@
    "default": "0",
    "fieldname": "passed",
    "fieldtype": "Check",
-   "in_list_view": 1,
    "label": "Passed",
    "read_only": 1
   },
@@ -262,6 +261,7 @@
   {
    "fieldname": "needs_hr_review",
    "fieldtype": "Check",
+   "in_list_view": 1,
    "label": "Needs HR Review",
    "read_only": 1
   },
@@ -324,7 +324,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-03 00:00:00.000000",
+ "modified": "2026-12-01 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sentra ATS",
  "name": "Resume Screening",
