@@ -172,7 +172,7 @@ frappe.ui.form.on("Background Check", {
 			</div>
 			${body}
 			${frm.doc.hr_conclusion
-				? `<div class="bgc-banner-text"><strong>${fp.esc(__("HR Conclusion"))}:</strong> <span>${fp.esc(frm.doc.hr_conclusion)}</span></div>`
+				? `<blockquote class="bgc-fp-quote"><span>${fp.esc(__("HR Conclusion"))}</span>${fp.esc(frm.doc.hr_conclusion)}</blockquote>`
 				: ""}
 		</div>`;
 

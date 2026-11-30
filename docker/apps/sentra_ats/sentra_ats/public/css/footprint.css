@@ -238,3 +238,13 @@
 	line-height: 1.5;
 	overflow-wrap: anywhere;
 }
+
+.bgc-banner .bgc-fp-quote {
+	margin: 2px 0 0;
+	font-size: 14px;
+	color: var(--ink-gray-8);
+}
+
+.bgc-banner .bgc-fp-quote span {
+	font-size: 12px;
+}
