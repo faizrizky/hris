@@ -719,6 +719,9 @@ def setup_default_settings():
 	if not settings.retention_days:
 		settings.retention_days = 90
 		dirty = True
+	if settings.search_provider != "Tavily":  # the only search provider offered
+		settings.search_provider = "Tavily"
+		dirty = True
 	if not settings.min_match_confidence:
 		settings.min_match_confidence = 50
 		dirty = True

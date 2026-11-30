@@ -28,16 +28,11 @@
   "rate_limit_per_minute",
   "retention_days",
   "social_lookback_months",
+  "export_max_mb",
   "tab_providers",
   "section_web_search",
   "search_provider",
   "search_api_key",
-  "section_break_providers",
-  "x_api_key",
-  "youtube_api_key",
-  "column_break_cred",
-  "github_token",
-  "export_max_mb",
   "tab_page_fetching",
   "section_break_fetch_mode",
   "fetch_respect_robots",
@@ -210,59 +205,35 @@
    "label": "Social Lookback Months"
   },
   {
-   "fieldname": "tab_providers",
-   "fieldtype": "Tab Break",
-   "label": "Providers"
-  },
-  {
-   "description": "Select and configure web search API credentials for public search queries.",
-   "fieldname": "section_web_search",
-   "fieldtype": "Section Break",
-   "label": "Web Search Provider"
-  },
-  {
-   "default": "Mock",
-   "fieldname": "search_provider",
-   "fieldtype": "Select",
-   "label": "Web Search Provider",
-   "options": "Mock\nBrave\nGoogle\nSerpAPI"
-  },
-  {
-   "fieldname": "search_api_key",
-   "fieldtype": "Password",
-   "label": "Search API Key"
-  },
-  {
-   "description": "Official API keys for platform-specific data providers.",
-   "fieldname": "section_break_providers",
-   "fieldtype": "Section Break",
-   "label": "Platform API Credentials"
-  },
-  {
-   "fieldname": "x_api_key",
-   "fieldtype": "Password",
-   "label": "X (Twitter) API Key"
-  },
-  {
-   "fieldname": "youtube_api_key",
-   "fieldtype": "Password",
-   "label": "YouTube Data API Key"
-  },
-  {
-   "fieldname": "column_break_cred",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "github_token",
-   "fieldtype": "Password",
-   "label": "GitHub Personal Access Token"
-  },
-  {
    "default": "100",
    "description": "Maximum allowed file size for candidate data export packages in megabytes.",
    "fieldname": "export_max_mb",
    "fieldtype": "Int",
    "label": "Max Candidate Export Size (MB)"
+  },
+  {
+   "fieldname": "tab_providers",
+   "fieldtype": "Tab Break",
+   "label": "Providers"
+  },
+  {
+   "description": "Tavily API key used to search articles and files by candidate name.",
+   "fieldname": "section_web_search",
+   "fieldtype": "Section Break",
+   "label": "Web Search Provider"
+  },
+  {
+   "default": "Tavily",
+   "fieldname": "search_provider",
+   "fieldtype": "Select",
+   "label": "Web Search Provider",
+   "options": "Tavily",
+   "description": "Tavily searches articles and files by candidate name. Turn off Use Mock Provider to use it."
+  },
+  {
+   "fieldname": "search_api_key",
+   "fieldtype": "Password",
+   "label": "Search API Key"
   },
   {
    "fieldname": "tab_page_fetching",
@@ -458,7 +429,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-01 13:00:00.000000",
+ "modified": "2026-12-01 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sentra ATS",
  "name": "Background Check Settings",

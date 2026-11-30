@@ -5591,3 +5591,8 @@ Not assessed,Belum dinilai
 "Runs the real crawler on one social account (profile and posts) without creating a Background Check. Nothing is saved.",Menjalankan crawler asli pada satu akun media sosial (profil dan postingan) tanpa membuat Background Check. Tidak ada yang disimpan.
 Comment Count,Jumlah Komentar
 "{0} @{1}: comment totals read for {2} posts","{0} @{1}: jumlah komentar terbaca untuk {2} postingan"
+Search quota is used up for this month.,Kuota pencarian bulan ini sudah habis.
+Search request failed (HTTP {0}).,Permintaan pencarian gagal (HTTP {0}).
+Tavily searches articles and files by candidate name. Turn off Use Mock Provider to use it.,Tavily mencari artikel dan berkas dari nama kandidat. Matikan Use Mock Provider untuk memakainya.
+Tavily,Tavily
+Tavily API key used to search articles and files by candidate name.,Kunci API Tavily untuk mencari artikel dan berkas dari nama kandidat.

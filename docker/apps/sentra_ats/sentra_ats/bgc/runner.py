@@ -312,37 +312,25 @@ def _run_all_sources(bgc_name: str) -> None:
 					run_row.error_params = "{}"
 				run_row.status = "Done"
 
-			elif source_name == "Article":
-				if is_mock:
-					candidate_data["source"] = "Article"
-					provider = WebSearchProvider()
-					findings = provider.run(candidate_data)
+			elif source_name in ("Article", "File"):
+				search_key = None
+				if not is_mock and settings.search_provider == "Tavily":
+					search_key = settings.get_password("search_api_key", raise_exception=False)
+				if is_mock or search_key:
+					candidate_data["source"] = source_name
+					provider = WebSearchProvider(
+						provider_type="Mock" if is_mock else "Tavily",
+						api_key=search_key,
+						blocked_domains=getattr(fetch_config, "blocked_domains", None),
+					)
+					findings = provider.run(candidate_data, {"max_results_per_source": settings.max_results_per_source})
 					_save_findings(bgc.name, findings)
 					run_row.items_found = len(findings)
-					run_row.fetch_mode_used = "mock"
+					run_row.fetch_mode_used = "mock" if is_mock else "tavily"
 					run_row.robots_ignored_count = 0
 					run_row.status = "Done"
 				else:
 					# Bila mock_provider=0 dan belum dikonfigurasi, tandai Skipped
-					run_row.status = "Skipped"
-					run_row.error = _("Search provider not configured.")
-					run_row.error_template = "Search provider not configured."
-					run_row.error_params = "{}"
-					run_row.items_found = 0
-					run_row.fetch_mode_used = ""
-					run_row.robots_ignored_count = 0
-
-			elif source_name == "File":
-				if is_mock:
-					candidate_data["source"] = "File"
-					provider = WebSearchProvider()
-					findings = provider.run(candidate_data)
-					_save_findings(bgc.name, findings)
-					run_row.items_found = len(findings)
-					run_row.fetch_mode_used = "mock"
-					run_row.robots_ignored_count = 0
-					run_row.status = "Done"
-				else:
 					run_row.status = "Skipped"
 					run_row.error = _("Search provider not configured.")
 					run_row.error_template = "Search provider not configured."
