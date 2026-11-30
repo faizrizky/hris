@@ -47,6 +47,7 @@ class FindingData:
 	evidence_excerpt: str = ""
 	provenance: str = "Crawled"
 	media_type: str = ""
+	comment_count: int | str | None = None  # total shown by the platform under a post
 
 	def as_dict(self) -> dict[str, Any]:
 		return {k: v for k, v in self.__dict__.items() if v is not None}

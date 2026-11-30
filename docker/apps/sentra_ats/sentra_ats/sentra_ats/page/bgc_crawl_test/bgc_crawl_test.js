@@ -66,7 +66,6 @@ class BgcCrawlTest {
 		if (a.platform) this.$(".ct-platform").val(a.platform);
 		if (a.username) this.$(".ct-username").val(a.username);
 		if (a.max_posts != null) this.$(".ct-max-posts").val(a.max_posts);
-		if (a.max_comments != null) this.$(".ct-max-comments").val(a.max_comments);
 		if (a.lookback_months != null) this.$(".ct-lookback").val(a.lookback_months);
 		this.$(".ct-consent").prop("checked", true);
 		this.state = s;
@@ -80,7 +79,7 @@ class BgcCrawlTest {
 	render_form() {
 		this.page.main.html(`
 			<div class="bgc-ct">
-				<p class="text-muted" style="max-width: 760px;">${__("Runs the real crawler on one social account (profile, posts and the candidate's own comments) without creating a Background Check. Nothing is saved.")}</p>
+				<p class="text-muted" style="max-width: 760px;">${__("Runs the real crawler on one social account (profile and posts) without creating a Background Check. Nothing is saved.")}</p>
 				<div class="ct-card">
 					<div class="ct-grid">
 						<div>
@@ -95,7 +94,6 @@ class BgcCrawlTest {
 					</div>
 					<div class="ct-grid-3">
 						<div><label class="ct-label">${__("Max posts")}</label><input type="number" min="1" class="form-control ct-max-posts"></div>
-						<div><label class="ct-label">${__("Max comments")}</label><input type="number" min="0" class="form-control ct-max-comments"></div>
 						<div><label class="ct-label">${__("Lookback months")}</label><input type="number" min="0" class="form-control ct-lookback"><div class="ct-hint">${__("0 = no limit")}</div></div>
 					</div>
 					<label class="ct-check"><input type="checkbox" class="ct-consent"> ${__("I own this account or have the owner's permission")}</label>
@@ -113,7 +111,6 @@ class BgcCrawlTest {
 	apply_defaults(d) {
 		this.$(".ct-platform").html(d.platforms.map((p) => `<option value="${this.esc(p)}">${this.esc(p)}</option>`).join(""));
 		this.$(".ct-max-posts").val(d.max_posts);
-		this.$(".ct-max-comments").val(d.max_comments);
 		this.$(".ct-lookback").val(d.lookback_months);
 		const rows = (d.crawler_accounts || []).map(
 			(a) => `${this.esc(a.platform)}: ${this.esc(a.status)}${a.enabled && a.risk_acknowledged ? "" : " (" + __("disabled or risk not acknowledged") + ")"}`
@@ -139,7 +136,6 @@ class BgcCrawlTest {
 				username: username,
 				consent_acknowledged: this.$(".ct-consent").is(":checked") ? 1 : 0,
 				max_posts: this.$(".ct-max-posts").val(),
-				max_comments: this.$(".ct-max-comments").val(),
 				lookback_months: this.$(".ct-lookback").val(),
 			})
 			.then((r) => {
@@ -207,7 +203,6 @@ class BgcCrawlTest {
 		const color = { Done: "green", Failed: "red", Running: "blue", Queued: "orange", Cancelling: "orange", Cancelled: "gray", Expired: "gray" }[s.status] || "gray";
 		const active = ["Queued", "Running", "Cancelling"].includes(s.status);
 		const posts = res.posts || [];
-		const comments = res.comments || [];
 		const finished = ["Done", "Failed", "Cancelled"].includes(s.status);
 		const log = (s.log || [])
 			.map((l) => `<div><span class="text-muted">${l.t}s</span> ${this.esc(l.message)}</div>`)
@@ -244,20 +239,13 @@ class BgcCrawlTest {
 			${s.result ? `
 			${this.toneSummary(res.tone_summary)}
 			<div class="ct-card">
-				<div class="ct-tabs">
-					<button type="button" class="ct-tab ${this.tab === "posts" ? "active" : ""}" data-tab="posts">${__("Posts")} (${posts.length})</button>
-					<button type="button" class="ct-tab ${this.tab === "comments" ? "active" : ""}" data-tab="comments">${__("Comments written by the candidate")} (${comments.length})</button>
-				</div>
-				${this.tab === "posts" ? this.rows(posts, __("No posts found")) : this.rows(comments, __("No comments written by the candidate were found."))}
+				<div class="mb-2"><b>${__("Posts")} (${posts.length})</b></div>
+				${this.rows(posts, __("No posts found"))}
 			</div>` : ""}
 			<details class="ct-card" ${finished ? "" : "open"}><summary>${__("Log")}</summary><div class="ct-log">${log || "-"}</div></details>
 		`);
 		this.$(".ct-cancel").on("click", () => {
 			frappe.xcall("sentra_ats.bgc.crawl_test.cancel_crawl_test", { test_id: this.test_id }).then(() => this.poll());
-		});
-		this.$(".ct-tab").on("click", (e) => {
-			this.tab = $(e.currentTarget).data("tab");
-			this.render();
 		});
 		if (finished && !this._scrolled) {
 			this._scrolled = true;

@@ -326,9 +326,8 @@ def test_social_public_provider_mock_mode():
 	assert res["status"] == "Success"
 	assert res["mode_used"] == "mock"
 	assert len(res["posts"]) == 1
-	assert len(res["comments"]) == 1
+	assert res["comments"] == []  # comments are not collected
 	assert res["posts"][0]["finding_type"] == "Post"
-	assert res["comments"][0]["finding_type"] == "Comment"
 
 
 def test_social_public_provider_enforces_limits():
@@ -695,3 +694,10 @@ def test_complete_login_session_is_returned_as_is():
 		res = SocialPublicProvider(config=FetchConfig(use_login_session=True)).crawl_account(
 			DummyBGC(), DummyAccount("LinkedIn", "bill"))
 	assert res is session and not fetch.called
+
+
+def test_instagram_comment_total_from_post_page():
+	adapter = get_social_adapter("Instagram")
+	page = '<meta property="og:description" content="1,204 likes, 18 comments - name on December 25, 2017: &quot;x&quot;" />'
+	assert adapter.comment_total(page) == "18"
+	assert adapter.comment_total('<meta property="og:description" content="99 comments in the caption" />') is None

@@ -41,6 +41,7 @@
   "tab_page_fetching",
   "section_break_fetch_mode",
   "fetch_respect_robots",
+  "fetch_auto_escalate",
   "fetch_identity",
   "fetch_user_agent",
   "column_break_fetch_mode",
@@ -167,14 +168,16 @@
    "description": "Limit candidate comments collected per candidate account.",
    "fieldname": "social_max_comments",
    "fieldtype": "Int",
-   "label": "Social Max Comments"
+   "label": "Social Max Comments",
+   "hidden": 1
   },
   {
    "default": "40",
    "description": "Facebook with a crawler account: how many of the candidate's posts that have comments are opened to look for the candidate's own comments. Higher finds more comments but each post adds a few seconds and more activity on the crawler account.",
    "fieldname": "social_max_comment_posts",
    "fieldtype": "Int",
-   "label": "Max Posts Checked for Comments"
+   "label": "Max Posts Checked for Comments",
+   "hidden": 1
   },
   {
    "default": "0",
@@ -455,7 +458,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-10-21 00:00:00.000000",
+ "modified": "2026-12-01 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sentra ATS",
  "name": "Background Check Settings",

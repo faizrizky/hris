@@ -300,16 +300,15 @@ frappe.ui.form.on("Background Check", {
 
 		fp.load(frm, (data) => {
 			const posts = data.post_findings || [];
-			const comments = data.comment_findings || [];
-			const all = [...posts, ...comments];
 			const container = frm.fields_dict.account_findings_html.$wrapper;
-			if (!all.length) {
-				container.html(fp.empty(__("No public posts or comments found for candidate accounts.")));
+			if (!posts.length) {
+				container.html(fp.empty(__("No public posts found for candidate accounts.")));
 				return;
 			}
 
 			const card = (item) => {
 				const risky = item.category === "Risky";
+				const comments = item.comment_count; // empty when the platform did not show it
 				return fp.card(item, {
 					risky,
 					badges: [
@@ -322,61 +321,35 @@ frappe.ui.form.on("Background Check", {
 					body: `<p class="bgc-fp-text">${fp.esc(item.snippet)}</p>
 						${risky ? `<div class="bgc-fp-risk">${fp.esc(__("Risk Indicator"))}: ${fp.esc(item.risk_flags || "-")}</div>` : ""}`,
 					foot: `<span>${fp.esc(fp.date(item.published_on))}</span>
+						${comments === null || comments === undefined || comments === "" ? "" : `<span>${fp.esc(__("{0} comments", [comments]))}</span>`}
 						<span class="bgc-fp-actions">${fp.link(item.url, __("Open on platform"))}</span>`,
 				});
 			};
 
-			const pane = (id, items, none, filtered) => `
-				<div class="bgc-fp-list" data-pane="${id}" ${id === "posts" ? "" : "hidden"}>
-					${items.length ? items.map(card).join("") : fp.empty(none)}
-					${fp.empty(filtered, "bgc-filter-empty")}
-				</div>`;
-			const tab = (id, label, items) => `
-				<button type="button" data-bgc-pane="${id}" aria-pressed="${id === "posts"}">
-					${fp.esc(label)} <span class="bgc-count">${items.length}</span>
-				</button>`;
-			const platforms = new Map(all.filter((i) => i.account).map((i) => [i.account, i.account_label || i.account]));
+			const platforms = new Map(posts.filter((i) => i.account).map((i) => [i.account, i.account_label || i.account]));
 			const options = [...platforms].map(([id, label]) => `<option value="${fp.esc(id)}">${fp.esc(label)}</option>`);
 
 			container.html(`<div class="bgc-fp">
 				<div class="bgc-fp-toolbar">
-					<div class="bgc-fp-tabs">${tab("posts", __("Posts"), posts)}${tab("comments", __("Comments"), comments)}</div>
 					${fp.select(
 						"filter-account-platform",
 						__("Filter Platform"),
 						`<option value="">${fp.esc(__("All Platforms"))}</option>${options.join("")}`
 					)}
 				</div>
-				${pane("posts", posts, __("No public posts found for candidate accounts."), __("No posts found for this platform."))}
-				${pane(
-					"comments",
-					comments,
-					__("No comments written by the candidate were found."),
-					__("No comments written by the candidate were found on this platform. Without a crawler account, platforms do not expose comments.")
-				)}
+				<div class="bgc-fp-list">
+					${posts.map(card).join("")}
+					${fp.empty(__("No posts found for this platform."), "bgc-filter-empty")}
+				</div>
 			</div>`);
 
-			container.find("[data-bgc-pane]").on("click", function () {
-				const id = $(this).data("bgc-pane");
-				container.find("[data-bgc-pane]").each(function () {
-					$(this).attr("aria-pressed", String($(this).data("bgc-pane") === id));
-				});
-				container.find("[data-pane]").each(function () {
-					this.hidden = $(this).data("pane") !== id;
-				});
-			});
-
-			// Counts and empty state follow the filter; otherwise "Comments 26" shows next to an empty list
 			container.find(".filter-account-platform").on("change", function () {
 				const selected = $(this).val();
-				container.find("[data-pane]").each(function () {
-					const cards = $(this).find(".finding-card");
-					const shown = cards.filter((_i, el) => !selected || el.dataset.account === selected);
-					cards.hide();
-					shown.show();
-					container.find(`[data-bgc-pane="${$(this).data("pane")}"] .bgc-count`).text(shown.length);
-					$(this).find(".bgc-filter-empty").prop("hidden", !cards.length || shown.length > 0);
-				});
+				const cards = container.find(".finding-card");
+				const shown = cards.filter((_i, el) => !selected || el.dataset.account === selected);
+				cards.hide();
+				shown.show();
+				container.find(".bgc-filter-empty").prop("hidden", shown.length > 0);
 			});
 			fp.bind_verdicts(frm, container);
 		});

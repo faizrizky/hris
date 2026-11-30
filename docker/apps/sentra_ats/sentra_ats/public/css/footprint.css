@@ -131,29 +131,6 @@
 	pointer-events: none;
 }
 
-.bgc-fp-tabs {
-	display: inline-flex;
-	gap: 2px;
-	padding: 2px;
-	background: var(--surface-gray-2);
-	border-radius: 8px;
-}
-
-.bgc-fp-tabs button {
-	padding: 4px 12px;
-	border: 0;
-	border-radius: 6px;
-	background: transparent;
-	font-size: 13px;
-	color: var(--ink-gray-6);
-}
-
-.bgc-fp-tabs button[aria-pressed="true"] {
-	background: var(--surface-gray-4);
-	color: var(--ink-gray-9);
-	font-weight: 500;
-}
-
 .bgc-fp-empty {
 	padding: 28px 16px;
 	border: 1px dashed var(--border-color);
@@ -272,10 +249,27 @@
 	align-items: flex-end;
 }
 
+.rs-banner-score {
+	margin-left: auto;
+}
+
 .rs-banner-score strong {
-	font-size: 30px;
-	line-height: 1.1;
+	font-size: 48px;
+	font-weight: 700;
+	line-height: 1;
 	color: var(--ink-gray-9);
+}
+
+.bgc-banner[data-theme-risk="green"] .rs-banner-score strong {
+	color: var(--ink-green-8);
+}
+
+.bgc-banner[data-theme-risk="amber"] .rs-banner-score strong {
+	color: var(--ink-amber-8);
+}
+
+.bgc-banner[data-theme-risk="red"] .rs-banner-score strong {
+	color: var(--ink-red-8);
 }
 
 .rs-banner-score span {

@@ -68,7 +68,8 @@ def post_from_node(n: dict[str, Any], username: str) -> dict[str, Any] | None:
 		"published_on": ts_to_str(taken),
 		"url": f"{BASE}/p/{code}/",
 		"media_type": MEDIA_TYPES.get(n.get("media_type"), "Photo"),
-		"comment_count": int(n.get("comment_count") or 0),
+		# None when the page does not say: showing 0 would be a claim
+		"comment_count": None if n.get("comment_count") is None else int(n["comment_count"]),
 		"_taken_at": taken,
 		"_pinned": bool(n.get("timeline_pinned_user_ids")),
 	}

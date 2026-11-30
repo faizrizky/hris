@@ -19,6 +19,10 @@ from sentra_ats.bgc.providers.base import BaseProvider
 from sentra_ats.bgc.providers.social import get_social_adapter
 
 
+# shortcut: one extra page per post, so only the first ones; raise it if rate limits allow
+COMMENT_TOTAL_PAGES = 30
+
+
 class SocialPublicProvider(BaseProvider):
 	name: str = "SocialPublicProvider"
 
@@ -47,6 +51,7 @@ class SocialPublicProvider(BaseProvider):
 		"""
 		# 1. Penjaga persetujuan kandidat terpusat (Spesifikasi 3.1 & 3b)
 		assert_social_consent(bgc, account)
+		max_comments = 0  # comments are not collected; each post carries the total the platform shows
 
 		platform_name = getattr(account, "platform", "") or (account.get("platform", "") if isinstance(account, dict) else "")
 		username = getattr(account, "username", "") or (account.get("username", "") if isinstance(account, dict) else "")
@@ -94,19 +99,7 @@ class SocialPublicProvider(BaseProvider):
 						"platform": platform_name,
 					}
 				],
-				"comments": [
-					{
-						"finding_type": "Comment",
-						"snippet": "Thank you @[user] for the insightful perspective on software engineering!",
-						"published_on": str(now_datetime()),
-						"url": f"{profile_url}/p/1#c1",
-						"media_type": "Text",
-						"provenance": "Crawled",
-						"is_reply": True,
-						"account": getattr(account, "name", "") if hasattr(account, "name") else "",
-						"platform": platform_name,
-					}
-				],
+				"comments": [],
 			}
 
 		# 2. Ambil halaman web dengan eskalasi mode
@@ -208,38 +201,17 @@ class SocialPublicProvider(BaseProvider):
 			p_copy["platform"] = platform_name
 			posts.append(p_copy)
 
-		# 5. Ekstrak komentar yang ditulis kandidat sendiri
-		raw_comments, comment_limitation = adapter.extract_candidate_comments(fetch_res.body, clean_user, url=fetch_res.url)
-		# LinkedIn tanpa login: komentar hanya ada di halaman tiap post publik (±10 komentar teratas per post)
-		if platform_name == "LinkedIn" and raw_fetch_fn is None and int(max_comments or 0) > 0:
-			for p in [p for p in posts if "/posts/" in (p.get("url") or "")]:
-				if len(raw_comments) >= int(max_comments):
-					break
+		# Without login the profile page has no comment totals; each Instagram post page shows its own
+		if platform_name == "Instagram" and raw_fetch_fn is None:
+			missing = [p for p in posts if p.get("comment_count") is None and p.get("url")]
+			for i, p in enumerate(missing[:COMMENT_TOTAL_PAGES], 1):
 				try:
 					page_res = bgc_fetch.fetch(p["url"], config=cfg)
 				except Exception:
 					continue
-				raw_comments.extend(adapter.post_page_comments(page_res.body, clean_user, url=p["url"]))
-			comment_limitation = _("Only the candidate's replies among the top comments of their recent public posts (no login).")
-		comments: list[dict[str, Any]] = []
-		for c in raw_comments:
-			if len(comments) >= int(max_comments or 200):
-				break
-			pub = c.get("published_on")
-			if pub and earliest_date:
-				try:
-					from frappe.utils import get_datetime
-					if get_datetime(pub) < get_datetime(earliest_date):
-						continue
-				except Exception:
-					pass
-			c_copy = dict(c)
-			c_copy["finding_type"] = "Comment"
-			c_copy["provenance"] = provenance
-			c_copy["account"] = getattr(account, "name", "") if hasattr(account, "name") else ""
-			c_copy["platform"] = platform_name
-			c_copy["is_reply"] = True
-			comments.append(c_copy)
+				p["comment_count"] = adapter.comment_total(page_res.body)
+				if progress and i % 5 == 0:
+					progress(_("{0} @{1}: comment totals read for {2} posts").format(platform_name, clean_user, i))
 
 		return {
 			"status": parsed.get("status", "Success"),
@@ -255,9 +227,9 @@ class SocialPublicProvider(BaseProvider):
 			"mode_used": fetch_res.mode_used,
 			"crawler_account": crawler_account_label if has_session else None,
 			"provenance": provenance,
-			"comment_limitation": comment_limitation,
+			"comment_limitation": None,
 			"posts": posts,
-			"comments": comments,
+			"comments": [],
 		}
 
 	def _crawl_via_api(
@@ -371,10 +343,9 @@ class SocialPublicProvider(BaseProvider):
 			if not p.get("snippet"):
 				p["snippet"] = _("(post without caption)")
 			p.update(finding_type="Post", provenance="Crawled (session)", account=account_name, platform=platform)
-		for c in result["comments"]:
-			c.update(finding_type="Comment", provenance="Crawled (session)", account=account_name, platform=platform)
+		result["comments"] = []
 		for item in result["posts"] + result["comments"]:
-			for k in [k for k in item if k.startswith("_") or k in ("pk", "comment_count", "author")]:
+			for k in [k for k in item if k.startswith("_") or k in ("pk", "author")]:
 				item.pop(k)
 		if result["comment_limitation"]:
 			result["comment_limitation"] = _dedupe_sentences(_(result["comment_limitation"]))

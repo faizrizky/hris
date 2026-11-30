@@ -21,15 +21,12 @@
   "published_on",
   "provenance",
   "media_type",
+  "comment_count",
   "section_break_content",
   "snippet",
   "evidence_excerpt",
   "match_reasons",
-  "match_reasons_template",
-  "match_reasons_params",
   "risk_flags",
-  "risk_flags_template",
-  "risk_flags_params",
   "section_break_case",
   "detail_url",
   "pdf_url",
@@ -42,7 +39,11 @@
   "uploaded_on",
   "adjudicated_on",
   "section_break_hr",
-  "hr_note"
+  "hr_note",
+  "match_reasons_template",
+  "match_reasons_params",
+  "risk_flags_template",
+  "risk_flags_params"
  ],
  "fields": [
   {
@@ -147,6 +148,12 @@
    "fieldname": "media_type",
    "fieldtype": "Data",
    "label": "Media Type"
+  },
+  {
+   "fieldname": "comment_count",
+   "fieldtype": "Data",
+   "label": "Comment Count",
+   "read_only": 1
   },
   {
    "fieldname": "section_break_content",
@@ -261,7 +268,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-19 00:00:00.000000",
+ "modified": "2026-12-01 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sentra ATS",
  "name": "Background Check Finding",

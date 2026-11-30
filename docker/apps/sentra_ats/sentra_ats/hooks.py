@@ -1,3 +1,6 @@
+import hashlib
+import os
+
 app_name = "sentra_ats"
 app_title = "Sentra ATS"
 app_publisher = "HRIS Team"
@@ -49,21 +52,27 @@ app_logo_url = "/assets/sentra_ats/images/logo.png"
 # ------------------
 
 # include js, css files in header of desk.html
+def _asset(path):
+	"""Asset URL with a content hash: the files keep their names and are served without cache headers."""
+	with open(os.path.join(os.path.dirname(__file__), "public", path), "rb") as f:
+		return f"/assets/sentra_ats/{path}?v={hashlib.md5(f.read()).hexdigest()[:8]}"
+
+
 app_include_css = [
-	"/assets/sentra_ats/css/hris_lite.css",
-	"/assets/sentra_ats/css/menu_color.css",
-	"/assets/sentra_ats/css/form_columns.css",
-	"/assets/sentra_ats/css/footprint.css",
+	_asset("css/hris_lite.css"),
+	_asset("css/menu_color.css"),
+	_asset("css/form_columns.css"),
+	_asset("css/footprint.css"),
 ]
 app_include_js = [
-	"/assets/sentra_ats/js/hris_lite.js",
-	"/assets/sentra_ats/js/form_sidebar.js",
-	"/assets/sentra_ats/js/landing.js",
-	"/assets/sentra_ats/js/menu_color.js",
-	"/assets/sentra_ats/js/form_columns.js",
-	"/assets/sentra_ats/js/crawler_login_dialog.js",
-	"/assets/sentra_ats/js/message.js",
-	"/assets/sentra_ats/js/bulk_upload.js",
+	_asset("js/hris_lite.js"),
+	_asset("js/form_sidebar.js"),
+	_asset("js/landing.js"),
+	_asset("js/menu_color.js"),
+	_asset("js/form_columns.js"),
+	_asset("js/crawler_login_dialog.js"),
+	_asset("js/message.js"),
+	_asset("js/bulk_upload.js"),
 ]
 
 # include js, css files in header of web template

@@ -107,6 +107,7 @@ def process_candidate_export_data(
 	finally:
 		if os.path.exists(temp_dir):
 			shutil.rmtree(temp_dir, ignore_errors=True)
+	parsed["comments"] = []  # comments are not collected or analysed
 
 	# Update profil akun
 	prof = parsed.get("profile", {})

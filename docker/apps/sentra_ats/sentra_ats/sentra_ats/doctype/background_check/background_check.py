@@ -211,7 +211,7 @@ def get_findings_data(bgc_name: str) -> dict[str, Any]:
 		fields=[
 			"name", "finding_type", "title", "snippet", "url", "source_name", "account",
 			"match_confidence", "category", "risk_flags", "risk_flags_template", "risk_flags_params",
-			"severity", "hr_verdict", "hr_note", "published_on", "provenance", "media_type"
+			"severity", "hr_verdict", "hr_note", "published_on", "provenance", "media_type", "comment_count"
 		],
 		order_by="creation desc",
 	)

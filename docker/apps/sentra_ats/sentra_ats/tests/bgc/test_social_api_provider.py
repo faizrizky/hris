@@ -90,10 +90,10 @@ def test_tiktok_routes_through_session_api(env):
 	res = _crawl(progress=messages.append)
 	assert res["status"] == "Success" and res["mode_used"] == "session-api" and res["crawler_account"] == "crawler-tt"
 	assert [p["snippet"] for p in res["posts"]] == ["hi @[user]", "(post without caption)"]
-	assert res["comments"][0]["snippet"] == "mine" and res["comments"][0]["finding_type"] == "Comment"
+	assert res["comments"] == []  # comments are not collected
 	for item in res["posts"] + res["comments"]:
 		assert item["platform"] == "TikTok" and item["account"] == "ACC-1" and item["provenance"] == "Crawled (session)"
-		assert not ({"pk", "comment_count", "author"} & set(item)) and not any(k.startswith("_") for k in item)
+		assert not ({"pk", "author"} & set(item)) and not any(k.startswith("_") for k in item)
 	assert res["followers_count"] == 5 and "_profile_loaded" not in res
 	assert messages and messages[0] == "TikTok @cand: reading profile"
 	assert env.locks == ["+", "-"] and env.html_fetches == 0

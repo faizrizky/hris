@@ -121,6 +121,7 @@ def _save_social_items(bgc_name, items, required_skills, preferred_skills, lexic
 			provenance=item.get("provenance", "Crawled"),
 			media_type=item.get("media_type", "Text"),
 			account=item.get("account", ""),
+			comment_count=item.get("comment_count"),
 			published_on=item.get("published_on") or item.get("created_at"),
 		))
 	_save_findings(bgc_name, findings)
@@ -573,9 +574,7 @@ def _run_all_sources(bgc_name: str) -> None:
 					bgc.save(ignore_permissions=True)
 					_progress(
 						bgc.name,
-						_("{0} @{1}: {2} posts, {3} comments saved").format(
-							acc.platform, acc.username, len(acc_posts), len(acc_comments)
-						),
+						_("{0} @{1}: {2} posts saved").format(acc.platform, acc.username, len(acc_posts)),
 						commit=True,
 					)
 

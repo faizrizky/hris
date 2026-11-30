@@ -22,6 +22,13 @@ class InstagramAdapter(BaseSocialAdapter):
 	platform_name: str = "Instagram"
 	default_url_template: str = "https://www.instagram.com/{username}/"
 
+	def comment_total(self, raw_html: str) -> str | None:
+		"""Comment total a public post page shows ("39 likes, 2 comments - name on ..."), None if it does not."""
+		m = re.search(
+			r'og:description"\s+content="[\d.,KMB]+ (?:likes?|suka), ([\d.,KMB]+) (?:comments?|komentar) - ', raw_html or ""
+		)
+		return m.group(1) if m else None
+
 	def parse_profile(self, raw_html: str, url: str = "") -> dict[str, Any]:
 		if not raw_html:
 			return {"status": "Failed", "error": "empty response", "posts": []}
@@ -131,7 +138,7 @@ class InstagramAdapter(BaseSocialAdapter):
 						# Tanpa login tidak ada taken_at; tanggal hanya ada di alt otomatis "... on October 19, 2026."
 						dm = re.search(r" on ([A-Z][a-z]+ \d{1,2}, \d{4})", node.get("accessibility_caption") or "")
 						p["published_on"] = _parse_date(dm.group(1)) if dm else None
-					posts.append({k: p[k] for k in ("snippet", "published_on", "url", "media_type")})
+					posts.append({k: p[k] for k in ("snippet", "published_on", "url", "media_type", "comment_count")})
 
 		# 3. Pattern post caption/edge_media_to_caption
 		post_matches = [] if posts else re.finditer(r'"caption":\s*"([^"\\]*(?:\\.[^"\\]*)*)"', raw_html)

@@ -387,9 +387,10 @@ class FacebookApiClient(PacedApiClient):
 				if len(result["posts"]) % 15 == 0:
 					report("{0} @{1}: {2} posts read", "Facebook", username, len(result["posts"]))
 		finally:
-			limitations.append(
-				"Comments: only the candidate's comments among the preview comments loaded with their own posts."
-			)
+			if max_comments > 0:
+				limitations.append(
+					"Comments: only the candidate's comments among the preview comments loaded with their own posts."
+				)
 			result["comment_limitation"] = " ".join(limitations)
 		if not result["posts"]:
 			result["comment_limitation"] = (

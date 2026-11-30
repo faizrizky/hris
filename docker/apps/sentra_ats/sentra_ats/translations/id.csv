@@ -5586,3 +5586,8 @@ Resumes received and being processed.,Resume diterima dan sedang diproses.
 This platform is not supported. Choose one from the list.,Platform ini tidak didukung. Pilih dari daftar.
 "File {0} is {1} MB. CV files may be at most {2} MB.",Berkas {0} berukuran {1} MB. Ukuran CV paling besar {2} MB.
 Not assessed,Belum dinilai
+"{0} comments",{0} komentar
+"{0} @{1}: {2} posts saved","{0} @{1}: {2} postingan disimpan"
+"Runs the real crawler on one social account (profile and posts) without creating a Background Check. Nothing is saved.",Menjalankan crawler asli pada satu akun media sosial (profil dan postingan) tanpa membuat Background Check. Tidak ada yang disimpan.
+Comment Count,Jumlah Komentar
+"{0} @{1}: comment totals read for {2} posts","{0} @{1}: jumlah komentar terbaca untuk {2} postingan"

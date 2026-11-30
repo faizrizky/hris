@@ -86,7 +86,8 @@ frappe.ui.form.on("Resume Screening", {
 		const badge = (text, theme) => `<span class="es-badge" data-theme="${theme}" data-variant="subtle">${esc(text)}</span>`;
 		const done = frm.doc.status === "Done";
 		const theme =
-			{ green: "green", blue: "blue", orange: "amber", red: "red" }[
+			// score colour follows the template tier: good green, borderline yellow, poor red
+			{ green: "green", blue: "green", orange: "amber", red: "red" }[
 				frm.doc.result_indicator || (done ? (frm.doc.passed ? "green" : "red") : "")
 			] || "gray";
 		// before a run has finished there is no result: show the status, never "Not Qualified"
