@@ -3,6 +3,9 @@
 
 frappe.ui.form.on("Background Check Settings", {
 	refresh: function (frm) {
+		// an API key is not a password: no strength meter, and what is typed is not sent for scoring
+		frm.get_field("search_api_key").disable_password_checks();
+
 		if (frappe.user.has_role("System Manager")) {
 			frm.add_custom_button(__("Test Fetch"), function () {
 				show_test_fetch_dialog(frm);
