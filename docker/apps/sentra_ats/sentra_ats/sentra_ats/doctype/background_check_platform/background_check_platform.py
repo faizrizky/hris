@@ -25,7 +25,10 @@ class BackgroundCheckPlatform(Document):
 			self.update(values)
 			self.requires_social_consent = int(bool(self.requires_social_consent or consent))
 		else:
-			for field in ("category", "icon", "profile_url_template", "login_url", "session_domains"):
+			# check_method and check_value are hidden: the preset is the only source for them
+			for field in (
+				"category", "icon", "profile_url_template", "check_method", "check_value", "login_url", "session_domains"
+			):
 				self.set(field, values.get(field))
 
 

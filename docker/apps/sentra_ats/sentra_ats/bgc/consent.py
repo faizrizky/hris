@@ -15,6 +15,8 @@ import frappe
 from frappe import _
 from frappe.utils import get_url, now_datetime
 
+from sentra_ats.sentra_ats.doctype.background_check_platform.background_check_platform import preset
+
 
 @frappe.whitelist()
 def initiate_background_check(applicant_name: str, candidate_language: str = "id") -> dict[str, Any]:
@@ -217,14 +219,12 @@ def submit_candidate_consent(
 			if has_consent:
 				submitted_consented_keys.add(key)
 			prof_url = ""
-			plat_post_api = None
 			if frappe.db.exists("Background Check Platform", plat):
 				tmpl = frappe.db.get_value("Background Check Platform", plat, "profile_url_template")
 				if tmpl:
 					prof_url = tmpl.replace("{username}", user.strip().lstrip("@"))
-				plat_post_api = frappe.db.get_value("Background Check Platform", plat, "post_api")
 
-			post_access = "API" if (plat_post_api and plat_post_api != "None") else "Manual review only"
+			post_access = "API" if (preset(plat) or {}).get("post_api", "None") != "None" else "Manual review only"
 
 			if key in existing_accounts_map:
 				existing_accounts_map[key].social_consent = has_consent
