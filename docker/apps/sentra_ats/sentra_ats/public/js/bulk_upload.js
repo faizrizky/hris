@@ -38,13 +38,9 @@ sentra_ats.show_bulk_upload_dialog = function (job_opening) {
 					file_urls: JSON.stringify(file_urls),
 					consent_confirmed: 1,
 				})
-				.then((r) => {
+				.then(() => {
 					dialog.hide();
-					if (frappe.model.can_read("Resume Upload Batch")) {
-						frappe.set_route("Form", "Resume Upload Batch", r.batch);
-					} else {
-						frappe.show_alert({ message: __("Resumes received and being processed."), indicator: "green" });
-					}
+					frappe.show_alert({ message: __("Resumes received and being processed."), indicator: "green" });
 				});
 		},
 	});

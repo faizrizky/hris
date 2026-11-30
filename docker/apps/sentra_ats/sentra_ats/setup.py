@@ -451,7 +451,7 @@ def setup_rekrutmen_workspace():
 		),
 		(
 			"Screening Resume",
-			[("Resume Screening", "DocType"), ("Resume Screening Template", "DocType"), ("Resume Upload Batch", "DocType"), ("Resume Screening Settings", "DocType")],
+			[("Resume Screening", "DocType"), ("Resume Screening Template", "DocType"), ("Resume Screening Settings", "DocType")],
 		),
 		(
 			"Background Check",
