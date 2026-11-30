@@ -147,6 +147,8 @@ def _run_all_sources(bgc_name: str) -> None:
 	settings = frappe.get_single("Background Check Settings")
 	retention_days = settings.retention_days or 90
 	min_confidence = settings.min_match_confidence or 50
+	# Dijadwalkan sejak awal: data dari pemeriksaan yang gagal di tengah tetap terhapus
+	bgc.purge_after = add_days(nowdate(), retention_days)
 	is_mock = bool(settings.mock_provider)
 	fetch_config = get_fetch_config_from_settings()
 

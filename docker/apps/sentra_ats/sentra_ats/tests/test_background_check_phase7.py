@@ -109,7 +109,7 @@ class TestBackgroundCheckPhase7(FrappeTestCase):
 	def test_daily_retention_purge_and_skck_expiry(self):
 		"""Pengujian tugas retensi harian:
 		1. SKCK kedaluwarsa diperbarui otomatis.
-		2. BGC yang melewati purge_after: temuan mentah dibersihkan, is_purged diset 1, kesimpulan & consent dipertahankan.
+		2. BGC yang melewati purge_after: temuan mentah dibersihkan, jadwal hapus dikosongkan, kesimpulan & consent dipertahankan.
 		3. Eksekusi ulang bersifat idempoten (0 purged pada panggilan berikutnya).
 		"""
 		today = getdate(nowdate())
@@ -153,7 +153,7 @@ class TestBackgroundCheckPhase7(FrappeTestCase):
 		self.assertIsNone(bgc.skck_file)
 		self.assertIsNone(bgc.summary_auto)
 		self.assertEqual(len(bgc.accounts), 0)
-		self.assertEqual(bgc.is_purged, 1)
+		self.assertIsNone(bgc.purge_after)
 		self.assertEqual(frappe.db.count("Background Check Finding", {"background_check": bgc.name}), 0)
 
 		# Bukti persetujuan dan kesimpulan HR tetap utuh

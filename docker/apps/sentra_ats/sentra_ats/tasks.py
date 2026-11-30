@@ -2,7 +2,7 @@
 # For license information, please see license.txt
 
 """Tugas harian (daily scheduled task) untuk retensi data Background Check.
-Menghapus temuan mentah, ringkasan otomatis, dan data akun setelah tanggal purge_after tercapai,
+Menghapus temuan mentah, ringkasan otomatis, dan data akun setelah masa retensi (purge_after) tercapai,
 serta memperbarui status SKCK yang telah lewat masa berlakunya.
 """
 
@@ -28,13 +28,11 @@ def daily_retention_purge() -> dict[str, int]:
 	for name in skck_expired_records:
 		frappe.db.set_value("Background Check", name, "skck_status", "Expired", update_modified=False)
 
-	# 2. Temukan dokumen BGC yang melewati purge_after dan belum dipurge
+	# 2. Dokumen BGC yang melewati jadwal hapusnya. Tanggal kosong = tidak ada data mentah yang terjadwal;
+	# "is set" wajib karena Frappe menganggap tanggal kosong lebih kecil dari hari ini.
 	expired_bgcs = frappe.get_all(
 		"Background Check",
-		filters={
-			"purge_after": ["<=", today],
-			"is_purged": 0,
-		},
+		filters=[["purge_after", "is", "set"], ["purge_after", "<=", today]],
 		pluck="name",
 	)
 
@@ -94,6 +92,6 @@ def _purge_background_check(bgc_name: str) -> int:
 		delete_file_record_and_disk(bgc.skck_file)
 		bgc.skck_file = None
 
-	bgc.is_purged = 1
+	bgc.purge_after = None  # selesai; pemeriksaan ulang menjadwalkannya lagi
 	bgc.save(ignore_permissions=True)
 	return findings_deleted

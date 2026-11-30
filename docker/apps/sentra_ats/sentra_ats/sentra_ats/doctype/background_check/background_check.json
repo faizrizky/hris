@@ -20,7 +20,6 @@
   "risk_level_auto",
   "risk_level_final",
   "purge_after",
-  "is_purged",
   "section_break_summary",
   "summary_auto",
   "summary_auto_template",
@@ -146,14 +145,8 @@
    "fieldname": "purge_after",
    "fieldtype": "Date",
    "label": "Purge Raw Findings After",
-   "read_only": 1
-  },
-  {
-   "default": "0",
-   "fieldname": "is_purged",
-   "fieldtype": "Check",
-   "label": "Is Purged",
-   "read_only": 1
+   "read_only": 1,
+   "hidden": 1
   },
   {
    "fieldname": "section_break_summary",
@@ -388,13 +381,15 @@
    "fieldname": "summary_auto_template",
    "fieldtype": "Small Text",
    "label": "Automated Summary Template",
-   "read_only": 1
+   "read_only": 1,
+   "hidden": 1
   },
   {
    "fieldname": "summary_auto_params",
    "fieldtype": "Small Text",
    "label": "Automated Summary Parameters",
-   "read_only": 1
+   "read_only": 1,
+   "hidden": 1
   },
   {
    "fieldname": "consent_language",
@@ -405,7 +400,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-18 00:00:00.000000",
+ "modified": "2026-12-01 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sentra ATS",
  "name": "Background Check",

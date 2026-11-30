@@ -16,7 +16,7 @@ from typing import Any
 
 import frappe
 from frappe import _
-from frappe.utils import now_datetime
+from frappe.utils import add_days, now_datetime, nowdate
 
 from sentra_ats.bgc.analysis.identity import calculate_account_identity_match
 from sentra_ats.bgc.analysis.posts import analyze_posts
@@ -297,6 +297,7 @@ def process_candidate_export_data(
 	bgc.summary_auto = str(summary_text)
 	bgc.summary_auto_template = getattr(summary_text, "template", str(summary_text))
 	bgc.summary_auto_params = json.dumps(getattr(summary_text, "params", {}))
+	bgc.purge_after = add_days(nowdate(), frappe.db.get_single_value("Background Check Settings", "retention_days") or 90)
 
 	bgc.save(ignore_permissions=True)
 
