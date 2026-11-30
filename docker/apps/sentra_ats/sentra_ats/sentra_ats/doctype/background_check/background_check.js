@@ -1,6 +1,79 @@
 // Copyright (c) 2026, HRIS Team and contributors
 // For license information, please see license.txt
 
+// Digital footprint tabs: theme badges and tokens only (public/css/footprint.css), so light and dark both fit.
+const bgc_footprint = {
+	esc: (v) => frappe.utils.escape_html(v == null ? "" : String(v)),
+	url: (u) => (/^https?:\/\//i.test(u || "") ? u : ""),
+	severity_theme: { High: "red", Tinggi: "red", Medium: "amber", Sedang: "amber", Low: "blue", Rendah: "blue" },
+	// English value stored, with the Indonesian value older records carry
+	verdicts: { "Not reviewed": "Belum ditinjau", Relevant: "Relevan", "Not this person": "Bukan orang ini", Ignored: "Diabaikan" },
+
+	badge(text, theme = "gray") {
+		return text ? `<span class="es-badge" data-theme="${theme}" data-variant="subtle">${this.esc(text)}</span>` : "";
+	},
+
+	link(url, label, icon = "external-link") {
+		const href = this.url(url);
+		return href
+			? `<a class="btn btn-xs btn-default" href="${this.esc(href)}" target="_blank" rel="noopener noreferrer">${frappe.utils.icon(icon, "xs")} ${this.esc(label)}</a>`
+			: "";
+	},
+
+	date: (v) => (v ? frappe.datetime.str_to_user(String(v).slice(0, 10)) : ""),
+
+	select(classes, label, options) {
+		return `<span class="bgc-fp-select">
+			<select class="form-control ${classes}" aria-label="${this.esc(label)}">${options}</select>
+			${frappe.utils.icon("chevron-down", "xs")}
+		</span>`;
+	},
+
+	verdict(item) {
+		const options = Object.entries(this.verdicts)
+			.map(([value, old]) => {
+				const selected = [value, old].includes(item.hr_verdict || "Not reviewed") ? "selected" : "";
+				return `<option value="${this.esc(value)}" ${selected}>${this.esc(__(value))}</option>`;
+			})
+			.join("");
+		return this.select("hr-verdict-select", __("HR Verdict"), options);
+	},
+
+	card(item, { badges, title = "", body = "", foot = "", risky = false }) {
+		return `<div class="bgc-fp-card finding-card ${risky ? "is-risky" : ""}" data-name="${this.esc(item.name)}" data-account="${this.esc(item.account)}">
+			<div class="bgc-fp-head"><div class="bgc-fp-badges">${badges}</div>${this.verdict(item)}</div>
+			${title ? `<div class="bgc-fp-title">${this.esc(title)}</div>` : ""}
+			${body}
+			${foot ? `<div class="bgc-fp-foot">${foot}</div>` : ""}
+		</div>`;
+	},
+
+	empty: (text, extra = "") => `<div class="bgc-fp-empty ${extra}" ${extra ? "hidden" : ""}>${frappe.utils.escape_html(text)}</div>`,
+
+	bind_verdicts(frm, container) {
+		container.find(".hr-verdict-select").on("change", function () {
+			frappe.call({
+				method: "sentra_ats.sentra_ats.doctype.background_check.background_check.update_finding_verdict",
+				args: { finding_name: $(this).closest(".finding-card").attr("data-name"), verdict: $(this).val() },
+				callback(r) {
+					if (r.message && r.message.success) {
+						frappe.show_alert({ message: __("Verdict updated"), indicator: "green" });
+						frm.reload_doc();
+					}
+				},
+			});
+		});
+	},
+
+	load(frm, callback) {
+		frappe.call({
+			method: "sentra_ats.sentra_ats.doctype.background_check.background_check.get_findings_data",
+			args: { bgc_name: frm.doc.name },
+			callback: (r) => r.message && callback(r.message),
+		});
+	},
+};
+
 frappe.ui.form.on("Background Check", {
 	refresh(frm) {
 		// Tautan persetujuan memakai alamat yang sedang dipakai pengguna (bukan host internal server)
@@ -195,312 +268,147 @@ frappe.ui.form.on("Background Check", {
 	},
 
 	render_name_findings(frm) {
-		const esc = (v) => frappe.utils.escape_html(v == null ? "" : String(v));
-		const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
 		if (frm.is_new() || !frm.fields_dict.name_findings_html) return;
+		const fp = bgc_footprint;
 
-		frappe.call({
-			method: "sentra_ats.sentra_ats.doctype.background_check.background_check.get_findings_data",
-			args: { bgc_name: frm.doc.name },
-			callback: function (r) {
-				if (!r.message) return;
-				let items = r.message.name_findings || [];
-				let container = frm.fields_dict.name_findings_html.$wrapper;
-				container.empty();
-
-				if (!items.length) {
-					container.html(`
-						<div class="text-center text-muted p-4 border rounded bg-light">
-							<p class="mb-0">${__("No article, document, or legal case findings for this candidate.")}</p>
-						</div>
-					`);
-					return;
-				}
-
-				let sev_color = {
-					"High": "danger",
-					"Tinggi": "danger",
-					"Medium": "warning",
-					"Sedang": "warning",
-					"Low": "info",
-					"Rendah": "info",
-					"Info": "secondary"
-				};
-
-				let rows_html = items.map(f => {
-					let badge_cls = sev_color[f.severity] || "secondary";
-					let link_html = safeUrl(f.url) ? `<a href="${esc(safeUrl(f.url))}" target="_blank" style="margin-left: 8px;"><i class="fa fa-external-link"></i></a>` : "";
-					let detail_btn = safeUrl(f.detail_url) ? `<a href="${esc(safeUrl(f.detail_url))}" target="_blank" class="btn btn-xs btn-default ml-2"><i class="fa fa-info-circle mr-1"></i>${__("Detail Page")}</a>` : "";
-					let pdf_btn = safeUrl(f.pdf_url) ? `<a href="${esc(safeUrl(f.pdf_url))}" target="_blank" class="btn btn-xs btn-primary ml-2"><i class="fa fa-file-pdf-o mr-1"></i>${__("Download PDF Copy")}</a>` : "";
-					let text_src_badge = f.text_source ? `<span class="badge badge-light border mr-2" title="${__('Text Source')}"><i class="fa fa-file-text-o mr-1"></i>${__(f.text_source)}</span>` : "";
-
-					let v = f.hr_verdict || "Not reviewed";
-					return `
-						<div class="card mb-3 p-3 border shadow-none finding-card" data-name="${esc(f.name)}">
-							<div class="d-flex justify-content-between align-items-start mb-2">
-								<div>
-									<span class="badge badge-light mr-2">${__(f.finding_type)}</span>
-									<span class="badge badge-${badge_cls} mr-2">${__(f.severity)}</span>
-									<span class="badge badge-info mr-2">${__(f.category)}</span>
-									${text_src_badge}
-									<strong style="font-size: 1rem; color: #2d3748;">${esc(f.title)}</strong>
-									${link_html}
-								</div>
-								<div class="text-right" style="min-width: 180px;">
-									<label class="small text-muted mb-1 d-block">${__("HR Verdict:")}</label>
-									<select class="form-control form-control-sm hr-verdict-select" data-name="${esc(f.name)}">
-										<option value="Not reviewed" ${v === 'Not reviewed' || v === 'Belum ditinjau' ? 'selected' : ''}>${__("Not reviewed")}</option>
-										<option value="Relevant" ${v === 'Relevant' || v === 'Relevan' ? 'selected' : ''}>${__("Relevant")}</option>
-										<option value="Not this person" ${v === 'Not this person' || v === 'Bukan orang ini' ? 'selected' : ''}>${__("Not this person")}</option>
-										<option value="Ignored" ${v === 'Ignored' || v === 'Diabaikan' ? 'selected' : ''}>${__("Ignored")}</option>
-									</select>
-								</div>
-							</div>
-							<p class="text-muted small mb-2" style="line-height: 1.5;">${esc(f.snippet || '-')}</p>
-							${f.evidence_excerpt ? `
-								<div class="p-2 mb-2 bg-light border-left border-primary rounded small text-dark" style="font-style: italic; background-color: #f7fafc;">
-									<strong>${__("Evidence Excerpt")} (${__(f.text_source || 'Snippet')}):</strong> "${esc(f.evidence_excerpt)}"
-								</div>
-							` : ''}
-							<div class="small text-secondary d-flex justify-content-between align-items-center flex-wrap">
-								<span>
-									<strong>${__("Source")}:</strong> ${esc(f.source_name || '-')} |
-									<strong>${__("Identity Match")}:</strong> <span class="badge ${f.match_confidence >= 80 ? 'badge-success' : (f.match_confidence >= 50 ? 'badge-warning' : 'badge-danger')}">${f.match_confidence}%</span>
-									${detail_btn}
-									${pdf_btn}
-								</span>
-								<span class="text-muted">${esc(f.match_reasons || '')}</span>
-							</div>
-						</div>
-					`;
-				}).join("");
-
-				let full_html = `
-					<div class="findings-toolbar mb-3 d-flex justify-content-between align-items-center">
-						<input type="text" class="form-control form-control-sm search-findings" placeholder="${__('Search title or finding snippet...')}" style="max-width: 320px;">
-						<span class="small text-muted">${__("Total:")} ${items.length} ${__("findings")}</span>
-					</div>
-					<div class="findings-list">${rows_html}</div>
-				`;
-
-				container.html(full_html);
-
-				// Handler search
-				container.find(".search-findings").on("input", function () {
-					let q = $(this).val().toLowerCase();
-					container.find(".finding-card").each(function () {
-						let text = $(this).text().toLowerCase();
-						$(this).toggle(text.indexOf(q) !== -1);
-					});
-				});
-
-				// Handler update verdict
-				container.find(".hr-verdict-select").on("change", function () {
-					let f_name = $(this).data("name");
-					let val = $(this).val();
-					frappe.call({
-						method: "sentra_ats.sentra_ats.doctype.background_check.background_check.update_finding_verdict",
-						args: { finding_name: f_name, verdict: val },
-						callback: function (r) {
-							if (r.message && r.message.success) {
-								frappe.show_alert({ message: __("Verdict updated"), indicator: "green" });
-								frm.reload_doc();
-							}
-						}
-					});
-				});
+		fp.load(frm, (data) => {
+			const items = data.name_findings || [];
+			const container = frm.fields_dict.name_findings_html.$wrapper;
+			if (!items.length) {
+				container.html(fp.empty(__("No article, document, or legal case findings for this candidate.")));
+				return;
 			}
+
+			const card = (f) => {
+				const match = f.match_confidence || 0;
+				const match_theme = match >= 80 ? "green" : match >= 50 ? "amber" : "red";
+				return fp.card(f, {
+					badges: [
+						fp.badge(__(f.finding_type)),
+						fp.badge(__(f.severity), fp.severity_theme[f.severity]),
+						fp.badge(__(f.category), "blue"),
+						fp.badge(`${__("Identity Match")} ${match}%`, match_theme),
+					].join(""),
+					title: f.title,
+					body: `
+						<p class="bgc-fp-text">${fp.esc(f.snippet || "-")}</p>
+						${f.evidence_excerpt && f.evidence_excerpt !== f.snippet
+							? `<blockquote class="bgc-fp-quote"><span>${fp.esc(__("Evidence Excerpt"))} (${fp.esc(__(f.text_source || "Snippet"))})</span>${fp.esc(f.evidence_excerpt)}</blockquote>`
+							: ""}
+						${f.match_reasons ? `<div class="bgc-fp-note">${fp.esc(f.match_reasons)}</div>` : ""}`,
+					foot: `<span>${fp.esc(__("Source"))}: ${fp.esc(f.source_name || "-")}</span>
+						${f.published_on ? `<span>${fp.esc(fp.date(f.published_on))}</span>` : ""}
+						<span class="bgc-fp-actions">
+							${fp.link(f.detail_url || f.url, __("Detail Page"))}
+							${f.detail_url && f.url && f.url !== f.detail_url ? fp.link(f.url, __("Source")) : ""}
+							${fp.link(f.pdf_url, __("Download PDF Copy"), "download")}
+						</span>`,
+				});
+			};
+
+			container.html(`<div class="bgc-fp">
+				<div class="bgc-fp-toolbar">
+					<input type="text" class="form-control search-findings" placeholder="${fp.esc(__("Search title or finding snippet..."))}">
+					<span class="bgc-fp-note">${fp.esc(__("Total:"))} ${items.length} ${fp.esc(__("findings"))}</span>
+				</div>
+				<div class="bgc-fp-list">${items.map(card).join("")}</div>
+			</div>`);
+
+			container.find(".search-findings").on("input", function () {
+				const q = $(this).val().toLowerCase();
+				container.find(".finding-card").each(function () {
+					$(this).toggle($(this).text().toLowerCase().includes(q));
+				});
+			});
+			fp.bind_verdicts(frm, container);
 		});
 	},
 
 	render_account_findings(frm) {
 		if (frm.is_new() || !frm.fields_dict.account_findings_html) return;
+		const fp = bgc_footprint;
 
-		frappe.call({
-			method: "sentra_ats.sentra_ats.doctype.background_check.background_check.get_findings_data",
-			args: { bgc_name: frm.doc.name },
-			callback: function (r) {
-				if (!r.message) return;
-				let posts = r.message.post_findings || [];
-				let comments = r.message.comment_findings || [];
-				let container = frm.fields_dict.account_findings_html.$wrapper;
-				container.empty();
-
-				if (!posts.length && !comments.length) {
-					container.html(`
-						<div class="text-center text-muted p-4 border rounded bg-light">
-							<p class="mb-0">${__("No public posts or comments found for candidate accounts.")}</p>
-						</div>
-					`);
-					return;
-				}
-
-				const esc = (v) => frappe.utils.escape_html(v == null ? "" : String(v));
-				const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
-
-				function renderCard(item) {
-					let v = item.hr_verdict || "Not reviewed";
-					let prov = item.provenance || "Crawled";
-					let risky = item.category === "Risky";
-					let sev = item.severity || "Low";
-					let sevClass = risky ? (sev === "High" ? "badge-danger" : "badge-warning") : "badge-success";
-					let sevText = risky ? __(sev) : __("Not risky");
-					let provBadge = `<span class="badge badge-info mr-1">${esc(__(prov))}</span>`;
-					let platBadge = item.account_label ? `<span class="badge badge-light border mr-1">${esc(item.account_label)}</span>` : "";
-					let link = safeUrl(item.url)
-						? `<a class="small ml-2" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${__("Open on platform")} ↗</a>`
-						: "";
-					return `
-						<div class="card mb-2 p-3 border ${risky ? "border-warning" : ""} shadow-none finding-card" data-account="${esc(item.account || "")}">
-							<div class="d-flex justify-content-between align-items-center mb-1">
-								<div>
-									<span class="badge ${sevClass} mr-1">${esc(sevText)}</span>
-									${provBadge}
-									${platBadge}
-									<span class="small text-muted">${esc(item.published_on || "")}</span>
-									${link}
-								</div>
-								<div style="min-width: 170px;">
-									<select class="form-control form-control-sm hr-verdict-select" data-name="${esc(item.name)}">
-										<option value="Not reviewed" ${v === 'Not reviewed' || v === 'Belum ditinjau' ? 'selected' : ''}>${__("Not reviewed")}</option>
-										<option value="Relevant" ${v === 'Relevant' || v === 'Relevan' ? 'selected' : ''}>${__("Relevant")}</option>
-										<option value="Not this person" ${v === 'Not this person' || v === 'Bukan orang ini' ? 'selected' : ''}>${__("Not this person")}</option>
-										<option value="Ignored" ${v === 'Ignored' || v === 'Diabaikan' ? 'selected' : ''}>${__("Ignored")}</option>
-									</select>
-								</div>
-							</div>
-							<p class="mb-1" style="font-style: italic;">"${esc(item.snippet)}"</p>
-							${risky ? `<div class="small text-danger"><strong>${__("Risk Indicator")}:</strong> ${esc(item.risk_flags || "-")}</div>` : ""}
-						</div>
-					`;
-				}
-
-				let posts_html = posts.length ? posts.map(renderCard).join("") : `
-					<div class="text-center text-muted p-3 border rounded bg-light mb-3">
-						<p class="mb-0">${__("No public posts found for candidate accounts.")}</p>
-					</div>
-				`;
-
-				let comments_html = comments.length ? comments.map(renderCard).join("") : `
-					<div class="text-center text-muted p-3 border rounded bg-light mb-3">
-						<p class="mb-0">${__("No comments written by the candidate were found.")}</p>
-					</div>
-				`;
-
-				const filterEmpty = (msg) => `
-					<div class="text-center text-muted p-3 border rounded bg-light mb-3 bgc-filter-empty" style="display: none;">
-						<p class="mb-0">${esc(msg)}</p>
-					</div>
-				`;
-
-				let allItems = [...posts, ...comments];
-				let provCounts = {};
-				let platSet = new Map();
-				allItems.forEach(item => {
-					let p = item.provenance || "Crawled";
-					provCounts[p] = (provCounts[p] || 0) + 1;
-					if (item.account) {
-						platSet.set(item.account, item.account_label || item.account);
-					}
-				});
-
-				let provBadges = Object.keys(provCounts).map(k => `
-					<span class="badge badge-secondary mr-1">${esc(__(k))}: ${provCounts[k]}</span>
-				`).join("");
-
-				let platOptions = Array.from(platSet.entries()).map(([id, label]) => `
-					<option value="${esc(id)}">${esc(label)}</option>
-				`).join("");
-
-				container.html(`
-					<div class="mb-3">
-						<div class="d-flex justify-content-between align-items-center mb-3 p-2 bg-light rounded border">
-							<div class="d-flex align-items-center">
-								<span class="small font-weight-bold text-secondary mr-2">${__("Filter Platform")}:</span>
-								<select class="form-control form-control-sm filter-account-platform" style="max-width: 220px; display: inline-block;">
-									<option value="">-- ${__("All Platforms")} --</option>
-									${platOptions}
-								</select>
-							</div>
-							<div>
-								${provBadges}
-							</div>
-						</div>
-						<ul class="nav nav-pills mb-3" role="tablist">
-							<li class="nav-item">
-								<a class="nav-link active font-weight-bold" data-bgc-pane="tab-bgc-posts" href="javascript:void(0)" role="tab">
-									${__("Posts")} (<span class="bgc-count">${posts.length}</span>)
-								</a>
-							</li>
-							<li class="nav-item">
-								<a class="nav-link font-weight-bold" data-bgc-pane="tab-bgc-comments" href="javascript:void(0)" role="tab">
-									${__("Comments")} (<span class="bgc-count">${comments.length}</span>)
-								</a>
-							</li>
-						</ul>
-						<div class="tab-content">
-							<div class="tab-pane fade show active" id="tab-bgc-posts" role="tabpanel">
-								<h6 class="text-uppercase text-secondary font-weight-bold mb-2">${__("Posts")}</h6>
-								${posts_html}
-								${filterEmpty(__("No posts found for this platform."))}
-							</div>
-							<div class="tab-pane fade" id="tab-bgc-comments" role="tabpanel">
-								<h6 class="text-uppercase text-secondary font-weight-bold mb-2">${__("Comments")}</h6>
-								${comments_html}
-								${filterEmpty(__("No comments written by the candidate were found on this platform. Without a crawler account, platforms do not expose comments."))}
-							</div>
-						</div>
-					</div>
-				`);
-
-				// Pindah tab Posts / Comments (Bootstrap 5 di desk tidak lagi memakai data-toggle)
-				container.find("a[data-bgc-pane]").on("click", function (e) {
-					e.preventDefault();
-					e.stopPropagation();
-					const pane = $(this).data("bgc-pane");
-					container.find("a[data-bgc-pane]").removeClass("active");
-					$(this).addClass("active");
-					container.find(".tab-pane").removeClass("show active");
-					container.find("#" + pane).addClass("show active");
-				});
-
-				// Handler platform filter
-				container.find(".filter-account-platform").on("change", function () {
-					let sel = $(this).val();
-					container.find(".finding-card").each(function () {
-						let acc = $(this).data("account") || "";
-						if (!sel || acc === sel) {
-							$(this).show();
-						} else {
-							$(this).hide();
-						}
-					});
-					// Counts and empty state follow the filter; otherwise "Comments (26)" shows next to an empty list
-					container.find("a[data-bgc-pane]").each(function () {
-						const pane = container.find("#" + $(this).data("bgc-pane"));
-						const cards = pane.find(".finding-card");
-						const visible = cards.filter(function () { return $(this).css("display") !== "none"; }).length;
-						$(this).find(".bgc-count").text(visible);
-						pane.find(".bgc-filter-empty").toggle(cards.length > 0 && visible === 0);
-					});
-				});
-
-				// Handler update verdict on post/comment findings
-				container.find(".hr-verdict-select").on("change", function () {
-					let f_name = $(this).data("name");
-					let val = $(this).val();
-					frappe.call({
-						method: "sentra_ats.sentra_ats.doctype.background_check.background_check.update_finding_verdict",
-						args: { finding_name: f_name, verdict: val },
-						callback: function (r) {
-							if (r.message && r.message.success) {
-								frappe.show_alert({ message: __("Verdict updated"), indicator: "green" });
-								frm.reload_doc();
-							}
-						}
-					});
-				});
+		fp.load(frm, (data) => {
+			const posts = data.post_findings || [];
+			const comments = data.comment_findings || [];
+			const all = [...posts, ...comments];
+			const container = frm.fields_dict.account_findings_html.$wrapper;
+			if (!all.length) {
+				container.html(fp.empty(__("No public posts or comments found for candidate accounts.")));
+				return;
 			}
+
+			const card = (item) => {
+				const risky = item.category === "Risky";
+				return fp.card(item, {
+					risky,
+					badges: [
+						risky
+							? fp.badge(__(item.severity || "Low"), item.severity === "High" ? "red" : "amber")
+							: fp.badge(__("Not risky"), "green"),
+						fp.badge(item.account_label),
+						fp.badge(__(item.provenance || "Crawled"), "blue"),
+					].join(""),
+					body: `<p class="bgc-fp-text">${fp.esc(item.snippet)}</p>
+						${risky ? `<div class="bgc-fp-risk">${fp.esc(__("Risk Indicator"))}: ${fp.esc(item.risk_flags || "-")}</div>` : ""}`,
+					foot: `<span>${fp.esc(fp.date(item.published_on))}</span>
+						<span class="bgc-fp-actions">${fp.link(item.url, __("Open on platform"))}</span>`,
+				});
+			};
+
+			const pane = (id, items, none, filtered) => `
+				<div class="bgc-fp-list" data-pane="${id}" ${id === "posts" ? "" : "hidden"}>
+					${items.length ? items.map(card).join("") : fp.empty(none)}
+					${fp.empty(filtered, "bgc-filter-empty")}
+				</div>`;
+			const tab = (id, label, items) => `
+				<button type="button" data-bgc-pane="${id}" aria-pressed="${id === "posts"}">
+					${fp.esc(label)} <span class="bgc-count">${items.length}</span>
+				</button>`;
+			const platforms = new Map(all.filter((i) => i.account).map((i) => [i.account, i.account_label || i.account]));
+			const options = [...platforms].map(([id, label]) => `<option value="${fp.esc(id)}">${fp.esc(label)}</option>`);
+
+			container.html(`<div class="bgc-fp">
+				<div class="bgc-fp-toolbar">
+					<div class="bgc-fp-tabs">${tab("posts", __("Posts"), posts)}${tab("comments", __("Comments"), comments)}</div>
+					${fp.select(
+						"filter-account-platform",
+						__("Filter Platform"),
+						`<option value="">${fp.esc(__("All Platforms"))}</option>${options.join("")}`
+					)}
+				</div>
+				${pane("posts", posts, __("No public posts found for candidate accounts."), __("No posts found for this platform."))}
+				${pane(
+					"comments",
+					comments,
+					__("No comments written by the candidate were found."),
+					__("No comments written by the candidate were found on this platform. Without a crawler account, platforms do not expose comments.")
+				)}
+			</div>`);
+
+			container.find("[data-bgc-pane]").on("click", function () {
+				const id = $(this).data("bgc-pane");
+				container.find("[data-bgc-pane]").each(function () {
+					$(this).attr("aria-pressed", String($(this).data("bgc-pane") === id));
+				});
+				container.find("[data-pane]").each(function () {
+					this.hidden = $(this).data("pane") !== id;
+				});
+			});
+
+			// Counts and empty state follow the filter; otherwise "Comments 26" shows next to an empty list
+			container.find(".filter-account-platform").on("change", function () {
+				const selected = $(this).val();
+				container.find("[data-pane]").each(function () {
+					const cards = $(this).find(".finding-card");
+					const shown = cards.filter((_i, el) => !selected || el.dataset.account === selected);
+					cards.hide();
+					shown.show();
+					container.find(`[data-bgc-pane="${$(this).data("pane")}"] .bgc-count`).text(shown.length);
+					$(this).find(".bgc-filter-empty").prop("hidden", !cards.length || shown.length > 0);
+				});
+			});
+			fp.bind_verdicts(frm, container);
 		});
 	}
 });

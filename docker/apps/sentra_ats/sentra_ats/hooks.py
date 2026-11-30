@@ -53,6 +53,7 @@ app_include_css = [
 	"/assets/sentra_ats/css/hris_lite.css",
 	"/assets/sentra_ats/css/menu_color.css",
 	"/assets/sentra_ats/css/form_columns.css",
+	"/assets/sentra_ats/css/footprint.css",
 ]
 app_include_js = [
 	"/assets/sentra_ats/js/hris_lite.js",
