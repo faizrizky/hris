@@ -110,29 +110,15 @@ class TestBackgroundCheckSettings(FrappeTestCase):
 		self.assertEqual(self.settings.fetch_risk_ack_on, ack_on)
 
 	def test_permlevel_hr_manager_cannot_modify_system_manager_can(self):
-		"""HR Manager hanya bisa membaca permlevel 1, System Manager bisa membaca dan menulis."""
+		"""Settings hanya untuk admin (sentra_ats.lock): HR Manager tidak punya akses, System Manager menulis permlevel 1."""
 		# Pastikan user hr.test@example.com ada
 		self.assertTrue(frappe.db.exists("User", "hr.test@example.com"))
 
-		# 1. Cek hak akses permlevel 1 via has_permlevel_access_to
-		frappe.set_user("hr.test@example.com")
-		hr_doc = frappe.get_doc("Background Check Settings")
-		self.assertTrue(hr_doc.has_permlevel_access_to("fetch_respect_robots", permission_type="read"))
-		self.assertFalse(hr_doc.has_permlevel_access_to("fetch_respect_robots", permission_type="write"))
+		for ptype in ("read", "write"):
+			self.assertFalse(frappe.has_permission("Background Check Settings", ptype, user="hr.test@example.com"))
 
-		frappe.set_user("Administrator")
 		admin_doc = frappe.get_doc("Background Check Settings")
-		self.assertTrue(admin_doc.has_permlevel_access_to("fetch_respect_robots", permission_type="read"))
 		self.assertTrue(admin_doc.has_permlevel_access_to("fetch_respect_robots", permission_type="write"))
-
-		# 2. Coba simpan perubahan permlevel 1 sebagai HR Manager -> perubahan direset (tidak tersimpan)
-		frappe.set_user("hr.test@example.com")
-		hr_doc = frappe.get_doc("Background Check Settings")
-		hr_doc.fetch_respect_robots = 0
-		hr_doc.save()
-
-		reloaded = frappe.get_doc("Background Check Settings")
-		self.assertEqual(reloaded.fetch_respect_robots, 1)
 
 		# 3. Simpan perubahan permlevel 1 sebagai System Manager (Administrator) -> tersimpan
 		frappe.set_user("Administrator")

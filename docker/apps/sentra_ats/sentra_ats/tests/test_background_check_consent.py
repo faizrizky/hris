@@ -196,7 +196,7 @@ class TestBackgroundCheckConsent(FrappeTestCase):
 		self.assertEqual(frappe.db.count("Background Check Finding", {"background_check": bgc.name}), 0)
 
 	def test_permissions_officer_vs_interviewer(self):
-		"""Spesifikasi 8: Hanya Background Check Officer & HR Manager yang dapat mengakses BGC & Finding. System Manager & Interviewer dilarang."""
+		"""BGC hanya untuk Officer & HR Manager. Doctype Finding hanya untuk admin (sentra_ats.lock); tinjauan lewat form BGC."""
 		res = initiate_background_check(self.applicant.name)
 		bgc_name = res["name"]
 
@@ -208,26 +208,26 @@ class TestBackgroundCheckConsent(FrappeTestCase):
 			"severity": "Info",
 		}).insert(ignore_permissions=True)
 
-		# 1. Officer dapat membaca BGC dan Finding
+		# 1. Officer dapat membaca BGC, bukan Finding
 		frappe.set_user("test_officer@example.com")
 		self.assertTrue(frappe.has_permission("Background Check", "read", bgc_name))
-		self.assertTrue(frappe.has_permission("Background Check Finding", "read", finding.name))
+		self.assertFalse(frappe.has_permission("Background Check Finding", "read", finding.name))
 
-		# 2. HR Manager dapat membaca dan menulis BGC dan Finding
+		# 2. HR Manager dapat membaca dan menulis BGC, bukan Finding
 		frappe.set_user("test_hr_manager@example.com")
 		self.assertTrue(frappe.has_permission("Background Check", "read", bgc_name))
-		self.assertTrue(frappe.has_permission("Background Check Finding", "read", finding.name))
+		self.assertFalse(frappe.has_permission("Background Check Finding", "read", finding.name))
 		self.assertTrue(frappe.has_permission("Background Check", "write", bgc_name))
-		self.assertTrue(frappe.has_permission("Background Check Finding", "write", finding.name))
+		self.assertFalse(frappe.has_permission("Background Check Finding", "write", finding.name))
 
 		# 3. Interviewer dilarang membaca BGC dan Finding
 		frappe.set_user("test_interviewer@example.com")
 		self.assertFalse(frappe.has_permission("Background Check", "read", bgc_name))
 		self.assertFalse(frappe.has_permission("Background Check Finding", "read", finding.name))
 
-		# 4. System Manager dilarang mengakses BGC dan Finding (Spesifikasi 8: isolasi privasi & UU PDP)
+		# 4. System Manager dilarang mengakses BGC, tetapi sebagai admin boleh membuka Finding
 		frappe.set_user("test_sys_manager@example.com")
 		self.assertFalse(frappe.has_permission("Background Check", "read", bgc_name))
-		self.assertFalse(frappe.has_permission("Background Check Finding", "read", finding.name))
+		self.assertTrue(frappe.has_permission("Background Check Finding", "read", finding.name))
 		self.assertFalse(frappe.has_permission("Background Check", "write", bgc_name))
-		self.assertFalse(frappe.has_permission("Background Check Finding", "write", finding.name))
+		self.assertTrue(frappe.has_permission("Background Check Finding", "write", finding.name))

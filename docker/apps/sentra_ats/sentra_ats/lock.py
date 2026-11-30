@@ -1,4 +1,4 @@
-"""Hidden HR modules (Expenses, Payroll, Tax & Benefits), enforced by permissions and not only by the menu.
+"""Hidden HR modules (Expenses, Payroll, Tax & Benefits) and admin-only ATS/background check setup, enforced by permissions and not only by the menu.
 
 Frappe docs (Users and Permissions): "To hide a doctype from a User, remove the read permission from a Role using the Role
 Permissions Manager", and page/report access goes through "Role Permission for Page and Report" (the Custom Role doctype).
@@ -37,6 +37,12 @@ NOT_FOR_EVERYONE = (
 	"Quality Feedback",
 )
 EVERYONE = ("All", "Desk User")
+# ATS and background check: other accounts keep Resume Screening, its Template, Background Check and its Platform.
+# The server reads these on their behalf (screening, findings review inside the Background Check form, bulk upload).
+ADMIN_ONLY = (
+	"Resume Upload Batch", "Resume Screening Settings", "Background Check Finding", "Background Check Lexicon",
+	"Background Check Settings", "Background Check Crawler Account",
+)
 # Sidebars (rails) removed from the Desk menu.
 HIDDEN_RAILS = ("Expenses", "Payroll", "Tax & Benefits")
 
@@ -71,7 +77,7 @@ def revoke_generic(dt):
 
 def apply():
 	"""One save per permission row that still grants something, so a repeat run (every migrate) is nearly free."""
-	for dt in LOCKED_DOCTYPES:
+	for dt in LOCKED_DOCTYPES + ADMIN_ONLY:
 		if frappe.db.exists("DocType", dt):
 			strip(dt)
 	for dt in NOT_FOR_EVERYONE:
@@ -89,7 +95,7 @@ def apply():
 
 
 def revert():
-	for dt in LOCKED_DOCTYPES + NOT_FOR_EVERYONE:
+	for dt in LOCKED_DOCTYPES + ADMIN_ONLY + NOT_FOR_EVERYONE:
 		if frappe.db.exists("DocType", dt):
 			reset_perms(dt)
 	for name in frappe.get_all("Custom Role", filters={"report": ("in", LOCKED_REPORTS)}, pluck="name"):

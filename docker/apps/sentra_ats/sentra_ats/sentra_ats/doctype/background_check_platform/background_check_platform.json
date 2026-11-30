@@ -9,10 +9,10 @@
   "platform_name",
   "category",
   "enabled",
-  "requires_social_consent",
   "column_break_1",
   "icon",
   "profile_url_template",
+  "requires_social_consent",
   "section_break_check",
   "check_method",
   "check_value",
@@ -29,11 +29,13 @@
  "fields": [
   {
    "fieldname": "platform_name",
-   "fieldtype": "Data",
+   "fieldtype": "Autocomplete",
    "in_list_view": 1,
    "label": "Platform Name",
    "reqd": 1,
-   "unique": 1
+   "unique": 1,
+   "options": "Instagram\nTikTok\nGitHub\nFacebook\nThreads\nTwitter/X\nLinkedIn",
+   "set_only_once": 1
   },
   {
    "default": "Professional",
@@ -41,7 +43,8 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Category",
-   "options": "Creative\nSocial\nProfessional\nDeveloper\nOther"
+   "options": "Creative\nSocial\nProfessional\nDeveloper\nOther",
+   "read_only": 1
   },
   {
    "default": "1",
@@ -57,62 +60,16 @@
   {
    "fieldname": "icon",
    "fieldtype": "Data",
-   "label": "Icon (SVG / FontAwesome)"
+   "label": "Icon (SVG / FontAwesome)",
+   "hidden": 1,
+   "read_only": 1
   },
   {
    "fieldname": "profile_url_template",
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Profile URL Template",
-   "reqd": 1
-  },
-  {
-   "fieldname": "section_break_check",
-   "fieldtype": "Section Break",
-   "label": "Verification Method"
-  },
-  {
-   "default": "Status code",
-   "fieldname": "check_method",
-   "fieldtype": "Select",
-   "label": "Check Method",
-   "options": "Status code\nBody contains\nBody not contains"
-  },
-  {
-   "fieldname": "check_value",
-   "fieldtype": "Data",
-   "label": "Check Value"
-  },
-  {
-   "fieldname": "column_break_2",
-   "fieldtype": "Column Break"
-  },
-  {
-   "default": "None",
-   "fieldname": "post_api",
-   "fieldtype": "Select",
-   "label": "Post API Integration",
-   "options": "None\nX\nYouTube\nGitHub\nMastodon\nReddit"
-  },
-  {
-   "fieldname": "section_break_adaptive",
-   "fieldtype": "Section Break",
-   "label": "Adaptive Selectors"
-  },
-  {
-   "fieldname": "display_name_selector",
-   "fieldtype": "Data",
-   "label": "Display Name Selector"
-  },
-  {
-   "fieldname": "bio_selector",
-   "fieldtype": "Data",
-   "label": "Bio Selector"
-  },
-  {
-   "fieldname": "location_selector",
-   "fieldtype": "Data",
-   "label": "Location Selector"
+   "read_only": 1
   },
   {
    "default": "0",
@@ -121,26 +78,88 @@
    "label": "Requires Social Media Consent"
   },
   {
+   "fieldname": "section_break_check",
+   "fieldtype": "Section Break",
+   "label": "Verification Method",
+   "permlevel": 1
+  },
+  {
+   "default": "Status code",
+   "fieldname": "check_method",
+   "fieldtype": "Select",
+   "label": "Check Method",
+   "options": "Status code\nBody contains\nBody not contains",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "check_value",
+   "fieldtype": "Data",
+   "label": "Check Value",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break",
+   "permlevel": 1
+  },
+  {
+   "default": "None",
+   "fieldname": "post_api",
+   "fieldtype": "Select",
+   "label": "Post API Integration",
+   "options": "None\nX\nYouTube\nGitHub\nMastodon\nReddit",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "section_break_adaptive",
+   "fieldtype": "Section Break",
+   "label": "Adaptive Selectors",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "display_name_selector",
+   "fieldtype": "Data",
+   "label": "Display Name Selector",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "bio_selector",
+   "fieldtype": "Data",
+   "label": "Bio Selector",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "location_selector",
+   "fieldtype": "Data",
+   "label": "Location Selector",
+   "permlevel": 1
+  },
+  {
    "description": "Configure login URL and session cookie domains for crawler sessions.",
    "fieldname": "section_break_crawler",
    "fieldtype": "Section Break",
-   "label": "Crawler & Login Configuration"
+   "label": "Crawler & Login Configuration",
+   "permlevel": 1
   },
   {
    "fieldname": "login_url",
    "fieldtype": "Data",
-   "label": "Login URL"
+   "label": "Login URL",
+   "read_only": 1,
+   "permlevel": 1
   },
   {
    "description": "Cookie domains saved from crawler login session, one per line.",
    "fieldname": "session_domains",
    "fieldtype": "Small Text",
-   "label": "Session Cookie Domains"
+   "label": "Session Cookie Domains",
+   "read_only": 1,
+   "permlevel": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-19 00:00:00.000000",
+ "modified": "2026-11-30 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sentra ATS",
  "name": "Background Check Platform",
@@ -168,6 +187,24 @@
    "report": 1,
    "role": "Background Check Officer",
    "share": 1,
+   "write": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1,
    "write": 1
   }
  ],

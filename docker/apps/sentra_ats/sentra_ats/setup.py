@@ -658,50 +658,6 @@ DEFAULT_PLATFORMS = [
 		"session_domains": ".threads.com\nthreads.com\n.threads.net\nthreads.net\n.instagram.com\ninstagram.com",
 		"enabled": 1,
 	},
-	{
-		"platform_name": "YouTube",
-		"category": "Creative",
-		"icon": "youtube",
-		"profile_url_template": "https://www.youtube.com/@{username}",
-		"check_method": "Status code",
-		"check_value": "200",
-		"post_api": "YouTube",
-		"requires_social_consent": 0,
-		"enabled": 1,
-	},
-	{
-		"platform_name": "Reddit",
-		"category": "Social",
-		"icon": "reddit",
-		"profile_url_template": "https://www.reddit.com/user/{username}",
-		"check_method": "Status code",
-		"check_value": "200",
-		"post_api": "Reddit",
-		"requires_social_consent": 0,
-		"enabled": 1,
-	},
-	{
-		"platform_name": "Medium",
-		"category": "Creative",
-		"icon": "medium",
-		"profile_url_template": "https://medium.com/@{username}",
-		"check_method": "Status code",
-		"check_value": "200",
-		"post_api": "None",
-		"requires_social_consent": 0,
-		"enabled": 1,
-	},
-	{
-		"platform_name": "Behance",
-		"category": "Creative",
-		"icon": "behance",
-		"profile_url_template": "https://www.behance.net/{username}",
-		"check_method": "Status code",
-		"check_value": "200",
-		"post_api": "None",
-		"requires_social_consent": 0,
-		"enabled": 1,
-	},
 ]
 
 
@@ -730,6 +686,13 @@ def setup_default_platforms():
 					update_vals["session_domains"] = p["session_domains"]
 			if update_vals:
 				frappe.db.set_value("Background Check Platform", p["platform_name"], update_vals, update_modified=False)
+
+	# Only the platforms above can be crawled; others stay as records (accounts may refer to them) but cannot be chosen.
+	supported = [p["platform_name"] for p in DEFAULT_PLATFORMS]
+	for name in frappe.get_all(
+		"Background Check Platform", filters={"name": ("not in", supported), "enabled": 1}, pluck="name"
+	):
+		frappe.db.set_value("Background Check Platform", name, "enabled", 0)
 
 
 def setup_default_lexicon():
