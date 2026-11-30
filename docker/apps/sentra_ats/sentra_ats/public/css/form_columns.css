@@ -36,3 +36,8 @@
 .form-footer .comment-box {
 	display: none;
 }
+
+/* "New Email" in the Activity timeline hidden for every role (the only secondary action there). */
+.form-footer .timeline-actions .action-btn.btn-secondary {
+	display: none;
+}
