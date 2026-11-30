@@ -4570,8 +4570,8 @@ Skype ID,ID Skype
 Linked Documents,Dokumen Tertaut
 Appointment With,Janji Temu Dengan
 Calendar Event,Acara Kalender
-CC,Tembusan
-BCC,Tembusan Buta
+CC,CC
+BCC,BCC
 Campaign Schedules,Jadwal Kampanye
 Send After (days),Kirim Setelah (hari)
 Email Campaign For,Kampanye Surel untuk
@@ -5246,3 +5246,338 @@ Saved,Tersimpan
 Menu Color must be a colour such as #467CF7.,"Warna Menu harus berupa warna, misalnya #467CF7."
 Blue,Biru
 Custom color,Warna khusus
++{0} more,+{0} lainnya
+Add new attachments,Tambah lampiran baru
+Amending,Mengamendemen
+Apply Assignment Rule,Terapkan Aturan Penugasan
+Attach,Lampirkan
+Attach document print,Lampirkan cetakan dokumen
+Attach files,Lampirkan berkas
+Autoname: {0},Penamaan otomatis: {0}
+Cancel {0} documents?,Batalkan {0} dokumen?
+Cancelling,Membatalkan
+Change print settings,Ubah pengaturan cetak
+Clear Assignment,Hapus Penugasan
+Clear the filters to see all records.,Hapus filter untuk melihat semua data.
+Convert to new builder,Konversi ke penyusun baru
+Copy file URL to clipboard,Salin URL berkas ke papan klip
+Copy to Clipboard,Salin ke Papan Klip
+Create a new document,Buat dokumen baru
+Create copy,Buat salinan
+Create your first {0} to get started.,Buat {0} pertama Anda untuk memulai.
+Customize Quick Filters,Sesuaikan Filter Cepat
+Default template: {0},Templat bawaan: {0}
+Delete All,Hapus Semua
+Delete {0} item permanently?,Hapus {0} item secara permanen?
+Delete {0} items permanently?,Hapus {0} item secara permanen?
+Depends on: {0},Bergantung pada: {0}
+Documentation,Dokumentasi
+Edit your response,Sunting jawaban Anda
+Exit full screen,Keluar dari layar penuh
+"File ""{0}"" was skipped because only {1} uploads are allowed","Berkas ""{0}"" dilewati karena hanya {1} unggahan yang diizinkan"
+"File ""{0}"" was skipped because only {1} uploads are allowed for DocType ""{2}""","Berkas ""{0}"" dilewati karena hanya {1} unggahan yang diizinkan untuk DocType ""{2}"""
+"File ""{0}"" was skipped because size exceeds {1} MB","Berkas ""{0}"" dilewati karena ukurannya melebihi {1} MB"
+"File ""{0}"" was skipped because of invalid file type","Berkas ""{0}"" dilewati karena jenis berkasnya tidak didukung"
+Filter,Filter
+Filters {0},Filter {0}
+Formatting options,Opsi pemformatan
+Frappe Framework Version,Versi Frappe Framework
+Free,Bebas
+Full screen,Layar penuh
+"In {0}, {1} is required in every row.","Pada {0}, {1} wajib diisi di setiap baris."
+"In {0}, {1} is required in row {2}.","Pada {0}, {1} wajib diisi di baris {2}."
+"In {0}, {1} is required in rows {2}.","Pada {0}, {1} wajib diisi di baris {2}."
+"In {0}, {1} is required in {2} rows.","Pada {0}, {1} wajib diisi di {2} baris."
+Invalid values for fields:,Nilai tidak valid pada kolom:
+Last,Terakhir
+List virtualization failed to load. Rendering full list.,Daftar virtual gagal dimuat. Menampilkan seluruh daftar.
+Load More Communications,Muat Komunikasi Lainnya
+Loading preview...,Memuat pratinjau...
+Mandatory fields required:,Kolom wajib yang harus diisi:
+Minimize,Perkecil
+More options,Opsi lainnya
+More send options,Opsi pengiriman lainnya
+Navigate list down,Turun pada daftar
+Navigate list up,Naik pada daftar
+New Format Name,Nama Format Baru
+Next Document,Dokumen Berikutnya
+No permission to '{0}' {1},Tidak ada izin untuk '{0}' {1}
+No templates,Tidak ada templat
+No {0} created,Belum ada {0}
+No.,No.
+Nothing has been added yet.,Belum ada yang ditambahkan.
+Only files up to {0} MB are supported for preview.,Pratinjau hanya mendukung berkas hingga {0} MB.
+Open Source applications for the web.,Aplikasi sumber terbuka untuk web.
+Open file,Buka berkas
+Open file in new tab,Buka berkas di tab baru
+Open list item,Buka item daftar
+Please enter a valid URL,Masukkan URL yang valid
+Please fill the following mandatory fields before saving:,Isi kolom wajib berikut sebelum menyimpan:
+Preview not available for this file type.,Pratinjau tidak tersedia untuk jenis berkas ini.
+Previous Document,Dokumen Sebelumnya
+Print format,Format cetak
+QZ Tray Connection Active!,Koneksi QZ Tray Aktif!
+Re: {0},Bls: {0}
+Refreshing,Menyegarkan
+Resizing preview...,Mengubah ukuran pratinjau...
+Restrictions,Pembatasan
+Schedule Send,Jadwalkan Pengiriman
+Schedule email,Jadwalkan surel
+Select attachments,Pilih lampiran
+Select list item,Pilih item daftar
+Select multiple list items,Pilih beberapa item daftar
+Send read receipt,Kirim tanda terima baca
+Showing {0} of {1} columns.,Menampilkan {0} dari {1} kolom.
+Showing {0} of {1} rows and {2} of {3} columns.,Menampilkan {0} dari {1} baris dan {2} dari {3} kolom.
+Showing {0} of {1} rows.,Menampilkan {0} dari {1} baris.
+Submit {0} documents?,Ajukan {0} dokumen?
+Submitting,Mengirim
+The layout of {0} will be rewritten for the new builder. The original layout is kept as a backup you can restore from the Print Format form. Continue?,Tata letak {0} akan ditulis ulang untuk penyusun baru. Tata letak asli disimpan sebagai cadangan yang dapat dipulihkan dari formulir Format Cetak. Lanjutkan?
+Toggle Sidebar,Tampilkan/Sembunyikan Bilah Samping
+Update Available,Pembaruan Tersedia
+Upload Failed,Unggahan Gagal
+Use HTML editor,Gunakan penyunting HTML
+Use template,Gunakan templat
+View your response,Lihat jawaban Anda
+Visit Frappe Support Portal,Kunjungi Portal Dukungan Frappe
+You attached {0},Anda melampirkan {0}
+You changed {0} to {1},Anda mengubah {0} menjadi {1}
+You removed attachment {0},Anda menghapus lampiran {0}
+You will receive a copy of this email,Anda akan menerima salinan surel ini
+You will receive a copy of this email and a read receipt,Anda akan menerima salinan surel ini dan tanda terima baca
+You will receive a read receipt,Anda akan menerima tanda terima baca
+value,nilai
+{0} (New Builder),{0} (Penyusun Baru)
+{0} attached {1},{0} melampirkan {1}
+{0} is a standard format and cannot be changed. A copy with this name will open in the new builder.,{0} adalah format standar dan tidak dapat diubah. Salinan dengan nama ini akan dibuka di penyusun baru.
+{0} removed attachment {1},{0} menghapus lampiran {1}
+Confirm,Konfirmasi
+Discard,Buang
+Discard?,Buang?
+Dismiss,Tutup
+Editing Row,Menyunting Baris
+Follow,Ikuti
+Merge with existing,Gabungkan dengan yang sudah ada
+Move,Pindahkan
+Print,Cetak
+Publish,Terbitkan
+Reload,Muat Ulang
+Reply,Balas
+Restore,Pulihkan
+Share {0} with,Bagikan {0} kepada
+Take Photo,Ambil Foto
+Undo,Urungkan
+Unfollow,Berhenti Ikuti
+Upload,Unggah
+Verify,Verifikasi
+Deleting {0} records...,Menghapus {0} data...
+Amend,Amendemen
+Click on a file to select it.,Klik berkas untuk memilihnya.
+Complete By,Selesaikan Sebelum
+Connected to QZ Tray!,Terhubung ke QZ Tray!
+Create a new {0},Buat {0} baru
+Drag and drop files here or upload from,Seret berkas ke sini atau unggah dari
+Drop files here,Letakkan berkas di sini
+Edit DocType,Sunting DocType
+Email sending undone,Pengiriman surel dibatalkan
+Enter your password,Masukkan kata sandi Anda
+File upload failed.,Unggah berkas gagal.
+Frappe Support,Dukungan Frappe
+Jump to field,Lompat ke kolom
+Landscape,Lanskap
+Library,Pustaka
+Missing Fields,Kolom Belum Diisi
+Missing Values Required,Nilai Wajib Belum Diisi
+More,Lainnya
+Next,Berikutnya
+Previous,Sebelumnya
+Not Permitted,Tidak Diizinkan
+Please save before attaching.,Simpan dahulu sebelum melampirkan.
+Please select a file first.,Pilih berkas terlebih dahulu.
+Permanently Cancel {0}?,Batalkan {0} secara permanen?
+Permanently Submit {0}?,Ajukan {0} secara permanen?
+Private,Pribadi
+Repeat,Ulangi
+Reset to default,Atur ulang ke bawaan
+Search,Cari
+Select Fields,Pilih Kolom
+Select Field,Pilih Kolom
+Select Fields To Insert,Pilih Kolom untuk Disisipkan
+Select Fields To Update,Pilih Kolom untuk Diperbarui
+Select Mandatory,Pilih yang Wajib
+Select Print Format,Pilih Format Cetak
+Field {0} not found.,Kolom {0} tidak ditemukan.
+Send me a copy,Kirimi saya salinan
+Server error during upload. The file might be corrupted.,Galat server saat mengunggah. Berkas mungkin rusak.
+Share With,Bagikan Kepada
+Size exceeds the maximum allowed file size.,Ukuran melebihi batas ukuran berkas.
+Sr,No.
+Update,Perbarui
+Upload file,Unggah berkas
+Upload {0} files,Unggah {0} berkas
+With Letter head,Dengan Kop Surat
+"This file is public and can be accessed by anyone, even without logging in. Mark it private to limit access.",Berkas ini publik dan dapat diakses siapa saja tanpa masuk. Tandai sebagai pribadi untuk membatasi akses.
+Search by filename or extension,Cari berdasarkan nama atau ekstensi berkas
+← Back to upload files,← Kembali ke unggah berkas
+Set all private,Jadikan semua pribadi
+Set all public,Jadikan semua publik
+Method Not Allowed,Metode Tidak Diizinkan
+Resume link not valid,Tautan resume tidak valid
+Resume Attachment,Lampiran Resume
+Country of Residence,Negara Domisili
+Expected Salary Range per month,Kisaran Gaji Bulanan yang Diharapkan
+Thank you for applying.,Terima kasih sudah melamar.
+...Fetching Employees,...Mengambil Karyawan
+A Job Requisition already exists for {0} requested by {1} for the same department.<br> Do you want to continue?,Permintaan Karyawan untuk {0} yang diajukan {1} di departemen yang sama sudah ada.<br> Lanjutkan?
+Add Checkin for Another Employee,Tambah Presensi untuk Karyawan Lain
+Add Employee Property,Tambah Properti Karyawan
+Add Feedback,Tambah Umpan Balik
+Adjust Allocation,Sesuaikan Alokasi
+All Goals,Semua Sasaran
+Allocate Leave,Alokasikan Cuti
+Allocate leaves to {0} employee(s)?,Alokasikan cuti kepada {0} karyawan?
+Allocating Leave,Mengalokasikan Cuti
+An unknown error occurred while fetching your geolocation,Terjadi galat saat mengambil lokasi Anda
+Appraisees: {0},Karyawan yang dinilai: {0}
+Approve,Setujui
+Apr,Apr
+Are you sure you want to reject the Employee Referral?,Yakin ingin menolak Referensi Karyawan ini?
+Assignment must start between {0} and {1},Penugasan harus dimulai antara {0} dan {1}
+Associate Job Opening,Kaitkan Lowongan
+Attendance for all the employees under this criteria has been marked already.,Presensi semua karyawan dalam kriteria ini sudah dicatat.
+Attendance from {0} to {1} has already been marked for the Employee {2},Presensi dari {0} hingga {1} sudah dicatat untuk Karyawan {2}
+Attendance marked successfully,Presensi berhasil dicatat
+Average Feedback Score,Rata-rata Skor Umpan Balik
+Bank/Cash Account,Akun Bank/Kas
+Bulk Assignment,Penugasan Massal
+Changing '{0}' to {1}.,Mengubah '{0}' menjadi {1}.
+"Changing KRA in this parent goal will align all the child goals to the same KRA, if any.","Mengubah KRA pada sasaran induk akan menyamakan KRA semua sasaran turunannya, jika ada."
+Check In,Presensi Masuk
+Check Out,Presensi Pulang
+Check in to create your first log.,Lakukan presensi masuk untuk membuat catatan pertama.
+Checking In...,Mencatat Presensi Masuk...
+Checking Out...,Mencatat Presensi Pulang...
+Child nodes can only be created under 'Group' type nodes,Simpul turunan hanya dapat dibuat di bawah simpul bertipe 'Grup'
+Close Job Opening,Tutup Lowongan
+Completing onboarding,Menyelesaikan orientasi
+Confirm {0},Konfirmasi {0}
+Could not update Goal,Sasaran gagal diperbarui
+Could not update goals,Sasaran gagal diperbarui
+Create Appraisals,Buat Penilaian
+Create Assignments,Buat Penugasan
+Create Interview,Buat Wawancara
+Create Job Applicant,Buat Pelamar Kerja
+Create Job Offer,Buat Penawaran Kerja
+Create Job Opening,Buat Lowongan
+Date Range Exceeded,Rentang Tanggal Terlampaui
+Employee Referrals,Referensi Karyawan
+Employees without Feedback: {0},Karyawan tanpa Umpan Balik: {0}
+Employees without Goals: {0},Karyawan tanpa Sasaran: {0}
+Enter the number of leaves you want to allocate for the period.,Isi jumlah cuti yang dialokasikan untuk periode ini.
+Exclude Holidays,Kecualikan Hari Libur
+Exporting...,Mengekspor...
+Failed to {0} {1} for employees:,Gagal {0} {1} untuk karyawan:
+Feb,Feb
+Feedback {0} added successfully,Umpan balik {0} berhasil ditambahkan
+Fetch Shift,Ambil Sif
+Fetch Shifts,Ambil Sif
+Fetching Employees,Mengambil Karyawan
+Fetching Shift,Mengambil Sif
+Fetching your geolocation,Mengambil lokasi Anda
+Geolocation Error,Galat Lokasi
+Geolocation is not supported by your current browser,Peramban Anda tidak mendukung layanan lokasi
+Goal updated successfully,Sasaran berhasil diperbarui
+Goals updated successfully,Sasaran berhasil diperbarui
+Group goal's progress is auto-calculated based on the child goals.,Kemajuan sasaran grup dihitung otomatis dari sasaran turunannya.
+Include Company Descendants,Sertakan Anak Perusahaan
+Interview scheduled successfully,Wawancara berhasil dijadwalkan
+Jan,Jan
+Mandatory fields required for this action:,Kolom wajib untuk tindakan ini:
+Mark as Completed,Tandai Selesai
+Mark as In Progress,Tandai Sedang Berjalan
+Mark attendance as {0} for {1} on selected dates?,Catat presensi {0} untuk {1} pada tanggal terpilih?
+Mark {0} as Completed?,Tandai {0} sebagai Selesai?
+Mark {0} {1} as {2}?,Tandai {0} {1} sebagai {2}?
+Marking Attendance,Mencatat Presensi
+No check-ins yet,Belum ada catatan presensi
+No items selected,Belum ada item dipilih
+No leave allocation found for {0} for {1} on given date.,Tidak ada alokasi cuti {0} untuk {1} pada tanggal tersebut.
+No valid shift found for log time,Tidak ada sif yang sesuai dengan waktu presensi
+No {0} Selected,Belum ada {0} dipilih
+Nov,Nov
+Off-Shift,Di Luar Sif
+Only interviewers can submit feedback,Hanya pewawancara yang dapat mengirim umpan balik
+Only {0} Goals can be {1},Hanya Sasaran {0} yang dapat {1}
+Please Enable Auto Attendance and complete the setup first.,Aktifkan Presensi Otomatis dan selesaikan pengaturannya terlebih dahulu.
+Please select a company first,Pilih perusahaan terlebih dahulu
+Please select a company first.,Pilih perusahaan terlebih dahulu.
+Please select at least one row to perform this action.,Pilih setidaknya satu baris untuk melakukan tindakan ini.
+Please select employee first,Pilih karyawan terlebih dahulu
+Please select half day attendance status.,Pilih status presensi setengah hari.
+Please select the Appraisal Cycle first.,Pilih Siklus Penilaian terlebih dahulu.
+Please select the attendance status.,Pilih status presensi.
+Please select the employees you want to mark attendance for.,Pilih karyawan yang presensinya akan dicatat.
+Please set a date range less than 90 days.,Atur rentang tanggal kurang dari 90 hari.
+Please set the relieving date for employee {0},Atur tanggal berhenti untuk karyawan {0}
+Please set {0}.,Atur {0}.
+Process Requests,Proses Permintaan
+Process {0} Shift Request(s) as <b>{1}</b>?,Proses {0} Permintaan Sif sebagai <b>{1}</b>?
+Processing Requests,Memproses Permintaan
+Reject Employee Referral,Tolak Referensi Karyawan
+Reject,Tolak
+Relieving Date Missing,Tanggal Berhenti Belum Diisi
+Reopen Job Opening,Buka Kembali Lowongan
+Reschedule Interview,Jadwalkan Ulang Wawancara
+Retry Successful,Percobaan Ulang Berhasil
+Retrying allocations,Mengulang alokasi
+Schedule Interview,Jadwalkan Wawancara
+Select Interview Type First,Pilih Jenis Wawancara Dahulu
+Select Interview first,Pilih Wawancara dahulu
+Select Shift Requests,Pilih Permintaan Sif
+Select the Employee for which you want to allocate leaves.,Pilih karyawan yang akan diberi alokasi cuti.
+Select the Employee.,Pilih Karyawan.
+"Select the Leave Type like Sick leave, Privilege Leave, Casual Leave, etc.","Pilih jenis cuti, misalnya cuti sakit atau cuti tahunan."
+Select the date after which this Leave Allocation will expire.,Pilih tanggal berakhirnya alokasi cuti ini.
+Select the date from which this Leave Allocation will be valid.,Pilih tanggal mulai berlakunya alokasi cuti ini.
+Select the end date for your Leave Application.,Pilih tanggal akhir pengajuan cuti Anda.
+Select the start date for your Leave Application.,Pilih tanggal mulai pengajuan cuti Anda.
+"Select type of leave the employee wants to apply for, like Sick Leave, Privilege Leave, Casual Leave, etc.","Pilih jenis cuti yang diajukan karyawan, misalnya cuti sakit atau cuti tahunan."
+Select your Leave Approver i.e. the person who approves or rejects your leaves.,"Pilih penyetuju cuti, yaitu orang yang menyetujui atau menolak cuti Anda."
+Self Appraisal Pending: {0},Penilaian Mandiri Tertunda: {0}
+Self Appraisal Score,Skor Penilaian Mandiri
+Send Exit Questionnaire,Kirim Kuesioner Keluar
+Sep,Sep
+Shift Tools,Alat Sif
+Shift has been successfully updated to {0}.,Sif berhasil diperbarui menjadi {0}.
+Shortlist,Masukkan Daftar Pendek
+Single Assignment,Penugasan Tunggal
+Skill Assessment,Penilaian Keterampilan
+Submit Feedback,Kirim Umpan Balik
+Submit this Leave Application to confirm.,Ajukan permohonan cuti ini untuk mengonfirmasi.
+Successfully {0} {1} for the following employees:,Berhasil {0} {1} untuk karyawan berikut:
+This action will prevent making changes to the linked appraisal feedback/goals.,Tindakan ini akan mengunci umpan balik dan sasaran penilaian terkait.
+"This check-in is outside assigned shift hours and will not be considered for attendance. If a shift is assigned, adjust its time window and Fetch Shift again.","Presensi ini di luar jam sif sehingga tidak dihitung. Jika sif sudah ditugaskan, sesuaikan rentang waktunya lalu ambil sif kembali."
+To apply for a Half Day check 'Half Day' and select the Half Day Date,"Untuk cuti setengah hari, centang 'Setengah Hari' lalu pilih tanggalnya"
+Unarchive,Keluarkan dari Arsip
+Update Progress,Perbarui Kemajuan
+Update Status,Perbarui Status
+User denied location prompt. Please allow access to your location in your browser settings and try again.,"Akses lokasi ditolak. Izinkan akses lokasi di pengaturan peramban, lalu coba lagi."
+View Goals,Lihat Sasaran
+View Job Offer,Lihat Penawaran Kerja
+View Leave Balance,Lihat Saldo Cuti
+create/submit,membuat/mengajukan
+created,dibuat
+goal,sasaran
+goals,sasaran
+process,memproses
+processed,diproses
+{0} Field,Kolom {0}
+{0} recorded outside shift hours. It will not be considered for attendance.,{0} tercatat di luar jam sif dan tidak dihitung sebagai presensi.
+{0} successful,{0} berhasil
+{0} to {1} employee(s)?,{0} untuk {1} karyawan?
+{0} was assigned {1},{0} ditugaskan {1}
+{} {} open for this position.,{} {} tersedia untuk posisi ini.
+Expand All,Bentangkan Semua
+Reopen,Buka Kembali
+Retry,Coba Lagi
+Mar,Mar

@@ -251,12 +251,6 @@ def setup_kanban_board():
 		else:
 			frappe.rename_doc("Kanban Board", "Tahap Rekrutmen", "Recruitment Stages", force=True)
 
-	if frappe.db.exists("Kanban Board", "hiring pipeline"):
-		if frappe.db.exists("Kanban Board", "Hiring Pipeline"):
-			frappe.delete_doc("Kanban Board", "hiring pipeline", force=True)
-		else:
-			frappe.rename_doc("Kanban Board", "hiring pipeline", "Hiring Pipeline", force=True)
-
 	if not frappe.db.exists("Kanban Board", "Recruitment Stages"):
 		kb = frappe.new_doc("Kanban Board")
 		kb.kanban_board_name = "Recruitment Stages"
@@ -278,6 +272,37 @@ def setup_kanban_board():
 				"indicator": ind,
 			})
 		kb.insert(ignore_permissions=True)
+
+
+def drop_missing_board(data: str, boards: set) -> str | None:
+	"""Saved view settings without a last Kanban board that no longer exists; None if nothing to change."""
+	settings = json.loads(data or "{}")
+	last = (settings.get("Kanban") or {}).get("last_kanban_board")
+	if not last or last in boards:
+		return None
+	del settings["Kanban"]["last_kanban_board"]
+	return json.dumps(settings)
+
+
+def clear_missing_kanban_pointers():
+	"""Frappe opens a user's last board even after it is deleted, leaving the Kanban page unusable."""
+	boards = set(frappe.get_all("Kanban Board", pluck="name"))
+	rows = frappe.db.sql("select `user`, `doctype`, `data` from `__UserSettings` where `data` like '%%last_kanban_board%%'")
+	for user, doctype, data in rows:
+		fixed = drop_missing_board(data, boards)
+		if fixed:
+			frappe.db.sql(
+				"update `__UserSettings` set `data`=%s where `user`=%s and `doctype`=%s", (fixed, user, doctype)
+			)
+			frappe.cache.hdel("_user_settings", f"{doctype}::{user}")
+
+
+def setup_job_application_form():
+	"""HRMS's public form asks for the job title through a method guests may not call, which opens an error popup."""
+	script = frappe.db.get_value("Web Form", "job-application", "client_script") or ""
+	if '"frappe.client.get_value"' in script:
+		script = script.replace('"frappe.client.get_value"', '"sentra_ats.web.job_opening_title"')
+		frappe.db.set_value("Web Form", "job-application", "client_script", script)
 
 
 NUMBER_CARDS = [
@@ -798,6 +823,7 @@ def after_install():
 	setup_job_applicant_source()
 	setup_custom_fields()
 	setup_kanban_board()
+	setup_job_application_form()
 	setup_number_cards()
 	setup_dashboard_charts()
 	setup_rekrutmen_workspace()
@@ -813,6 +839,8 @@ def after_migrate():
 	setup_job_applicant_source()
 	setup_custom_fields()
 	setup_kanban_board()
+	clear_missing_kanban_pointers()
+	setup_job_application_form()
 	setup_number_cards()
 	setup_dashboard_charts()
 	setup_rekrutmen_workspace()

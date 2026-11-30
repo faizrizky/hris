@@ -11,6 +11,7 @@ app_license = "mit"
 required_apps = ["erpnext", "hrms"]
 
 extend_bootinfo = ["sentra_ats.lite.extend_bootinfo", "sentra_ats.menu.extend_bootinfo", "sentra_ats.menu_color.extend_bootinfo"]
+update_website_context = ["sentra_ats.web.website_context"]
 
 # Locks a client site whose subscription is inactive (see sentra_ats.subscription).
 before_request = ["sentra_ats.subscription.before_request"]
