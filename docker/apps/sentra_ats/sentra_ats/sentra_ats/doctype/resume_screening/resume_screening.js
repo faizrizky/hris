@@ -79,75 +79,50 @@ frappe.ui.form.on("Resume Screening", {
 		`);
 	},
 
+	// Same look as the Background Check banner (public/css/footprint.css)
 	render_banner(frm) {
 		if (frm.is_new()) return;
+		const esc = (v) => frappe.utils.escape_html(v == null ? "" : String(v));
+		const badge = (text, theme) => `<span class="es-badge" data-theme="${theme}" data-variant="subtle">${esc(text)}</span>`;
+		const done = frm.doc.status === "Done";
+		const theme =
+			{ green: "green", blue: "blue", orange: "amber", red: "red" }[
+				frm.doc.result_indicator || (done ? (frm.doc.passed ? "green" : "red") : "")
+			] || "gray";
+		// before a run has finished there is no result: show the status, never "Not Qualified"
+		const label = frm.doc.hr_override_label || frm.doc.result_label || (done ? (frm.doc.passed ? "Qualified" : "Not Qualified") : frm.doc.status);
+		const status_theme = { Done: "green", Failed: "red", Screening: "blue", Queued: "blue", "Needs Review": "amber" }[frm.doc.status] || "gray";
 
-		let indicator_color = frm.doc.result_indicator || (frm.doc.passed ? "green" : "red");
-		let bg_map = {
-			"green": "#e6fffa",
-			"blue": "#ebf8ff",
-			"orange": "#fffaf0",
-			"red": "#fff5f5"
-		};
-		let border_map = {
-			"green": "#319795",
-			"blue": "#3182ce",
-			"orange": "#dd6b20",
-			"red": "#e53e3e"
-		};
-
-		let bg_color = bg_map[indicator_color] || "#edf2f7";
-		let border_color = border_map[indicator_color] || "#cbd5e0";
-
-		let display_label = frm.doc.hr_override_label || frm.doc.result_label || (frm.doc.passed ? __("Qualified") : __("Not Qualified"));
-		let display_desc = frm.doc.result_description || "";
-		let is_overridden = !!frm.doc.hr_override_label;
-
-		let override_badge = is_overridden ? `<span class="badge badge-warning" style="margin-left: 8px;">${__("HR Override")}</span>` : "";
-
-		let html = `
-			<div class="screening-banner" style="
-				background-color: ${bg_color};
-				border-left: 6px solid ${border_color};
-				padding: 16px 20px;
-				margin-bottom: 20px;
-				border-radius: 6px;
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-			">
-				<div>
-					<div style="display: flex; align-items: center; gap: 8px;">
-						<h3 style="margin: 0; color: #2d3748; font-weight: 700; font-size: 1.25rem;">
-							${__(display_label)}
-						</h3>
-						${override_badge}
-						<button class="btn btn-xs btn-default btn-override-label" style="margin-left: 8px;" title="${__('Edit result label')}">
-							<i class="fa fa-pencil"></i>
+		const html = `<div class="bgc-banner" data-theme-risk="${theme}">
+			<div class="rs-banner-row">
+				<div class="rs-banner-main">
+					<div class="bgc-banner-head">
+						<span class="bgc-banner-title">${esc(__(label))}</span>
+						<span class="bgc-fp-badges">
+							${badge(`${__("Status")}: ${__(frm.doc.status)}`, status_theme)}
+							${frm.doc.hr_override_label ? badge(__("HR Override"), "amber") : ""}
+							${frm.doc.needs_hr_review ? badge(__("Needs HR review"), "amber") : ""}
+						</span>
+						<button type="button" class="btn btn-xs btn-default btn-override-label" title="${esc(__("Edit result label"))}" aria-label="${esc(__("Edit result label"))}">
+							${frappe.utils.icon("pencil", "xs")}
 						</button>
 					</div>
-					<p style="margin: 6px 0 0 0; color: #4a5568; font-size: 0.95rem;">
-						${__(display_desc)}
-					</p>
-					${frm.doc.hr_override_note ? `<p style="margin: 4px 0 0 0; color: #718096; font-size: 0.85rem; font-style: italic;">${__("HR Note:")} ${frm.doc.hr_override_note}</p>` : ""}
+					${frm.doc.result_description ? `<div class="bgc-banner-text">${esc(__(frm.doc.result_description))}</div>` : ""}
 				</div>
-				<div style="text-align: right; min-width: 140px;">
-					<div style="font-size: 2.2rem; font-weight: 800; color: ${border_color}; line-height: 1;">
-						${frm.doc.total_score != null ? Math.round(frm.doc.total_score) : 0}
-					</div>
-					<div style="font-size: 0.8rem; text-transform: uppercase; color: #718096; letter-spacing: 0.5px; margin-top: 4px;">
-						${__("Total Score")}
-					</div>
+				<div class="rs-banner-score">
+					<strong>${done ? Math.round(frm.doc.total_score || 0) : "–"}</strong>
+					<span>${esc(__("Total Score"))}</span>
 				</div>
 			</div>
-		`;
+			${frm.doc.hr_override_note ? `<blockquote class="bgc-fp-quote"><span>${esc(__("HR Note:"))}</span>${esc(frm.doc.hr_override_note)}</blockquote>` : ""}
+		</div>`;
 
 		frm.dashboard.clear_headline();
-		frm.dashboard.set_headline(html, null, true);
+		frm.dashboard.set_headline(html, "white", true);
 
 		// Event listener edit override button
 		setTimeout(() => {
-			$(".btn-override-label").off("click").on("click", function (e) {
+			$(frm.wrapper).find(".btn-override-label").off("click").on("click", function (e) {
 				e.preventDefault();
 				frm.trigger("show_override_modal");
 			});
