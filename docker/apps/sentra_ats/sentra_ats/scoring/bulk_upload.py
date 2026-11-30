@@ -109,10 +109,7 @@ def process_upload_item(batch_name: str, item_name: str) -> None:
 	job_opening = frappe.db.get_value("Resume Upload Batch", batch_name, "job_opening")
 	_set_item(item_name, status="Processing")
 	try:
-		settings = frappe.get_single("Resume Screening Settings")
-		extraction = extract_cv(
-			resolve_file_path(item.file_url), min_text_chars_per_page=settings.min_text_chars_per_page or 200
-		)
+		extraction = extract_cv(resolve_file_path(item.file_url))
 		if extraction.error:
 			# Unreadable (scan, encrypted, unsupported): kept for manual review, no OCR
 			_set_item(item_name, status="Needs Review", message=extraction.error)

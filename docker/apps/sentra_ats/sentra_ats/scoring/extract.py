@@ -3,7 +3,7 @@
 
 """Ekstraksi teks CV murni (tanpa import frappe).
 Mendukung format PDF (via pdfplumber) dan DOCX (via zipfile + xml.etree).
-Mendeteksi PDF scan jika teks per halaman < min_text_chars_per_page.
+PDF scan (gambar yang nyaris tanpa teks) ditandai tidak terbaca; sistem tidak melakukan OCR.
 """
 
 from __future__ import annotations
@@ -15,6 +15,10 @@ import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass, field
 from typing import Any
+
+
+# Average characters per page below which a PDF is a picture, not text (real CVs have hundreds)
+SCAN_CHARS_PER_PAGE = 50
 
 
 @dataclass
@@ -133,7 +137,7 @@ def _detect_multi_column(words: list[dict[str, Any]], page_width: float) -> bool
 	return left_ratio >= 0.25 and right_ratio >= 0.25
 
 
-def extract_pdf(file_path: str, min_text_chars_per_page: int = 200) -> ExtractionResult:
+def extract_pdf(file_path: str) -> ExtractionResult:
 	"""Ekstraksi teks dari file PDF via pdfplumber."""
 	try:
 		import pdfplumber
@@ -194,18 +198,15 @@ def extract_pdf(file_path: str, min_text_chars_per_page: int = 200) -> Extractio
 		full_text = "\n\n".join(all_page_texts)
 		norm_text = normalize_text(full_text)
 
-		# Deteksi scan: jika rata-rata karakter per halaman < min_text_chars_per_page
-		# atau jika sebagian besar halaman tidak memiliki teks yang cukup
-		total_chars = sum(p.char_count for p in pages_data)
-		avg_chars = total_chars / page_count
-		is_scan = avg_chars < min_text_chars_per_page
+		# Deteksi scan: gambar hanya menyisakan cap atau nomor halaman; CV seperti itu tidak boleh diberi skor
+		is_scan = sum(p.char_count for p in pages_data) / page_count < SCAN_CHARS_PER_PAGE
 
 		# Lebih dari 50% halaman multi-kolom dianggap layout multi-kolom
 		is_multi_column = (multi_column_pages / page_count) > 0.5
 
 		err = None
 		if is_scan:
-			err = "CV berupa gambar/scan, tidak bisa dibaca (kurang dari batas teks per halaman)."
+			err = "CV berupa gambar/scan, tidak ada teks yang bisa dibaca."
 
 		return ExtractionResult(
 			raw_text=full_text,
@@ -228,7 +229,7 @@ def extract_pdf(file_path: str, min_text_chars_per_page: int = 200) -> Extractio
 		)
 
 
-def extract_cv(file_path: str, min_text_chars_per_page: int = 200) -> ExtractionResult:
+def extract_cv(file_path: str) -> ExtractionResult:
 	"""Fungsi utama untuk mengekstrak CV (PDF atau DOCX)."""
 	if not os.path.exists(file_path):
 		return ExtractionResult(
@@ -240,7 +241,7 @@ def extract_cv(file_path: str, min_text_chars_per_page: int = 200) -> Extraction
 
 	ext = os.path.splitext(file_path)[1].lower()
 	if ext == ".pdf":
-		return extract_pdf(file_path, min_text_chars_per_page=min_text_chars_per_page)
+		return extract_pdf(file_path)
 	elif ext in (".docx", ".doc"):
 		return extract_docx(file_path)
 	else:

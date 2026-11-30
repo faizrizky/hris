@@ -61,7 +61,7 @@ def test_extraction_pdf_single_column():
 
 def test_extraction_scan_pdf_detected():
 	pdf_path = os.path.join(FIXTURES_DIR, "cv_03_scanned_image.pdf")
-	res = extract_cv(pdf_path, min_text_chars_per_page=200)
+	res = extract_cv(pdf_path)
 	assert res.is_scan
 	assert "gambar/scan" in (res.error or "")
 

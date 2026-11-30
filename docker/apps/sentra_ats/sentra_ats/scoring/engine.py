@@ -178,7 +178,6 @@ def run_screening(
 	pass_description: str = "",
 	fail_description: str = "",
 	score_labels: list[dict[str, Any]] | None = None,
-	min_text_chars_per_page: int = 200,
 	metric_pass_threshold: float = 60.0,
 	penalty_rules: list[dict[str, Any]] | None = None,
 	custom_rules: list[dict[str, Any]] | None = None,
@@ -186,7 +185,7 @@ def run_screening(
 	allowed_languages: str = "",
 ) -> dict[str, Any]:
 	"""Extract a CV file and score it (kept for callers that pass a file path)."""
-	extraction = extract_cv(file_path, min_text_chars_per_page=min_text_chars_per_page)
+	extraction = extract_cv(file_path)
 	return evaluate_resume(
 		extraction,
 		{

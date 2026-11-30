@@ -258,7 +258,7 @@ def process_resume_screening(screening_name: str):
 
 	# 3. Read the CV and score it with the template (same path as the template simulation)
 	file_path = resolve_file_path(screening.resume_file or applicant.resume_attachment)
-	extraction = extract_cv(file_path, min_text_chars_per_page=settings.min_text_chars_per_page or 200)
+	extraction = extract_cv(file_path)
 
 	def on_metric_done(metric_name: str, idx: int, total: int) -> None:
 		frappe.publish_realtime(

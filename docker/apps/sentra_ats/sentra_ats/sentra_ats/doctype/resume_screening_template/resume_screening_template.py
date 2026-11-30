@@ -229,7 +229,7 @@ def simulate_template(template_doc: str, file_url: str, job_opening: str | None 
 	settings = frappe.get_single("Resume Screening Settings")
 	try:
 		check_resume_size(file_url)
-		extraction = extract_cv(resolve_file_path(file_url), min_text_chars_per_page=settings.min_text_chars_per_page or 200)
+		extraction = extract_cv(resolve_file_path(file_url))
 		result = evaluate_resume(
 			extraction,
 			template_config(template),
