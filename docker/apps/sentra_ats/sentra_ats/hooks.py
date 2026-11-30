@@ -201,6 +201,7 @@ doc_events = {
 	"User": {"validate": "sentra_ats.menu_color.validate_user"},
 	"Employee": {"validate": ["sentra_ats.bank.mirror_to_employee", "sentra_ats.hr_compliance.validate_employee"]},
 	"Job Applicant": {
+		"validate": "sentra_ats.scoring.workflow.validate_job_applicant",
 		"after_insert": "sentra_ats.scoring.workflow.on_job_applicant_insert",
 		"on_update": "sentra_ats.scoring.workflow.on_job_applicant_update",
 	},

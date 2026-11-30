@@ -15,7 +15,7 @@ import frappe
 from frappe import _
 
 from sentra_ats.scoring.extract import extract_cv
-from sentra_ats.scoring.workflow import resolve_file_path
+from sentra_ats.scoring.workflow import check_resume_size, resolve_file_path
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 PHONE_RE = re.compile(r"(?:\+62|62|0)[\s\-]?8[\d\s\-]{7,14}\d")
@@ -61,6 +61,9 @@ def start_bulk_upload(job_opening: str, file_urls: str | list, consent_confirmed
 		frappe.throw(_("Choose at least one CV file."))
 	if len(urls) > MAX_FILES_PER_BATCH:
 		frappe.throw(_("At most {0} files per upload.").format(MAX_FILES_PER_BATCH))
+
+	for url in urls:
+		check_resume_size(url)
 
 	batch = frappe.new_doc("Resume Upload Batch")
 	batch.job_opening = job_opening

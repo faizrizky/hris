@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 from typing import Any
 
@@ -126,6 +127,23 @@ def get_template_for_job(job_opening_name: str | None) -> str | None:
 			return matched[0][0]
 
 	return None
+
+
+def check_resume_size(file_url: str | None) -> None:
+	"""Reject a CV larger than Resume Screening Settings allows (0 means no limit). ATS uploads only."""
+	limit = int(frappe.db.get_single_value("Resume Screening Settings", "max_file_mb") or 0)
+	if not file_url or limit <= 0:
+		return
+	row = frappe.db.get_value("File", {"file_url": file_url}, ["file_name", "file_size"], as_dict=True)
+	if row and (row.file_size or 0) > limit * 1024 * 1024:
+		size = math.ceil(row.file_size / (1024 * 1024) * 10) / 10
+		frappe.throw(_("File {0} is {1} MB. CV files may be at most {2} MB.").format(row.file_name, size, limit))
+
+
+def validate_job_applicant(doc, method=None):
+	"""Only a new or replaced CV is checked, so older applicants can still be saved."""
+	if doc.get("resume_attachment") and (doc.is_new() or doc.has_value_changed("resume_attachment")):
+		check_resume_size(doc.resume_attachment)
 
 
 def on_job_applicant_insert(doc, method=None):

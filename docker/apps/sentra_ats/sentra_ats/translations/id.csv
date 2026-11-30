@@ -5584,3 +5584,4 @@ Mar,Mar
 Discard,Buang,Button in web form
 Resumes received and being processed.,Resume diterima dan sedang diproses.
 This platform is not supported. Choose one from the list.,Platform ini tidak didukung. Pilih dari daftar.
+"File {0} is {1} MB. CV files may be at most {2} MB.",Berkas {0} berukuran {1} MB. Ukuran CV paling besar {2} MB.

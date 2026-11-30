@@ -203,7 +203,7 @@ def simulate_template(template_doc: str, file_url: str, job_opening: str | None 
 
 	from sentra_ats.scoring.engine import evaluate_resume
 	from sentra_ats.scoring.extract import extract_cv
-	from sentra_ats.scoring.workflow import build_criteria, resolve_file_path, template_config
+	from sentra_ats.scoring.workflow import build_criteria, check_resume_size, resolve_file_path, template_config
 
 	frappe.has_permission("Resume Screening Template", "write", throw=True)
 	data = json.loads(template_doc) if isinstance(template_doc, str) else template_doc
@@ -228,6 +228,7 @@ def simulate_template(template_doc: str, file_url: str, job_opening: str | None 
 		frappe.throw(_("Upload the sample CV from the simulation dialog."), frappe.PermissionError)
 	settings = frappe.get_single("Resume Screening Settings")
 	try:
+		check_resume_size(file_url)
 		extraction = extract_cv(resolve_file_path(file_url), min_text_chars_per_page=settings.min_text_chars_per_page or 200)
 		result = evaluate_resume(
 			extraction,
