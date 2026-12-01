@@ -9,11 +9,12 @@ pencatatan versi teks, IP, waktu, centang per sumber, dan penarikan persetujuan.
 from __future__ import annotations
 
 import json
+import secrets
 from typing import Any
 
 import frappe
 from frappe import _
-from frappe.utils import get_url, now_datetime
+from frappe.utils import add_days, get_url, now_datetime
 
 from sentra_ats.sentra_ats.doctype.background_check_platform.background_check_platform import preset
 
@@ -69,7 +70,17 @@ def initiate_background_check(applicant_name: str, candidate_language: str = "id
 	applicant.db_set("recruitment_stage", "Background Check")
 	applicant.db_set("background_check", bgc.name)
 
-	# Send consent email to candidate in their preferred candidate_language
+	send_consent_email(bgc)
+
+	return {
+		"message": _("Background Check created successfully and consent invitation sent."),
+		"name": bgc.name,
+		"token": bgc.consent_token,
+	}
+
+
+def send_consent_email(bgc: Any) -> bool:
+	"""Email the consent link to the candidate in their language. False when nothing could be queued."""
 	cand_lang = bgc.candidate_language or "id"
 	if bgc.email and bgc.consent_token:
 		consent_url = f"{get_url()}/ats-consent?token={bgc.consent_token}&lang={cand_lang}"
@@ -102,12 +113,24 @@ def initiate_background_check(applicant_name: str, candidate_language: str = "id
 			)
 		except frappe.OutgoingEmailError:
 			frappe.log_error(title="BGC Consent Email Failed", message=f"OutgoingEmailError sending consent email to {bgc.email}")
+			return False
+		return True
+	return False
 
-	return {
-		"message": _("Background Check created successfully and consent invitation sent."),
-		"name": bgc.name,
-		"token": bgc.consent_token,
-	}
+
+@frappe.whitelist(methods=["POST"])
+def resend_consent_link(bgc_name: str) -> dict[str, Any]:
+	"""A new 7 day consent link for a check still waiting for consent; the old link stops working."""
+	frappe.has_permission("Background Check", "write", bgc_name, throw=True)
+	bgc = frappe.get_doc("Background Check", bgc_name)
+	if bgc.consent_status != "Pending":
+		frappe.throw(_("A new consent link can only be sent while consent is pending."))
+	bgc.consent_token = secrets.token_urlsafe(32)
+	bgc.consent_token_expires_at = add_days(now_datetime(), 7)
+	bgc.save(ignore_permissions=True)
+	if send_consent_email(bgc):
+		return {"message": _("A new consent link was created and emailed to the candidate.")}
+	return {"message": _("A new consent link was created but no email was sent. Copy the link and send it to the candidate.")}
 
 
 def normalize_username(platform: str, raw: str) -> str:

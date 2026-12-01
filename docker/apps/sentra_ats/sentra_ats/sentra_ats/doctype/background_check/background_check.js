@@ -87,6 +87,22 @@ frappe.ui.form.on("Background Check", {
 		frm.trigger("render_account_findings");
 		frm.trigger("toggle_social_consent_editing");
 
+		if (!frm.is_new() && frm.doc.consent_status === "Pending" && frappe.model.can_write("Background Check")) {
+			frm.add_custom_button(__("Send New Consent Link"), function () {
+				frappe.confirm(
+					__("Create a new consent link and email it to the candidate? The old link will stop working."),
+					function () {
+						frappe
+							.xcall("sentra_ats.bgc.consent.resend_consent_link", { bgc_name: frm.doc.name })
+							.then((r) => {
+								frappe.msgprint(r.message);
+								frm.reload_doc();
+							});
+					}
+				);
+			}, __("Actions"));
+		}
+
 		if (!frm.is_new() && frm.doc.consent_status === "Granted" && frm.doc.status !== "Crawling" && frappe.model.can_write("Background Check")) {
 			frm.add_custom_button(__("Rerun"), function () {
 				frappe.confirm(

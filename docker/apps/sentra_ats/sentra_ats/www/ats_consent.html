@@ -288,6 +288,8 @@
 	</div>
 </div>
 
+{# the script needs the form; an expired or used link only shows the message above #}
+{% if not error %}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 	const agreeCheck = document.getElementById("consent-agree");
@@ -598,4 +600,5 @@ document.addEventListener("DOMContentLoaded", function () {
 	}
 });
 </script>
+{% endif %}
 {% endblock %}

@@ -5596,3 +5596,8 @@ Search request failed (HTTP {0}).,Permintaan pencarian gagal (HTTP {0}).
 Tavily searches articles and files by candidate name. Turn off Use Mock Provider to use it.,Tavily mencari artikel dan berkas dari nama kandidat. Matikan Use Mock Provider untuk memakainya.
 Tavily,Tavily
 Tavily API key used to search articles and files by candidate name.,Kunci API Tavily untuk mencari artikel dan berkas dari nama kandidat.
+Send New Consent Link,Kirim Tautan Persetujuan Baru
+"Create a new consent link and email it to the candidate? The old link will stop working.",Buat tautan persetujuan baru dan kirim ke surel kandidat? Tautan lama tidak akan berlaku lagi.
+A new consent link can only be sent while consent is pending.,Tautan baru hanya dapat dikirim selama persetujuan masih menunggu.
+A new consent link was created and emailed to the candidate.,Tautan persetujuan baru sudah dibuat dan dikirim ke surel kandidat.
+A new consent link was created but no email was sent. Copy the link and send it to the candidate.,"Tautan persetujuan baru sudah dibuat, tetapi surel tidak terkirim. Salin tautannya dan kirimkan ke kandidat."
