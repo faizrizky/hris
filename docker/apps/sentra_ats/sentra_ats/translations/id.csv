@@ -592,7 +592,7 @@ Username,Nama Pengguna,
 Username / Handle,Username / Nama Akun,
 Verdict updated,Putusan diperbarui,
 Verification Method,Metode Verifikasi,
-Verification of language politeness and risk indicators on platforms with official APIs.,Pemeriksaan kesantunan bahasa dan indikator risiko pada platform ber-API resmi.,
+Verification of language politeness and risk indicators in public account activity.,Pemeriksaan kesantunan bahasa dan indikator risiko pada aktivitas akun publik.
 Verification of public profile on declared social media/professional accounts.,Verifikasi profil publik pada akun profesional/media sosial yang dinyatakan.,
 View Applicant,Lihat Pelamar,
 Waiting Consent,Menunggu Persetujuan,
@@ -5601,3 +5601,8 @@ Send New Consent Link,Kirim Tautan Persetujuan Baru
 A new consent link can only be sent while consent is pending.,Tautan baru hanya dapat dikirim selama persetujuan masih menunggu.
 A new consent link was created and emailed to the candidate.,Tautan persetujuan baru sudah dibuat dan dikirim ke surel kandidat.
 A new consent link was created but no email was sent. Copy the link and send it to the candidate.,"Tautan persetujuan baru sudah dibuat, tetapi surel tidak terkirim. Salin tautannya dan kirimkan ke kandidat."
+Consent link expired,Tautan persetujuan kedaluwarsa
+Consent link valid,Tautan persetujuan masih berlaku
+This link expired on {0}. Use Actions > Send New Consent Link.,Tautan ini kedaluwarsa pada {0}. Pakai Tindakan > Kirim Tautan Persetujuan Baru.
+This link is valid until {0}.,Tautan ini berlaku sampai {0}.
+Source no longer available.,Sumber ini sudah tidak tersedia.

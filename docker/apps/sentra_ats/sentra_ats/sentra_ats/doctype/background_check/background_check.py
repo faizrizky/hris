@@ -17,7 +17,7 @@ from sentra_ats.i18n import render
 class BackgroundCheck(Document):
 	def before_insert(self):
 		# Inisialisasi 6 sumber default di consent_scope dan source_runs
-		default_sources = ["Platform", "Article", "File", "Case history", "Posts", "Social Media"]
+		default_sources = ["Platform", "Article", "File", "Case history", "Social Media"]
 		if not self.consent_scope:
 			for src in default_sources:
 				self.append("consent_scope", {"source": src, "granted": 1})

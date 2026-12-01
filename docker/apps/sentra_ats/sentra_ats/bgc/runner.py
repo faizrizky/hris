@@ -32,7 +32,6 @@ from sentra_ats.bgc.providers.base import FindingData
 from sentra_ats.bgc.providers.court_ma import CourtMAProvider
 from sentra_ats.bgc.providers.mock import MockProvider
 from sentra_ats.bgc.providers.platform_check import PlatformCheckProvider
-from sentra_ats.bgc.providers.posts import PostsProvider
 from sentra_ats.bgc.providers.social_public import SocialPublicProvider
 from sentra_ats.bgc.providers.web_search import WebSearchProvider
 from sentra_ats.bgc.sentiment import fetch_sentiment_labels
@@ -357,60 +356,11 @@ def _run_all_sources(bgc_name: str) -> None:
 				run_row.status = "Done"
 
 			elif source_name == "Posts":
-				if is_mock:
-					p_provider = PostsProvider()
-					all_fetched_posts = []
-					api_accounts = [
-						acc for acc in bgc.accounts
-						if not is_social_account(acc.platform, getattr(acc, "profile_url", None)) and acc.post_access == "API"
-					]
-					for acc in api_accounts:
-						acc_posts = p_provider.fetch_posts(acc.platform, acc.username)
-						all_fetched_posts.extend(acc_posts)
-
-					if all_fetched_posts:
-						p_analysis = analyze_posts(
-							posts=all_fetched_posts,
-							sentiment_labels=fetch_sentiment_labels(all_fetched_posts, lexicon_records),
-							required_skills=required_skills,
-							preferred_skills=preferred_skills,
-							lexicon_items=lexicon_records,
-						)
-						politeness_score = p_analysis["politeness_score"]
-						total_posts_analyzed = p_analysis["total_posts"]
-						risk_posts = p_analysis["risk_posts"]
-						risk_posts_count = len(risk_posts)
-
-						# Simpan post berisiko sebagai Finding
-						post_findings = []
-						for rp in risk_posts:
-							r_flags = rp.get("risk_flags") or ""
-							post_findings.append(FindingData(
-								finding_type="Post",
-								title="Public Post Flagged as Risky",
-								snippet=rp["text"],
-								url=rp.get("url") or "",
-								severity=rp.get("severity") or "Medium",
-								category="Risky",
-								risk_flags=r_flags,
-								risk_flags_template=r_flags,
-								risk_flags_params="{}",
-								match_confidence=100,
-							))
-						_save_findings(bgc.name, post_findings)
-
-					run_row.items_found = total_posts_analyzed
-					run_row.fetch_mode_used = "mock"
-					run_row.robots_ignored_count = 0
-					run_row.status = "Done"
-				else:
-					run_row.status = "Skipped"
-					run_row.error = _("Social media API credentials not configured.")
-					run_row.error_template = "Social media API credentials not configured."
-					run_row.error_params = "{}"
-					run_row.items_found = 0
-					run_row.fetch_mode_used = ""
-					run_row.robots_ignored_count = 0
+				# No longer offered; older checks still carry the row
+				run_row.status = "Skipped"
+				run_row.error = _("Source no longer available.")
+				run_row.error_template = "Source no longer available."
+				run_row.error_params = "{}"
 
 			elif source_name == "Social Media":
 				social_accounts = [

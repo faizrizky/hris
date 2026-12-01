@@ -254,10 +254,8 @@ class TestBackgroundCheckRunner(FrappeTestCase):
 			self.assertEqual(f_run.status, "Skipped")
 			self.assertIn("Search provider not configured", f_run.error)
 
-			# Posts -> Skipped
-			post_run = runs_by_source["Posts"]
-			self.assertEqual(post_run.status, "Skipped")
-			self.assertIn("Social media API credentials not configured", post_run.error)
+			# Sumber Posts sudah tidak ditawarkan
+			self.assertNotIn("Posts", runs_by_source)
 
 		finally:
 			settings.reload()

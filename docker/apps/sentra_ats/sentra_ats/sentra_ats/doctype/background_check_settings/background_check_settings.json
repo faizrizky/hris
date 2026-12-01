@@ -15,7 +15,6 @@
   "enable_file",
   "column_break_sources",
   "enable_case_history",
-  "enable_posts",
   "enable_social_media",
   "section_break_thresholds",
   "min_match_confidence",
@@ -120,12 +119,6 @@
    "fieldname": "enable_case_history",
    "fieldtype": "Check",
    "label": "Enable Case History (Putusan MA)"
-  },
-  {
-   "default": "1",
-   "fieldname": "enable_posts",
-   "fieldtype": "Check",
-   "label": "Enable Public Posts API"
   },
   {
    "default": "1",
@@ -429,7 +422,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-01 15:00:00.000000",
+ "modified": "2026-12-01 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sentra ATS",
  "name": "Background Check Settings",

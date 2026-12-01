@@ -32,10 +32,6 @@ def execute():
 		dirty = True
 
 	# Audit other Phase 1 & 2 fields for existing single instances
-	if settings.enable_posts is None:
-		settings.enable_posts = 1
-		dirty = True
-
 	if settings.min_match_confidence is None or settings.min_match_confidence <= 0:
 		settings.min_match_confidence = 50
 		dirty = True

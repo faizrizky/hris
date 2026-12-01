@@ -133,11 +133,6 @@ def get_context(context):
 			"desc": _("Check open court decisions directory to verify legal integrity."),
 		},
 		{
-			"key": "Posts",
-			"label": _("Public Account Activity"),
-			"desc": _("Verification of language politeness and risk indicators on platforms with official APIs."),
-		},
-		{
 			"key": "Social Media",
 			"label": _("Social Media"),
 			"desc": _("Verification of public profile and posts on declared social media accounts (Instagram, Facebook, TikTok, LinkedIn, Threads)."),

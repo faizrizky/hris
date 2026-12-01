@@ -74,6 +74,18 @@ const bgc_footprint = {
 	},
 };
 
+// Whether the candidate's link still works; null once consent is no longer pending
+function bgc_link_state(doc) {
+	const until = doc.consent_token_expires_at;
+	if (doc.consent_status !== "Pending" || !until) return null;
+	// both are system time strings, so they compare directly
+	const expired = String(until).slice(0, 19) < frappe.datetime.system_datetime().slice(0, 19);
+	const when = frappe.datetime.str_to_user(until);
+	return expired
+		? { theme: "red", badge: __("Consent link expired"), note: __("This link expired on {0}. Use Actions > Send New Consent Link.", [when]) }
+		: { theme: "green", badge: __("Consent link valid"), note: __("This link is valid until {0}.", [when]) };
+}
+
 frappe.ui.form.on("Background Check", {
 	refresh(frm) {
 		// Tautan persetujuan memakai alamat yang sedang dipakai pengguna (bukan host internal server)
@@ -81,6 +93,10 @@ frappe.ui.form.on("Background Check", {
 			frm.doc.consent_link = `${window.location.origin}/ats-consent?token=${frm.doc.consent_token}&lang=${frm.doc.candidate_language || "id"}`;
 			frm.refresh_field("consent_link");
 		}
+		const link = bgc_link_state(frm.doc);
+		frm.set_df_property("consent_link", "description", link
+			? `<span class="es-badge" data-theme="${link.theme}" data-variant="subtle">${frappe.utils.escape_html(link.badge)}</span> ${frappe.utils.escape_html(link.note)}`
+			: __("Single-use link to send to the candidate while consent is pending. Cleared once consent is processed."));
 		frm.trigger("render_banner");
 		frm.trigger("setup_realtime_listener");
 		frm.trigger("render_name_findings");
@@ -169,6 +185,7 @@ frappe.ui.form.on("Background Check", {
 		const status_theme = { Done: "green", Failed: "red", Crawling: "blue", Queued: "blue" }[frm.doc.status] || "gray";
 		const consent_theme = { Granted: "green", Pending: "amber" }[frm.doc.consent_status] || "red";
 
+		const link = bgc_link_state(frm.doc);
 		const body = ["Queued", "Crawling"].includes(frm.doc.status)
 			? `<div class="bgc-banner-text">
 					<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
@@ -184,9 +201,11 @@ frappe.ui.form.on("Background Check", {
 					${risk === "Not assessed" ? "" : fp.badge(is_final ? __("Final HR Decision") : __("Automated Indication"), is_final ? "blue" : "gray")}
 					${fp.badge(`${__("Status")}: ${__(frm.doc.status)}`, status_theme)}
 					${fp.badge(`${__("Consent Status")}: ${__(frm.doc.consent_status)}`, consent_theme)}
+					${link ? fp.badge(link.badge, link.theme) : ""}
 				</span>
 			</div>
 			${body}
+			${link ? `<div class="bgc-fp-note">${fp.esc(link.note)}</div>` : ""}
 			${frm.doc.hr_conclusion
 				? `<blockquote class="bgc-fp-quote"><span>${fp.esc(__("HR Conclusion"))}</span>${fp.esc(frm.doc.hr_conclusion)}</blockquote>`
 				: ""}
