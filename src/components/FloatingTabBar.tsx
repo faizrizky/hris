@@ -47,6 +47,21 @@ const TONE_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   Profil: "person-outline",
 };
 
+// Halaman yang menutupi tab bar.
+const HIDE_ON = [
+  "LeaveRequest",
+  "AttendanceCorrection",
+  "ProfileEdit",
+  "ProfileUpload",
+  "ProfilePassword",
+  "DocumentReviewDetail",
+  "ProfileChangeReviewDetail",
+  "EmployeeDocumentDetail",
+  "AppraisalFeedback",
+  "FaceEnroll",
+  "ProfilePhoto",
+];
+
 const BAR_H = 62;
 const BUBBLE = 52;
 const RING = 6;
@@ -156,20 +171,8 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
     ]).start();
   }, [idx, barWidth, activeValues, bubblePosition, dip, appear]);
 
-  const HIDE_ON = [
-    "LeaveRequest",
-    "AttendanceCorrection",
-    "ProfileEdit",
-    "ProfileUpload",
-    "ProfilePassword",
-    "DocumentReviewDetail",
-    "ProfileChangeReviewDetail",
-    "EmployeeDocumentDetail",
-    "AppraisalFeedback",
-    "FaceEnroll",
-    "ProfilePhoto",
-  ];
-  if (isHidden || (nestedRoute && HIDE_ON.includes(nestedRoute))) return null;
+  const isConcealed =
+    isHidden || (!!nestedRoute && HIDE_ON.includes(nestedRoute));
 
   const go = (routeName: string) => {
     const route = state.routes.find((r) => r.name === routeName);
@@ -269,9 +272,17 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
     setBarWidth(e.nativeEvent.layout.width);
 
   return (
+    // Disembunyikan tanpa dilepas: bila dilepas, animasi native yang berjalan saat tersembunyi tidak tersimpan dan
+    // gelembung muncul lagi di tab lama (mis. Beranda padahal yang tampil Profil).
     <View
-      style={[styles.wrapper, { bottom: insets.bottom + 10 }]}
-      pointerEvents="box-none"
+      style={[
+        styles.wrapper,
+        { bottom: insets.bottom + 10 },
+        isConcealed && styles.concealed,
+      ]}
+      pointerEvents={isConcealed ? "none" : "box-none"}
+      accessibilityElementsHidden={isConcealed}
+      importantForAccessibility={isConcealed ? "no-hide-descendants" : "auto"}
     >
       {/* Isi layar di bawah tab bar memudar ke warna latar (kaca buram), jadi teks tidak terbaca
           menembus di sekitar bar. Melebar penuh sampai tepi layar dan bawah layar. */}
@@ -331,6 +342,7 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     wrapper: { position: "absolute", left: 16, right: 16, paddingTop: 40 },
+    concealed: { opacity: 0 },
 
     bar: {
       height: BAR_H,

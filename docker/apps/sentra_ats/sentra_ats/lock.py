@@ -45,6 +45,7 @@ ADMIN_ONLY = (
 	"Resume Upload Batch", "Resume Screening Settings", "Background Check Finding", "Background Check Lexicon",
 	"Background Check Settings", "Background Check Crawler Account",
 	"Face Check Attempt",  # verification log written by the app; asked to be hidden in E2E finding 2.3
+	"Shift Assignment Tool", "Employee Attendance Tool",  # bulk tools, hidden in E2E findings 3.1 to 3.4
 )
 # Sidebars (rails) removed from the Desk menu.
 HIDDEN_RAILS = ("Expenses",)
