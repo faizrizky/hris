@@ -618,7 +618,7 @@ export const en: Record<TranslationKey, string> = {
   "up.cKontrak": "e.g. Employment Contract",
   "up.cSk": "e.g. Promotion Decree",
   "up.cSertifikat": "e.g. Tax Brevet Certificate",
-  "up.cIdentitas": "e.g. Identity or KTP",
+  "up.cIdentitas": "e.g. Identity card (KTP, driving licence, etc.)",
   "up.besarJudul": "File too large",
   "up.besarPesan": "Size {ukuran} exceeds the 5 MB limit.",
   "up.izinJudul": "Camera permission denied",
@@ -998,7 +998,7 @@ export const en: Record<TranslationKey, string> = {
   "syarat.tinjau.tombol": "View documents",
   "syarat.identitas.judul": "Upload your identity",
   "syarat.identitas.pesan":
-    "Before clocking in, upload your identity document. Its name must contain Identity or KTP.",
+    "Before clocking in, upload your identity card (KTP, driving licence, etc.). Its name must contain Identity or KTP.",
   "syarat.identitas.tombol": "Upload identity",
   "syarat.foto.judul": "Add a profile photo",
   "syarat.foto.pesan":

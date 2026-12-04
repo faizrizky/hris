@@ -5608,3 +5608,13 @@ This link is valid until {0}.,Tautan ini berlaku sampai {0}.
 Source no longer available.,Sumber ini sudah tidak tersedia.
 Salary Expense,Biaya Gaji
 Gross salary and reimbursements paid since joining (submitted salary slips and expense claims).,Total gaji kotor dan penggantian biaya yang dibayarkan sejak bergabung (slip gaji dan klaim biaya yang sudah disahkan).
+"Set Email, Password and Access","Atur Surel, Kata Sandi, dan Akses"
+Login Account,Akun Masuk
+Leave blank to keep the current password.,Kosongkan bila kata sandi tidak diubah.
+National identity number (Identity Card: KTP).,Nomor Induk Kependudukan pada kartu identitas (KTP).
+You are not permitted to give this access.,Anda tidak diizinkan memberikan akses ini.
+This employee already has an account. Ask the administrator to change the email.,Karyawan ini sudah memiliki akun. Minta admin untuk mengubah surel.
+This email already belongs to another account. Ask the administrator.,Surel ini sudah dipakai akun lain. Hubungi admin.
+You are not permitted to change this account.,Anda tidak diizinkan mengubah akun ini.
+Enter a password for the new account.,Isi kata sandi untuk akun baru.
+NIK,NIK

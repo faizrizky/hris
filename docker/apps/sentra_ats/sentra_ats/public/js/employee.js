@@ -1,3 +1,33 @@
+async function open_account_dialog(frm) {
+	if (frm.is_dirty()) await frm.save();
+	const info = (await frappe.call("sentra_ats.employee_account.account_info", { employee: frm.doc.name })).message;
+	const dialog = new frappe.ui.Dialog({
+		title: __("Login Account"),
+		fields: [
+			{ fieldname: "email", label: __("Email"), fieldtype: "Data", options: "Email", reqd: 1,
+				default: info.email || frm.doc.company_email || frm.doc.personal_email,
+				read_only: info.email && !frappe.user.has_role("System Manager") ? 1 : 0 },
+			{ fieldname: "password", label: __("Password"), fieldtype: "Password", reqd: info.email ? 0 : 1,
+				description: info.email ? __("Leave blank to keep the current password.") : "" },
+			{ fieldname: "access", label: __("Access"), fieldtype: "Select", reqd: 1, default: info.access,
+				options: info.options.map((value) => ({ value, label: __(value) })) },
+		],
+		primary_action_label: __("Save"),
+		primary_action(values) {
+			frappe.call({
+				method: "sentra_ats.employee_account.save_account",
+				args: { employee: frm.doc.name, ...values },
+				freeze: true,
+				callback: () => {
+					dialog.hide();
+					frm.reload_doc();
+				},
+			});
+		},
+	});
+	dialog.show();
+}
+
 function set_confirmation_date(frm) {
 	const { date_of_joining, custom_probation_months } = frm.doc;
 	if (date_of_joining && custom_probation_months > 0) {
@@ -21,15 +51,16 @@ frappe.ui.form.on("Employee", {
 		frm.set_query("custom_bank_account", () => ({ filters: { party_type: "Employee", party: frm.doc.name } }));
 	},
 
+	custom_login_account: open_account_dialog,
 	date_of_joining: set_confirmation_date,
 	custom_probation_months: set_confirmation_date,
 
 	refresh(frm) {
-		// User details are managed by the Sentra administrator (E2E 2.1); the server enforces it too.
-		frm.toggle_display(
-			["erpnext_user", "user_id", "create_user_permission", "create_user_automatically"],
-			frappe.user.has_role("System Manager")
-		);
+		// The email is linked through the account button; only System Manager edits the link itself (server enforced).
+		const is_admin = frappe.user.has_role("System Manager");
+		frm.set_df_property("user_id", "read_only", is_admin ? 0 : 1);
+		frm.toggle_display("create_user_automatically", is_admin && frm.is_new());
+		frm.toggle_display("custom_login_account", !frm.is_new() && (is_admin || frappe.user.has_role(["HR Manager", "HR User"])));
 		show_salary_expense(frm);
 		if (frm.is_new() || !frappe.model.can_create("Bank Account")) return;
 		frm.add_custom_button(

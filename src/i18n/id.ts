@@ -626,7 +626,7 @@ export const id = {
   "up.cKontrak": "mis. Kontrak Kerja PKWTT",
   "up.cSk": "mis. SK Kenaikan Jabatan",
   "up.cSertifikat": "mis. Sertifikat Brevet Pajak",
-  "up.cIdentitas": "mis. Identitas atau KTP",
+  "up.cIdentitas": "mis. Kartu Identitas (KTP, SIM, dll)",
   "up.besarJudul": "File terlalu besar",
   "up.besarPesan": "Ukuran {ukuran} melebihi batas 5 MB.",
   "up.izinJudul": "Izin kamera ditolak",
@@ -1001,7 +1001,7 @@ export const id = {
   "syarat.tinjau.tombol": "Lihat dokumen",
   "syarat.identitas.judul": "Unggah identitas",
   "syarat.identitas.pesan":
-    "Sebelum Clock In, unggah dokumen identitas Anda. Nama dokumen harus memuat Identitas atau KTP.",
+    "Sebelum Clock In, unggah kartu identitas Anda (KTP, SIM, dll). Nama dokumen harus memuat Identitas atau KTP.",
   "syarat.identitas.tombol": "Unggah identitas",
   "syarat.foto.judul": "Lengkapi foto profil",
   "syarat.foto.pesan":

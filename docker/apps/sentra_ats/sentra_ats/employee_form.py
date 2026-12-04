@@ -1,9 +1,11 @@
-"""Employee form rules asked for in E2E finding 2.1: user details for System Manager only, salary expense,
+"""Employee form rules from E2E findings 2.1 and 2.2: user details changed only through the account dialog, salary expense,
 confirmation date from the probation period, no Connections tab."""
 
 import frappe
 from frappe import _
 from frappe.utils import add_months, cint, flt
+
+from sentra_ats.employee_account import default_user_permission
 
 ADMIN = "System Manager"
 # System Manager only on every site, with or without the HR Focus profile.
@@ -19,6 +21,7 @@ def confirmation_date(joined, probation_months):
 
 def validate(doc, method=None):
 	guard_user_details(doc)
+	default_user_permission(doc)
 	if not doc.get("final_confirmation_date"):
 		doc.final_confirmation_date = confirmation_date(doc.get("date_of_joining"), doc.get("custom_probation_months"))
 
@@ -51,10 +54,15 @@ def setup():
 	from sentra_ats.lite.profile import LEVEL
 
 	create_custom_fields({"Employee": [
+		{"fieldname": "custom_login_account", "label": "Set Email, Password and Access", "fieldtype": "Button",
+			"insert_after": "user_id", "depends_on": "eval:!doc.__islocal"},
 		{"fieldname": "custom_salary_expense", "label": "Salary Expense", "fieldtype": "Currency", "read_only": 1,
 			"no_copy": 1, "insert_after": "salary_mode", "description": DESCRIPTION},
 	]}, update=True)
 	make_property_setter("Employee", "connections_tab", "hidden", 1, "Check")
+	make_property_setter("Employee", "create_user_permission", "hidden", 1, "Check")
+	make_property_setter("Employee", "create_user_permission", "default", "1", "Text")
+	make_property_setter("Employee", "user_id", "label", "Email", "Data")
 	for field in ADMIN_FIELDS:
 		make_property_setter("Employee", field, "permlevel", LEVEL, "Int")
 	add_permission("Employee", ADMIN, LEVEL)

@@ -128,7 +128,7 @@ def setup_thr_component():
 EMPLOYEE_FIELDS = {
 	"Employee": [
 		{"fieldname": "custom_identity_section", "label": "Identity & Social Security", "fieldtype": "Section Break", "insert_after": "blood_group"},
-		{"fieldname": "custom_nik", "label": "NIK (KTP)", "fieldtype": "Data", "insert_after": "custom_identity_section"},
+		{"fieldname": "custom_nik", "label": "NIK", "fieldtype": "Data", "description": "National identity number (Identity Card: KTP).", "insert_after": "custom_identity_section"},
 		{"fieldname": "custom_npwp", "label": "NPWP", "fieldtype": "Data", "insert_after": "custom_nik"},
 		{"fieldname": "custom_identity_column", "fieldtype": "Column Break", "insert_after": "custom_npwp"},
 		{"fieldname": "custom_bpjs_tk_no", "label": "BPJS Ketenagakerjaan No", "fieldtype": "Data", "insert_after": "custom_identity_column"},
