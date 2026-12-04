@@ -93,6 +93,7 @@ app_include_js = [
 # include js in doctype views
 doctype_js = {
 	"Employee": "public/js/employee.js",
+	"Employee Separation": "public/js/employee_separation.js",
 	"HRIS Subscription": "public/js/hris_subscription.js",
 	"Job Applicant": "public/js/job_applicant.js",
 	"Job Opening": "public/js/job_opening.js",
@@ -213,7 +214,7 @@ doc_events = {
 	"File": {"after_insert": "sentra_ats.employee_document.link_file"},
 	"Registered Device": {"validate": "sentra_ats.device_limit.validate"},
 	"User": {"validate": "sentra_ats.menu_color.validate_user"},
-	"Employee": {"validate": ["sentra_ats.bank.mirror_to_employee", "sentra_ats.hr_compliance.validate_employee", "sentra_ats.employee_form.validate"]},
+	"Employee": {"validate": ["sentra_ats.bank.mirror_to_employee", "sentra_ats.hr_compliance.validate_employee", "sentra_ats.employee_form.validate", "sentra_ats.offboarding.validate_employee"]},
 	"Job Applicant": {
 		"validate": "sentra_ats.scoring.workflow.validate_job_applicant",
 		"after_insert": "sentra_ats.scoring.workflow.on_job_applicant_insert",
@@ -233,7 +234,7 @@ doc_events = {
 # ---------------
 
 scheduler_events = {
-	"daily": [
+	"daily": ["sentra_ats.offboarding.mark_left_daily", 
 		"sentra_ats.tasks.daily_retention_purge",
 		"sentra_ats.subscription.refresh_all",
 	],

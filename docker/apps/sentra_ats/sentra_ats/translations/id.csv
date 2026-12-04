@@ -5623,3 +5623,10 @@ Approved devices allowed,Jumlah perangkat yang boleh disetujui
 Devices already approved stay approved. The limit applies to the next approval.,Perangkat yang sudah disetujui tetap berlaku. Batas diterapkan pada persetujuan berikutnya.
 "This employee already has {0} approved device(s), the maximum is {1}. Tick Replace Previous Devices or reject an old device first.","Karyawan ini sudah memiliki {0} perangkat disetujui, maksimumnya {1}. Centang Ganti Perangkat Sebelumnya atau tolak dahulu salah satu perangkat lama."
 The maximum must be between 1 and {0}.,Maksimum harus antara 1 dan {0}.
+Borrowed Assets,Aset Dipinjam
+Borrowed On,Dipinjam Tanggal
+Returned On,Dikembalikan Tanggal
+Print Reference Letter,Cetak Paklaring
+Complete Activities,Selesaikan Aktivitas
+Finished activities,Aktivitas yang selesai
+There are no open activities.,Tidak ada aktivitas yang belum selesai.

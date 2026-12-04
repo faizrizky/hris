@@ -811,6 +811,7 @@ def after_migrate():
 	setup_employee_form()
 	setup_desk_menu()
 	backfill_employee_documents()
+	setup_offboarding()
 	setup_subscription_access()
 	remove_legacy_langganan()
 	apply_module_lock()  # last: it must see the permissions set up above
@@ -819,6 +820,12 @@ def after_migrate():
 
 def setup_employee_form():
 	from sentra_ats.employee_form import setup
+
+	setup()
+
+
+def setup_offboarding():
+	from sentra_ats.offboarding import setup
 
 	setup()
 

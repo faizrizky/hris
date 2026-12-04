@@ -73,6 +73,15 @@ frappe.ui.form.on("Employee", {
 		frm.toggle_display("create_user_automatically", is_admin && frm.is_new());
 		frm.toggle_display("custom_login_account", !frm.is_new() && (is_admin || frappe.user.has_role(["HR Manager", "HR User"])));
 		show_salary_expense(frm);
+		if (!frm.is_new() && frm.doc.relieving_date && frappe.model.can_print("Employee", frm)) {
+			frm.add_custom_button(__("Print Reference Letter"), () => {
+				window.open(
+					frappe.urllib.get_full_url(
+						"/printview?doctype=Employee&format=Paklaring&name=" + encodeURIComponent(frm.doc.name)
+					)
+				);
+			});
+		}
 		if (frm.is_new() || !frappe.model.can_create("Bank Account")) return;
 		frm.add_custom_button(
 			__("Bank Account"),
