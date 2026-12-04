@@ -22,9 +22,9 @@ HIDDEN_FIELDS = {
 		"naming_series", "employee", "prefered_contact_email", "prefered_email", "unsubscribed",
 		"current_accommodation_type", "permanent_accommodation_type",
 		"custom_em2_name", "custom_em2_relation", "custom_em2_phone",  # replaced by the Additional Emergency Contacts table
-		"ctc", "salary_currency", "payroll_cost_center", "employee_advance_account",
+		"salary_currency", "payroll_cost_center",
 		"family_background", "health_details", "health_insurance_section", "health_insurance_provider",
-		"health_insurance_no", "new_workplace",
+		"health_insurance_no",
 	],
 	"Department": ["payroll_cost_center"],
 	"Activity Type": ["costing_rate", "billing_rate", "disabled"],

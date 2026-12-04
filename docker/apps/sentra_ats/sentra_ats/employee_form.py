@@ -6,6 +6,8 @@ from frappe import _
 from frappe.utils import add_months, cint, flt
 
 ADMIN = "System Manager"
+# System Manager only on every site, with or without the HR Focus profile.
+ADMIN_FIELDS = ("ctc", "employee_advance_account", "new_workplace")
 USER_FIELDS = ("user_id", "create_user_automatically", "create_user_permission")
 DESCRIPTION = "Gross salary and reimbursements paid since joining (submitted salary slips and expense claims)."
 
@@ -44,9 +46,17 @@ def salary_expense(employee: str):
 def setup():
 	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+	from frappe.permissions import add_permission, update_permission_property
+
+	from sentra_ats.lite.profile import LEVEL
 
 	create_custom_fields({"Employee": [
 		{"fieldname": "custom_salary_expense", "label": "Salary Expense", "fieldtype": "Currency", "read_only": 1,
 			"no_copy": 1, "insert_after": "salary_mode", "description": DESCRIPTION},
 	]}, update=True)
 	make_property_setter("Employee", "connections_tab", "hidden", 1, "Check")
+	for field in ADMIN_FIELDS:
+		make_property_setter("Employee", field, "permlevel", LEVEL, "Int")
+	add_permission("Employee", ADMIN, LEVEL)
+	for ptype in ("read", "write"):
+		update_permission_property("Employee", ADMIN, LEVEL, ptype, 1)

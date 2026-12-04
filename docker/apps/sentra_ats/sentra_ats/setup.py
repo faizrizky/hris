@@ -786,19 +786,8 @@ def setup_job_applicant_source():
 
 
 def after_install():
-	setup_roles()
-	setup_job_applicant_source()
-	setup_custom_fields()
-	setup_kanban_board()
-	setup_job_application_form()
-	setup_number_cards()
-	setup_dashboard_charts()
-	setup_rekrutmen_workspace()
-	setup_screening_presets()
-	fill_default_tier_descriptions()
-	setup_default_platforms()
-	setup_default_lexicon()
-	setup_default_settings()
+	"""A new client site must be complete right away, not only after the next release migrates it."""
+	after_migrate()
 
 
 def after_migrate():
