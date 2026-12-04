@@ -1,3 +1,5 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
+import { TourTarget } from "@/components/TourTarget";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
@@ -47,6 +49,7 @@ export function ProfileDocsScreen({ navigation }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(load);
   // Status dokumen bisa berubah oleh HR: muat ulang diam-diam, hanya bila ada dokumen yang belum final.
   const paged = usePagedList(filtered, searchableText);
   return (
@@ -59,12 +62,14 @@ export function ProfileDocsScreen({ navigation }: ScreenProps) {
           <Ionicons name="chevron-back" size={18} color={c.ink} />
         </Pressable>
         <Text style={styles.headerTitle}>{t("doc.judul")}</Text>
-        <Pressable
-          style={styles.uploadBtn}
-          onPress={() => navigation.navigate("ProfileUpload")}
-        >
-          <Text style={styles.uploadText}>{t("doc.unggah")}</Text>
-        </Pressable>
+        <TourTarget id="p.unggah">
+          <Pressable
+            style={styles.uploadBtn}
+            onPress={() => navigation.navigate("ProfileUpload")}
+          >
+            <Text style={styles.uploadText}>{t("doc.unggah")}</Text>
+          </Pressable>
+        </TourTarget>
       </View>
 
       <View style={styles.heroWrap}>
@@ -126,7 +131,10 @@ export function ProfileDocsScreen({ navigation }: ScreenProps) {
         })}
       </ScrollView>
 
-      <ScrollView contentContainerStyle={styles.list}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.list}
+      >
         {errorMessage && docs === null ? (
           <ErrorState message={errorMessage} onRetry={load} />
         ) : isLoading ? (

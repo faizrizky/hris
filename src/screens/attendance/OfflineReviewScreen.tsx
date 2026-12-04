@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
@@ -38,6 +39,7 @@ export function OfflineReviewScreen({ navigation }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(checkinList.retry);
   const paged = usePagedList(items, searchableText);
   return (
     <View style={styles.container}>
@@ -78,7 +80,10 @@ export function OfflineReviewScreen({ navigation }: ScreenProps) {
           onChangeText={paged.changeQuery}
         />
       ) : null}
-      <ScrollView contentContainerStyle={styles.list}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.list}
+      >
         {errorMessage ? (
           <Text style={styles.errorText}>{errorMessage}</Text>
         ) : null}

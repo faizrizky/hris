@@ -1,0 +1,87 @@
+/* Selected sidebar and dock items in the user's colour (public/js/menu_color.js sets the class and the two variables). */
+html.hris-menu-color .body-sidebar .standard-sidebar-item.active-sidebar {
+	background: var(--hris-menu-bg);
+	box-shadow: none;
+	border-radius: 10px;
+}
+
+html.hris-menu-color .body-sidebar .standard-sidebar-item.active-sidebar :is(.item-anchor, .sidebar-item-label, .sidebar-item-icon, .sidebar-item-icon svg, .sidebar-item-control, .sidebar-item-control svg) {
+	color: var(--hris-menu-ink) !important;
+}
+
+/* The current tile in the dock (the icon rail). Its glyph is stroked from --icon-stroke/currentColor. */
+html.hris-menu-color .dock .dock-item.active {
+	background: var(--hris-menu-bg);
+	color: var(--hris-menu-ink);
+	/* Frappe's duotone glyphs fill from these two variables, not from color. */
+	--duotone-dark: var(--hris-menu-ink);
+	--duotone-light: color-mix(in srgb, var(--hris-menu-ink) 60%, transparent);
+}
+
+html.hris-menu-color .dock .dock-item.active svg {
+	color: var(--hris-menu-ink);
+	--icon-stroke: var(--hris-menu-ink);
+}
+
+/* The cards in Settings > Appearance reuse Frappe's .theme-card styles. */
+.hris-color-heading {
+	margin: var(--margin-lg) 0 var(--margin-sm);
+}
+
+.hris-color-title {
+	font-weight: var(--font-weight-semibold);
+	color: var(--ink-gray-9);
+}
+
+.hris-color-cards {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	max-width: 760px;
+	gap: 12px;
+	margin-bottom: var(--margin-lg);
+}
+
+.hris-color-cards .theme-card {
+	width: 100%;
+}
+
+.hris-color-preview {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 8px;
+	height: 96px;
+	padding: 0 18px;
+	background: var(--surface-gray-1);
+}
+
+.hris-color-row {
+	height: 14px;
+	border-radius: 6px;
+	background: var(--surface-gray-3);
+	opacity: 0.6;
+}
+
+.hris-color-row.hris-color-selected {
+	height: 22px;
+	opacity: 1;
+}
+
+.hris-color-row.hris-color-plain {
+	height: 22px;
+	opacity: 1;
+	background: var(--surface-base);
+	box-shadow: var(--shadow-sm);
+}
+
+/* The Color field under the cards, shown while "Custom" is selected. */
+.hris-color-field {
+	max-width: 260px;
+	margin-bottom: var(--margin-lg);
+}
+
+@media (max-width: 576px) {
+	.hris-color-cards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}

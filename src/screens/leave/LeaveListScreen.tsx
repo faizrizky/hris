@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
@@ -30,6 +31,7 @@ export function LeaveListScreen({ navigation }: ScreenProps) {
   const c = useTheme();
   const t = useT();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(retryLoad);
   const paged = usePagedList(requests ?? [], searchableText);
   if (!employee) return null;
 
@@ -65,6 +67,7 @@ export function LeaveListScreen({ navigation }: ScreenProps) {
         />
       ) : null}
       <FlatList
+        refreshControl={refreshControl}
         data={paged.visibleItems}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.content}
@@ -181,31 +184,6 @@ export function LeaveListScreen({ navigation }: ScreenProps) {
                   </View>
                   <Text style={styles.actionTitle}>{t("cl.ajukanCuti")}</Text>
                   <Text style={styles.actionSub}>{t("cl.ajukanCutiSub")}</Text>
-                </Pressable>
-
-                <Pressable
-                  style={styles.actionCard}
-                  onPress={() =>
-                    navigation.navigate("LeaveRequest", {
-                      kind: "dinas",
-                      n: Date.now(),
-                    })
-                  }
-                >
-                  <View
-                    style={[
-                      styles.actionIcon,
-                      { backgroundColor: "transparent" },
-                    ]}
-                  >
-                    <Ionicons
-                      name="airplane-outline"
-                      size={26}
-                      color={c.purple.ink}
-                    />
-                  </View>
-                  <Text style={styles.actionTitle}>{t("cl.dinasLuar")}</Text>
-                  <Text style={styles.actionSub}>{t("cl.dinasLuarSub")}</Text>
                 </Pressable>
               </View>
 

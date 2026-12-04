@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
@@ -24,6 +25,7 @@ import { useStaffHistory } from "@/hooks/useStaffHistory";
 
 export function StaffHistoryScreen({ navigation, route }: ScreenProps) {
   const {
+    reload,
     staff,
     errorMessage,
     setErrorMessage,
@@ -36,6 +38,7 @@ export function StaffHistoryScreen({ navigation, route }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(reload);
   const paged = usePagedList(items, searchableText);
   return (
     <View style={styles.container}>
@@ -65,7 +68,10 @@ export function StaffHistoryScreen({ navigation, route }: ScreenProps) {
           onChangeText={paged.changeQuery}
         />
       ) : null}
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.content}
+      >
         {errorMessage ? (
           <ErrorState
             message={errorMessage}

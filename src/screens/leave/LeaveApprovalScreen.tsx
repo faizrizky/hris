@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
@@ -39,6 +40,7 @@ export function LeaveApprovalScreen({ navigation }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(load);
   // Dialog konfirmasi tumbuh dari tombol ini, seperti dialog Keluar.
   const t = useT();
   // Dimuat ulang tiap layar mendapat fokus, supaya pengajuan baru langsung masuk.
@@ -91,6 +93,7 @@ export function LeaveApprovalScreen({ navigation }: ScreenProps) {
         />
       ) : null}
       <FlatList
+        refreshControl={refreshControl}
         data={paged.visibleItems}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.content}

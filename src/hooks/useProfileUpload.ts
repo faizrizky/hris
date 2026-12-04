@@ -1,5 +1,5 @@
+import { getRouteParams, type ScreenProps } from "@/navigation/types";
 import { holdLock } from "@/services/biometric";
-import type { ScreenProps } from "@/navigation/types";
 import { useState } from "react";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
@@ -27,11 +27,14 @@ export interface FileEntry {
 
 export function useProfileUpload({
   navigation,
-}: Pick<ScreenProps, "navigation">) {
+  route,
+}: Pick<ScreenProps, "navigation" | "route">) {
   const t = useT();
   const { employee } = useSession();
   const confirm = useConfirm();
-  const [categoryKey, setCategoryKey] = useState<DocCategory>("sertifikat");
+  const [categoryKey, setCategoryKey] = useState<DocCategory>(
+    getRouteParams<{ category?: DocCategory }>(route)?.category ?? "sertifikat",
+  );
   const [pickedFile, setPickedFile] = useState<FileEntry | null>(null);
   const [nama, setNama] = useState("");
   const [validUntil, setValidUntil] = useState<string | null>(null);

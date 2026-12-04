@@ -1,6 +1,9 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { useProfilePhoto } from "@/hooks/useProfilePhoto";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { TourStarter } from "@/components/Tour";
+import { tourTarget } from "@/components/TourTarget";
 import { Reveal, RevealScrollView as ScrollView } from "@/components/Reveal";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,7 +18,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { getShiftInfo, employeeGreeting } from "@/utils/greeting";
 import { formatLongDate, formatJam } from "@/utils/date";
 import { useT, getActiveLanguage } from "@/i18n";
-import { EmploymentSlice } from "@/services/types";
+import { EmploymentSlice, type HrServiceKind } from "@/services/types";
 import { ICON } from "@/constants/icons";
 import { DonutChart } from "@/components/DonutChart";
 import { Skeleton } from "@/components/Skeleton";
@@ -23,6 +26,7 @@ import { ErrorState } from "@/components/ErrorState";
 import { EmptyState } from "@/components/EmptyState";
 import { useHome } from "@/hooks/useHome";
 import type { TranslationKey } from "@/i18n/id";
+import type { FormKind } from "@/hooks/useLeaveRequestForm";
 
 // Pengingat daftar ulang wajah muncul sekali per pembukaan aplikasi.
 
@@ -51,6 +55,11 @@ const MENU_SECTION_OF: Record<string, MenuSectionKey> = {
   trip: "transaction",
   wfh: "transaction",
   correction: "transaction",
+  shiftRequest: "transaction",
+  leaveEncashment: "transaction",
+  grievance: "transaction",
+  onboarding: "data",
+  training: "data",
   appraisal: "transaction",
   history: "data",
   leaveList: "data",
@@ -71,6 +80,8 @@ const MENU_FITUR: Partial<Record<string, Fitur>> = {
   requestOvertime: "lembur",
   overtimeList: "lembur",
   trip: "dinas_wfh",
+  shiftRequest: "absensi",
+  leaveEncashment: "cuti",
   wfh: "dinas_wfh",
   appraisal: "penilaian_kinerja",
   tax: "pajak_bpjs",
@@ -88,6 +99,7 @@ export function HomeScreen() {
     employment,
     errorMessage,
     load,
+    canStartTour,
   } = useHome();
   const t = useT();
   const { punyaFitur } = useTenant();
@@ -95,6 +107,7 @@ export function HomeScreen() {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(load);
   // Dimuat ulang setiap Beranda mendapat fokus, supaya hasil persetujuan atau
   // pengajuan di tab lain langsung tampil saat kembali ke sini.
   // Jam, sapaan, dan status absen diperbarui selagi Beranda terbuka dan aplikasi di depan (berhenti di latar belakang).
@@ -186,8 +199,10 @@ export function HomeScreen() {
     ink: tone === "warn" ? "#D97706" : c[tone].ink,
     onPress,
   });
-  const submitRequest = (kind: "cuti" | "lembur" | "trip" | "wfh") => () =>
+  const submitRequest = (kind: FormKind) => () =>
     navigation.navigate("LeaveRequest", { kind, n: Date.now() });
+  const openService = (kind: HrServiceKind) => () =>
+    navigation.navigate("HrService", { kind });
   // Tujuan yang sudah jadi tab di bar bawah tidak diulang di menu. Tab kedua
   // bergantung peran: Absensi (karyawan), Approval (mss), Absensi Kry (hr).
   const alreadyInTabs = new Set([
@@ -238,18 +253,46 @@ export function HomeScreen() {
       submitRequest("lembur"),
     ),
     makeMenuItem(
-      "trip",
-      t("cr.dinas"),
-      "briefcase-outline",
-      "purple",
-      submitRequest("trip"),
-    ),
-    makeMenuItem(
       "wfh",
       t("cr.wfh"),
       "laptop-outline",
       "ok",
       submitRequest("wfh"),
+    ),
+    makeMenuItem(
+      "shiftRequest",
+      t("hs.title.shift_request"),
+      "swap-horizontal-outline",
+      "info",
+      openService("shift_request"),
+    ),
+    makeMenuItem(
+      "leaveEncashment",
+      t("hs.title.leave_encashment"),
+      "cash-outline",
+      "ok",
+      openService("leave_encashment"),
+    ),
+    makeMenuItem(
+      "grievance",
+      t("hs.title.grievance"),
+      "chatbox-ellipses-outline",
+      "warn",
+      openService("grievance"),
+    ),
+    makeMenuItem(
+      "onboarding",
+      t("hs.title.onboarding"),
+      "list-outline",
+      "info",
+      openService("onboarding"),
+    ),
+    makeMenuItem(
+      "training",
+      t("hs.title.training"),
+      "school-outline",
+      "purple",
+      openService("training"),
     ),
     makeMenuItem("payslip", t("hm.aSlip"), "wallet-outline", "ok", () =>
       navigation.navigate("PayslipList"),
@@ -338,6 +381,7 @@ export function HomeScreen() {
 
   return (
     <View style={styles.container}>
+      {canStartTour && !isLoading ? <TourStarter /> : null}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <RadialGlow size={200} color={c.glowHeader} top={-60} right={-40} />
 
@@ -363,8 +407,15 @@ export function HomeScreen() {
         <Text style={styles.greeting}>{greeting}</Text>
         <Text style={styles.greetingSub}>{greetingSub}</Text>
       </View>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.heroShadow}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.content}
+      >
+        <View
+          ref={tourTarget("clock")}
+          collapsable={false}
+          style={styles.heroShadow}
+        >
           <LinearGradient
             colors={[c.accent, c.accent2]}
             start={{ x: 0, y: 0 }}
@@ -436,7 +487,11 @@ export function HomeScreen() {
           </LinearGradient>
         </View>
 
-        <View style={styles.statGrid}>
+        <View
+          ref={tourTarget("stats")}
+          collapsable={false}
+          style={styles.statGrid}
+        >
           <StatCard
             iconBg={c.info.bg}
             ink={c.info.ink}

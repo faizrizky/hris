@@ -63,6 +63,12 @@ export function setSessionExpiredHandler(handler: (() => void) | null) {
   onSessionExpired = handler;
 }
 
+// Site company dikunci server karena langganannya tidak aktif (HTTP 402, lihat sentra_ats.subscription).
+let onSubscriptionInactive: (() => void) | null = null;
+export function setSubscriptionInactiveHandler(handler: (() => void) | null) {
+  onSubscriptionInactive = handler;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -109,6 +115,13 @@ function encode(params: Params): string {
   return parts.join("&");
 }
 
+let pendingRequests = 0;
+/** Selesai saat tidak ada panggilan API yang berjalan (dipakai tarik-untuk-muat-ulang). */
+export async function waitUntilIdle(): Promise<void> {
+  do await new Promise((r) => setTimeout(r, 300));
+  while (pendingRequests > 0);
+}
+
 async function request<T>(
   method: "GET" | "POST" | "PUT",
   path: string,
@@ -127,6 +140,7 @@ async function request<T>(
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   let res: Response;
+  pendingRequests += 1;
   try {
     res = await fetch(`${BASE_URL}${path}${query}`, {
       method,
@@ -150,6 +164,7 @@ async function request<T>(
       timeout ? "Timeout" : "Network",
     );
   } finally {
+    pendingRequests -= 1;
     clearTimeout(timer);
   }
 
@@ -171,6 +186,14 @@ async function request<T>(
       throw new ApiError(translate("err.sesiBerakhir"), 403, "SessionExpired");
     }
     const excType = typeof obj.exc_type === "string" ? obj.exc_type : null;
+    if (res.status === 402 || excType === "SubscriptionInactive") {
+      onSubscriptionInactive?.();
+      throw new ApiError(
+        translate("err.langgananNonaktif"),
+        402,
+        "SubscriptionInactive",
+      );
+    }
     // Nginx menolak file terlalu besar dengan halaman HTML, bukan JSON.
     if (res.status === 413) {
       throw new ApiError(translate("err.fileBesar"), 413, "TooLarge");

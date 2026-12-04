@@ -37,7 +37,12 @@ export function useStaffHistory({ route }: Pick<ScreenProps, "route">) {
   const items = records ?? [];
   const countBy = (s: AttendanceRecord["status"]) =>
     items.filter((r) => r.status === s).length;
+  const reload = () => {
+    setErrorMessage(null);
+    setAttempt((a) => a + 1);
+  };
   return {
+    reload,
     staff,
     errorMessage,
     setErrorMessage,

@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import type { ScreenProps } from "@/navigation/types";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -34,6 +35,7 @@ export function TaxScreen({ navigation }: ScreenProps) {
   const tax = summary.data;
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(summary.retry);
 
   const head = (
     <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
@@ -52,7 +54,10 @@ export function TaxScreen({ navigation }: ScreenProps) {
       return (
         <View style={styles.container}>
           {head}
-          <ScrollView contentContainerStyle={styles.content}>
+          <ScrollView
+            refreshControl={refreshControl}
+            contentContainerStyle={styles.content}
+          >
             <ErrorState message={summary.error} onRetry={summary.retry} />
           </ScrollView>
         </View>
@@ -61,7 +66,10 @@ export function TaxScreen({ navigation }: ScreenProps) {
     return (
       <View style={styles.container}>
         {head}
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView
+          refreshControl={refreshControl}
+          contentContainerStyle={styles.content}
+        >
           <View style={styles.darkCard}>
             <Skeleton
               width="54%"
@@ -144,7 +152,10 @@ export function TaxScreen({ navigation }: ScreenProps) {
     <View style={styles.container}>
       {head}
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.content}
+      >
         <View style={styles.darkCard}>
           <View style={styles.darkHead}>
             <Text style={styles.darkLabel}>

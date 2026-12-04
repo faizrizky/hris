@@ -1,5 +1,7 @@
 import { hrisApi } from "@/services/api";
 import { isInboxNotification } from "@/utils/notification";
+import { tabOrder } from "@/navigation/tabOrder";
+import { tourTarget } from "@/components/TourTarget";
 import { setUnreadCount, useUnreadCount } from "@/navigation/notifBadge";
 import { markBackNavigation } from "@/navigation/navigationBack";
 import { useTabBarHidden } from "@/navigation/tabBarVisibility";
@@ -24,8 +26,6 @@ import { useT } from "@/i18n";
 import type { TranslationKey } from "@/i18n/id";
 import { getFocusedRouteNameFromRoute } from "@react-navigation/native";
 
-const RIGHT = ["Slip Gaji", "Profil"];
-
 // Label di mockup beda dari nama route-nya.
 const LABEL: Record<string, TranslationKey> = {
   Beranda: "tab.home",
@@ -46,6 +46,21 @@ const TONE_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   "Slip Gaji": "wallet-outline",
   Profil: "person-outline",
 };
+
+// Halaman yang menutupi tab bar.
+const HIDE_ON = [
+  "LeaveRequest",
+  "AttendanceCorrection",
+  "ProfileEdit",
+  "ProfileUpload",
+  "ProfilePassword",
+  "DocumentReviewDetail",
+  "ProfileChangeReviewDetail",
+  "EmployeeDocumentDetail",
+  "AppraisalFeedback",
+  "FaceEnroll",
+  "ProfilePhoto",
+];
 
 const BAR_H = 62;
 const BUBBLE = 52;
@@ -88,16 +103,7 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
       .catch(() => {});
   }, [employeeId, state.index]);
 
-  const order = [
-    "Beranda",
-    employee?.role === "mss"
-      ? "Approval"
-      : employee?.role === "hr"
-        ? "AbsensiTim"
-        : "Absensi",
-    "Notifikasi",
-    ...RIGHT,
-  ];
+  const order = tabOrder(employee?.role);
   const idx = order.indexOf(currentRoute);
 
   const [barWidth, setBarWidth] = useState(0);
@@ -165,20 +171,8 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
     ]).start();
   }, [idx, barWidth, activeValues, bubblePosition, dip, appear]);
 
-  const HIDE_ON = [
-    "LeaveRequest",
-    "AttendanceCorrection",
-    "ProfileEdit",
-    "ProfileUpload",
-    "ProfilePassword",
-    "DocumentReviewDetail",
-    "ProfileChangeReviewDetail",
-    "EmployeeDocumentDetail",
-    "AppraisalFeedback",
-    "FaceEnroll",
-    "ProfilePhoto",
-  ];
-  if (isHidden || (nestedRoute && HIDE_ON.includes(nestedRoute))) return null;
+  const isConcealed =
+    isHidden || (!!nestedRoute && HIDE_ON.includes(nestedRoute));
 
   const go = (routeName: string) => {
     const route = state.routes.find((r) => r.name === routeName);
@@ -243,6 +237,7 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
     return (
       <Pressable
         key={routeName}
+        ref={tourTarget(`tab:${routeName}`)}
         style={styles.tab}
         onPress={() => go(routeName)}
       >
@@ -277,9 +272,17 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
     setBarWidth(e.nativeEvent.layout.width);
 
   return (
+    // Disembunyikan tanpa dilepas: bila dilepas, animasi native yang berjalan saat tersembunyi tidak tersimpan dan
+    // gelembung muncul lagi di tab lama (mis. Beranda padahal yang tampil Profil).
     <View
-      style={[styles.wrapper, { bottom: insets.bottom + 10 }]}
-      pointerEvents="box-none"
+      style={[
+        styles.wrapper,
+        { bottom: insets.bottom + 10 },
+        isConcealed && styles.concealed,
+      ]}
+      pointerEvents={isConcealed ? "none" : "box-none"}
+      accessibilityElementsHidden={isConcealed}
+      importantForAccessibility={isConcealed ? "no-hide-descendants" : "auto"}
     >
       {/* Isi layar di bawah tab bar memudar ke warna latar (kaca buram), jadi teks tidak terbaca
           menembus di sekitar bar. Melebar penuh sampai tepi layar dan bawah layar. */}
@@ -339,6 +342,7 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     wrapper: { position: "absolute", left: 16, right: 16, paddingTop: 40 },
+    concealed: { opacity: 0 },
 
     bar: {
       height: BAR_H,

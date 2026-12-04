@@ -25,7 +25,7 @@ export function CompanyCodeScreen({
 }: {
   isExpired?: boolean;
 }) {
-  const { tenant, pilihCompany, gantiCompany } = useTenant();
+  const { tenant, pilihCompany, gantiCompany, alasanKeluar } = useTenant();
   const [kode, setKode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,10 +76,12 @@ export function CompanyCodeScreen({
             </Pressable>
           ) : (
             <>
-              <View style={styles.fieldBox}>
-                <Text style={styles.fieldLabel}>{t("kode.label")}</Text>
+              <Text style={styles.fieldLabel}>{t("kode.label")}</Text>
+              <View style={[styles.fieldBox, error ? styles.fieldError : null]}>
                 <TextInput
-                  style={styles.fieldInput}
+                  // Wider letter spacing only for a typed code: on the placeholder it pushed the text past the box.
+                  style={[styles.fieldInput, kode ? styles.fieldCode : null]}
+                  accessibilityLabel={t("kode.label")}
                   value={kode}
                   onChangeText={setKode}
                   autoCapitalize="characters"
@@ -90,7 +92,9 @@ export function CompanyCodeScreen({
                   placeholderTextColor={c.mutedLabel}
                 />
               </View>
-              {error && <Text style={styles.errorText}>{error}</Text>}
+              {(error ?? alasanKeluar) && (
+                <Text style={styles.errorText}>{error ?? alasanKeluar}</Text>
+              )}
               <Pressable onPress={handleSubmit} disabled={isLoading}>
                 <LinearGradient
                   colors={[c.accent, c.accent2]}
@@ -114,12 +118,14 @@ export function CompanyCodeScreen({
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: c.headerBg },
+    // Warna kartu di balik lembar bawah. Harus lebih pendek dari lembarnya: dulu 38% layar, lebih tinggi daripada
+    // lembar yang pendek ini, sehingga judul putih jatuh di atas latar putih dan tampak terpotong.
     bottomFiller: {
       position: "absolute",
       left: 0,
       right: 0,
       bottom: 0,
-      height: "38%",
+      height: 60,
       backgroundColor: c.card,
     },
     top: { paddingHorizontal: 20, alignItems: "flex-start", zIndex: 2 },
@@ -150,28 +156,29 @@ const makeStyles = (c: Palette) =>
       paddingHorizontal: 24,
       paddingTop: 26,
     },
+    fieldLabel: {
+      fontSize: 13,
+      fontWeight: "600",
+      color: c.ink,
+      marginBottom: 8,
+    },
     fieldBox: {
       borderWidth: 1,
       borderColor: c.fieldBorder,
       borderRadius: 14,
-      paddingHorizontal: 14,
-      paddingVertical: 11,
+      minHeight: 52,
+      justifyContent: "center",
+      paddingHorizontal: 16,
     },
-    fieldLabel: {
-      fontSize: 10,
-      fontWeight: "600",
-      letterSpacing: 0.6,
-      textTransform: "uppercase",
-      color: c.mutedLabel,
-    },
+    fieldError: { borderColor: c.bad.ink },
+    // No fixed line height and no zero padding box: Android clipped the glyphs.
     fieldInput: {
       fontSize: 16,
-      fontWeight: "600",
-      letterSpacing: 1,
       color: c.ink,
-      marginTop: 3,
-      padding: 0,
+      paddingVertical: 12,
+      paddingHorizontal: 0,
     },
+    fieldCode: { fontWeight: "600", letterSpacing: 1 },
     errorText: { color: c.bad.ink, fontSize: 13, marginTop: 10 },
     submitButton: {
       ...primaryButtonStyle(c),

@@ -1,0 +1,43 @@
+/* Two-column form sections without holes (public/js/form_columns.js adds .hris-flow and .hris-span). Phones keep
+   Frappe's single column. */
+@media (min-width: 768px) {
+	.form-layout .section-body.hris-flow {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 30px;
+		align-items: start;
+		/* the columns' own padding disappears with display: contents */
+		padding-left: var(--padding-md, 15px);
+		padding-right: var(--padding-md, 15px);
+	}
+
+	.form-layout .section-body.hris-flow > .form-column,
+	.form-layout .section-body.hris-flow > .form-column > form {
+		display: contents;
+	}
+
+	/* Frappe halves inputs of a single-column section (.input-max-width); here the grid decides the width. */
+	.form-layout .section-body.hris-flow .frappe-control.input-max-width {
+		max-width: 100%;
+	}
+
+	/* column headings, and fields that take the whole row */
+	.form-layout .section-body.hris-flow > .form-column > :not(form),
+	.form-layout .section-body.hris-flow .frappe-control.hris-span {
+		grid-column: 1 / -1;
+	}
+
+	.form-layout .section-body.hris-flow .frappe-control.hide-control {
+		display: none !important;
+	}
+}
+
+/* Comment box hidden on every form, for every role; past comments stay in the Activity timeline. */
+.form-footer .comment-box {
+	display: none;
+}
+
+/* "New Email" in the Activity timeline hidden for every role (the only secondary action there). */
+.form-footer .timeline-actions .action-btn.btn-secondary {
+	display: none;
+}

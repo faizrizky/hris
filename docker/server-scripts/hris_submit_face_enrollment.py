@@ -11,7 +11,7 @@ if not me:
 emp = me[0].name
 ktp = fl_ktp(emp)
 if not ktp:
-    frappe.throw("Upload your ID card (KTP) in Profile and wait for HR verification before registering your face")
+    frappe.throw("Upload your identity document in Profile and wait for HR verification before registering your face")
 if not me[0].image:
     frappe.throw("Set a profile photo before registering your face")
 raw = json.loads(fd.get("embeddings") or "[]")

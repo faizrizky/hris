@@ -82,7 +82,7 @@ export const mockApi: HrisApi = {
   },
 
   async registerDevice() {
-    return { status: "Approved" as const };
+    return { status: "Approved" as const, isTutorialSeen: false };
   },
 
   async getCurrentEmployee(): Promise<Employee> {
@@ -202,6 +202,12 @@ export const mockApi: HrisApi = {
   async getTeamAppraisals() {
     return [];
   },
+
+  async getHrService() {
+    return { items: [], fields: [], notice: null };
+  },
+
+  async submitHrService() {},
 
   async getFeedbackForm(employeeId: string) {
     return {

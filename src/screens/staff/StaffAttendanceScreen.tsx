@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
@@ -55,6 +56,7 @@ export function StaffAttendanceScreen({ navigation }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(load);
   const paged = usePagedList(filtered, searchableText);
   return (
     <View style={styles.container}>
@@ -121,7 +123,10 @@ export function StaffAttendanceScreen({ navigation }: ScreenProps) {
             })}
       </ScrollView>
 
-      <ScrollView contentContainerStyle={styles.list}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.list}
+      >
         {errorMessage && directory === null ? (
           <ErrorState message={errorMessage} onRetry={load} />
         ) : isLoading ? (

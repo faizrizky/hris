@@ -20,6 +20,7 @@ import {
   OfflineCheckin,
   ProfileChange,
   FeedbackForm,
+  HrService,
   ReviewDocument,
   TeamAppraisal,
   AttachmentFile,
@@ -323,11 +324,11 @@ interface TripRow {
   employee?: string;
   employee_name?: string;
   designation?: string | null;
-  destination: string;
-  from_date: string;
-  to_date: string;
-  transport: string;
-  purpose: string;
+  destination: string | null;
+  from_date: string | null;
+  to_date: string | null;
+  transport: string | null;
+  purpose: string | null;
   total_cost?: number;
   status: "pending" | "approved" | "rejected";
 }
@@ -392,15 +393,16 @@ function mapTrip(r: TripRow, saya?: string): LeaveRequest {
       ...(r.attachments ?? []),
       ...(r.costs ?? []).flatMap((c) => c.attachments ?? []),
     ]),
-    label: translate("api.dinasLabel", { kota: r.destination }),
-    reason: `${formatLeavePeriod(r.from_date, r.to_date)} · ${r.purpose}`,
+    label: translate("api.dinasLabel", { kota: r.destination ?? "—" }),
+    // Pengajuan dinas dari server bisa belum berisi tanggal/tujuan; jangan sampai merusak seluruh Beranda.
+    reason: `${r.from_date && r.to_date ? formatLeavePeriod(r.from_date, r.to_date) : "—"} · ${r.purpose ?? "—"}`,
     delegateName: null,
     stage: st.stage(),
     quota: "—",
     approverName: "",
     approverInitials: "",
     decision: st.decision,
-    createdAt: r.from_date,
+    createdAt: r.from_date ?? "",
   };
 }
 
@@ -488,7 +490,11 @@ async function fetchOvertime(tim: boolean): Promise<LeaveRequest[]> {
   );
 }
 
+const TRAVEL_LOCKED = true;
+
 async function fetchTrips(tim: boolean): Promise<LeaveRequest[]> {
+  // Travel Request is locked (Expenses module), so the app no longer lists trips.
+  if (TRAVEL_LOCKED) return [];
   return emptyIfNotInPlan(
     get<{ message: TripRow[] }>(
       "/api/method/hris_get_travel_requests",
@@ -1435,16 +1441,23 @@ export const erpnextApi: HrisApi = {
     }
   },
 
-  async registerDevice() {
+  async registerDevice(isTutorialSeen) {
     const dev = await getDeviceInfo();
     const r = await post<{
-      message: { status: "Approved" | "Pending" | "Rejected" | "Unknown" };
+      message: {
+        status: "Approved" | "Pending" | "Rejected" | "Unknown";
+        tutorial_seen?: 0 | 1;
+      };
     }>("/api/method/hris_register_device", {
       device_id: dev.id,
       device_name: dev.nama,
       platform: dev.platform,
+      ...(isTutorialSeen ? { tutorial_seen: "1" } : {}),
     });
-    return { status: r.message.status };
+    return {
+      status: r.message.status,
+      isTutorialSeen: r.message.tutorial_seen === 1,
+    };
   },
 
   async getCurrentEmployee(): Promise<Employee> {
@@ -2107,6 +2120,36 @@ export const erpnextApi: HrisApi = {
       myStatus: r.my_feedback_status,
       myScore: r.my_feedback_score,
     }));
+  },
+
+  async getHrService(kind): Promise<HrService> {
+    const res = await get<{
+      message: {
+        items: HrService["items"];
+        fields: {
+          key: HrService["fields"][number]["key"];
+          type: HrService["fields"][number]["type"];
+          required: 0 | 1;
+          choices?: { value: string; label: string }[];
+        }[];
+        notice: HrService["notice"];
+      };
+    }>("/api/method/hris_get_hr_service", { kind });
+    const m = res.message;
+    return {
+      items: m.items,
+      fields: m.fields.map((f) => ({
+        key: f.key,
+        type: f.type,
+        isRequired: f.required === 1,
+        choices: f.choices ?? [],
+      })),
+      notice: m.notice,
+    };
+  },
+
+  async submitHrService(kind, values) {
+    await post("/api/method/hris_submit_hr_service", { kind, ...values });
   },
 
   async getFeedbackForm(employeeId: string): Promise<FeedbackForm> {

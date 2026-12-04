@@ -40,7 +40,7 @@ const SAMPLE: Record<DocCategory, TranslationKey> = {
   identitas: "up.cIdentitas",
 };
 
-export function ProfileUploadScreen({ navigation }: ScreenProps) {
+export function ProfileUploadScreen({ navigation, route }: ScreenProps) {
   const {
     categoryKey,
     setCategoryKey,
@@ -60,7 +60,7 @@ export function ProfileUploadScreen({ navigation }: ScreenProps) {
     canUpload,
     uploadPickedFile,
     isPdf,
-  } = useProfileUpload({ navigation });
+  } = useProfileUpload({ navigation, route });
   const t = useT();
   const insets = useSafeAreaInsets();
   const c = useTheme();

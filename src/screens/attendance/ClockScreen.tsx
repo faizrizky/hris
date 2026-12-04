@@ -1,3 +1,6 @@
+import { useCheckinRequirement } from "@/hooks/useCheckinRequirement";
+import { usePullRefresh } from "@/hooks/usePullRefresh";
+import { TourTarget } from "@/components/TourTarget";
 import { useMemo } from "react";
 import type { ScreenProps } from "@/navigation/types";
 import { formatDuration, getAttendanceStatus } from "@/utils/attendanceStatus";
@@ -6,7 +9,11 @@ import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { Palette, secondaryButtonStyle } from "@/theme/colors";
+import {
+  Palette,
+  secondaryButtonStyle,
+  primaryButtonStyle,
+} from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeContext";
 import { MapPreview } from "./MapPreview";
 import { formatLongDate } from "@/utils/date";
@@ -56,6 +63,16 @@ export function ClockScreen({ navigation }: ScreenProps) {
   // Perangkat tanpa modul wajah (iOS, Expo Go) melewati langkah ini.
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(load);
+  // Absen masuk mewajibkan wajah terdaftar dan disetujui HR (Face Settings > Require Registered Face).
+  const needsFace =
+    !!state &&
+    !state.clockedIn &&
+    step === 0 &&
+    !!faceStatus?.requireEnrollment &&
+    faceStatus.state !== "active" &&
+    faceStatus.state !== "needs_reenroll";
+  const showRequirement = useCheckinRequirement(navigation, needsFace);
   // Tab bar mengambang disembunyikan selama langkah verifikasi wajah.
   if (!employee) return null;
 
@@ -79,25 +96,29 @@ export function ClockScreen({ navigation }: ScreenProps) {
           {loadError ? <ErrorState message={loadError} onRetry={load} /> : null}
           {!loadError ? (
             <>
-              <View style={styles.steps}>
-                {[0, 1, 2].map((i) => (
-                  <View
-                    key={i}
-                    style={[styles.stepBar, { backgroundColor: c.track }]}
-                  />
-                ))}
-              </View>
+              <TourTarget id="a.tahap">
+                <View style={styles.steps}>
+                  {[0, 1, 2].map((i) => (
+                    <View
+                      key={i}
+                      style={[styles.stepBar, { backgroundColor: c.track }]}
+                    />
+                  ))}
+                </View>
+              </TourTarget>
 
-              <View style={styles.panel}>
-                <Skeleton width="100%" height={216} radius={0} />
-                <View style={styles.locationRow}>
-                  <Skeleton width={34} height={34} radius={11} />
-                  <View style={{ flex: 1, minWidth: 0, gap: 7 }}>
-                    <Skeleton width="72%" height={12} radius={4} />
-                    <Skeleton width="54%" height={10} radius={4} />
+              <TourTarget id="a.lokasi">
+                <View style={styles.panel}>
+                  <Skeleton width="100%" height={216} radius={0} />
+                  <View style={styles.locationRow}>
+                    <Skeleton width={34} height={34} radius={11} />
+                    <View style={{ flex: 1, minWidth: 0, gap: 7 }}>
+                      <Skeleton width="72%" height={12} radius={4} />
+                      <Skeleton width="54%" height={10} radius={4} />
+                    </View>
                   </View>
                 </View>
-              </View>
+              </TourTarget>
 
               <Skeleton height={48} radius={16} style={{ marginTop: 12 }} />
             </>
@@ -141,14 +162,8 @@ export function ClockScreen({ navigation }: ScreenProps) {
     }
   }
 
-  // Absen masuk mewajibkan wajah terdaftar dan disetujui HR (Face Settings > Require Registered Face).
   // Absen keluar tidak diblokir.
-  const isFaceMissing =
-    isClockingIn &&
-    !done &&
-    !!faceStatus?.requireEnrollment &&
-    faceStatus.state !== "active" &&
-    faceStatus.state !== "needs_reenroll";
+  const isFaceMissing = needsFace && !done;
   if (!blockReason && isFaceMissing) {
     blockReason = t(
       faceStatus?.state === "pending" ? "fe.blokMenunggu" : "fe.blokBelum",
@@ -158,6 +173,10 @@ export function ClockScreen({ navigation }: ScreenProps) {
   const handleNext = async () => {
     if (done) {
       goHome(navigation);
+      return;
+    }
+    if (isFaceMissing) {
+      void showRequirement();
       return;
     }
     if (step === 0) {
@@ -227,7 +246,10 @@ export function ClockScreen({ navigation }: ScreenProps) {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.content}
+      >
         <View style={styles.steps}>
           <View style={[styles.stepBar, { backgroundColor: c.accent }]} />
           <View
@@ -245,15 +267,20 @@ export function ClockScreen({ navigation }: ScreenProps) {
         </View>
 
         {isFaceMissing && faceStatus?.state !== "pending" ? (
-          <Pressable
-            style={styles.faceBanner}
-            onPress={() =>
-              navigation.navigate("Profil", { screen: "FaceEnroll" })
-            }
-          >
-            <Text style={styles.faceBannerText}>{t("fe.blokBelum")}</Text>
-            <Text style={styles.faceBannerCta}>{t("fe.daftarSekarang")}</Text>
-          </Pressable>
+          <View style={styles.faceBanner}>
+            <View style={styles.faceBannerRow}>
+              <View style={styles.faceBannerIcon}>
+                <Ionicons name="scan-outline" size={22} color={c.warn.ink} />
+              </View>
+              <Text style={styles.faceBannerText}>{t("fe.blokBelum")}</Text>
+            </View>
+            <Pressable
+              style={[styles.faceBannerButton, primaryButtonStyle(c)]}
+              onPress={showRequirement}
+            >
+              <Text style={styles.faceBannerCta}>{t("fe.daftarSekarang")}</Text>
+            </Pressable>
+          </View>
         ) : null}
 
         {state.pendingOffline && !done ? (
@@ -407,45 +434,53 @@ export function ClockScreen({ navigation }: ScreenProps) {
           <Text style={styles.errorText}>{errorMessage}</Text>
         ) : null}
         <View style={styles.actions}>
-          <Pressable
-            style={[
-              styles.cta,
-              {
-                backgroundColor: done
-                  ? c.ok.ink
-                  : blockReason || (step === 1 && !isFaceOk)
-                    ? c.track
-                    : c.accent,
-              },
-            ]}
-            onPress={handleNext}
-            disabled={isLoading || !!blockReason || (step === 1 && !isFaceOk)}
-          >
-            <Text style={styles.ctaText}>
-              {isLoading ? t("umum.memproses") : ctaCaption}
-            </Text>
-          </Pressable>
+          <TourTarget id="a.tombol">
+            <Pressable
+              style={[
+                styles.cta,
+                {
+                  backgroundColor: done
+                    ? c.ok.ink
+                    : !isFaceMissing &&
+                        (blockReason || (step === 1 && !isFaceOk))
+                      ? c.track
+                      : c.accent,
+                },
+              ]}
+              onPress={handleNext}
+              disabled={
+                isLoading ||
+                (!isFaceMissing && (!!blockReason || (step === 1 && !isFaceOk)))
+              }
+            >
+              <Text style={styles.ctaText}>
+                {isLoading ? t("umum.memproses") : ctaCaption}
+              </Text>
+            </Pressable>
+          </TourTarget>
 
-          <Pressable
-            style={styles.secondary}
-            onPress={() => navigation.navigate("History")}
-          >
-            <Text style={styles.secondaryText}>{t("ab.riwayat")}</Text>
-          </Pressable>
+          <TourTarget id="a.lainnya" style={styles.actionsGroup}>
+            <Pressable
+              style={styles.secondary}
+              onPress={() => navigation.navigate("History")}
+            >
+              <Text style={styles.secondaryText}>{t("ab.riwayat")}</Text>
+            </Pressable>
 
-          <Pressable
-            style={styles.secondary}
-            onPress={() => navigation.navigate("AttendanceCorrection")}
-          >
-            <Text style={styles.secondaryText}>{t("ab.koreksi")}</Text>
-          </Pressable>
+            <Pressable
+              style={styles.secondary}
+              onPress={() => navigation.navigate("AttendanceCorrection")}
+            >
+              <Text style={styles.secondaryText}>{t("ab.koreksi")}</Text>
+            </Pressable>
 
-          <Pressable
-            style={styles.secondary}
-            onPress={() => navigation.navigate("AttendanceCorrectionHistory")}
-          >
-            <Text style={styles.secondaryText}>{t("ab.riwayatKoreksi")}</Text>
-          </Pressable>
+            <Pressable
+              style={styles.secondary}
+              onPress={() => navigation.navigate("AttendanceCorrectionHistory")}
+            >
+              <Text style={styles.secondaryText}>{t("ab.riwayatKoreksi")}</Text>
+            </Pressable>
+          </TourTarget>
         </View>
       </ScrollView>
     </View>
@@ -471,13 +506,36 @@ const makeStyles = (c: Palette) =>
   StyleSheet.create({
     faceBanner: {
       backgroundColor: c.warn.bg,
-      borderRadius: 16,
-      padding: 14,
-      marginBottom: 12,
-      gap: 6,
+      borderRadius: 18,
+      padding: 16,
+      marginBottom: 14,
+      gap: 14,
     },
-    faceBannerText: { fontSize: 12.5, fontWeight: "700", color: c.warn.ink },
-    faceBannerCta: { fontSize: 12, fontWeight: "800", color: c.accent },
+    faceBannerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+    faceBannerIcon: {
+      width: 42,
+      height: 42,
+      borderRadius: 14,
+      backgroundColor: c.card,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    faceBannerText: {
+      flex: 1,
+      fontSize: 13,
+      lineHeight: 19,
+      fontWeight: "700",
+      color: c.warn.ink,
+    },
+    faceBannerButton: {
+      minHeight: 46,
+      borderRadius: 23,
+      paddingHorizontal: 20,
+      backgroundColor: c.accent,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    faceBannerCta: { fontSize: 14, fontWeight: "700", color: "#FFFFFF" },
     offlineBanner: {
       marginBottom: 12,
       padding: 13,
@@ -628,6 +686,7 @@ const makeStyles = (c: Palette) =>
     },
 
     actions: { marginTop: 14, gap: 9 },
+    actionsGroup: { gap: 9 },
     cta: {
       borderWidth: 1,
       borderColor: "rgba(255,255,255,0.3)",

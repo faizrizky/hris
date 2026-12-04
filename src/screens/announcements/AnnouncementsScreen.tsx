@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import React, { useMemo, useState } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
@@ -62,6 +63,7 @@ export function AnnouncementsList({
     () => hrisApi.getAnnouncements(),
     "pengumuman",
   );
+  const refreshControl = usePullRefresh(announcementList.retry);
   const [openId, setOpenId] = useState<string | null>(initialOpenId);
   const items = announcementList.data ?? [];
   const paged = usePagedList(items, searchableText);
@@ -75,7 +77,10 @@ export function AnnouncementsList({
           onChangeText={paged.changeQuery}
         />
       ) : null}
-      <ScrollView contentContainerStyle={styles.list}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.list}
+      >
         {announcementList.error && !announcementList.data ? (
           <ErrorState
             message={announcementList.error}
