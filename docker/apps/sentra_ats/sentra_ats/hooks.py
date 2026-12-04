@@ -102,6 +102,7 @@ doctype_list_js = {
 	"Additional Salary": "public/js/additional_salary_list.js",
 	"HRIS Subscription": "public/js/hris_subscription_list.js",
 	"Job Applicant": "public/js/job_applicant_list.js",
+	"Registered Device": "public/js/registered_device_list.js",
 }
 
 website_route_rules = [
@@ -209,6 +210,7 @@ after_migrate = "sentra_ats.setup.after_migrate"
 # Hook on document methods and events
 
 doc_events = {
+	"Registered Device": {"validate": "sentra_ats.device_limit.validate"},
 	"User": {"validate": "sentra_ats.menu_color.validate_user"},
 	"Employee": {"validate": ["sentra_ats.bank.mirror_to_employee", "sentra_ats.hr_compliance.validate_employee", "sentra_ats.employee_form.validate"]},
 	"Job Applicant": {

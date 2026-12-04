@@ -5617,3 +5617,9 @@ This email already belongs to another account. Ask the administrator.,Surel ini 
 You are not permitted to change this account.,Anda tidak diizinkan mengubah akun ini.
 Enter a password for the new account.,Isi kata sandi untuk akun baru.
 NIK,NIK
+Maximum Devices per Employee,Maksimum Perangkat per Karyawan
+Maximum Devices: {0},Maks. Perangkat: {0}
+Approved devices allowed,Jumlah perangkat yang boleh disetujui
+Devices already approved stay approved. The limit applies to the next approval.,Perangkat yang sudah disetujui tetap berlaku. Batas diterapkan pada persetujuan berikutnya.
+"This employee already has {0} approved device(s), the maximum is {1}. Tick Replace Previous Devices or reject an old device first.","Karyawan ini sudah memiliki {0} perangkat disetujui, maksimumnya {1}. Centang Ganti Perangkat Lama atau tolak dahulu salah satu perangkat lama."
+The maximum must be between 1 and {0}.,Maksimum harus antara 1 dan {0}.
