@@ -812,6 +812,7 @@ def after_migrate():
 	setup_desk_menu()
 	backfill_employee_documents()
 	setup_offboarding()
+	setup_goal_form()
 	setup_subscription_access()
 	remove_legacy_langganan()
 	apply_module_lock()  # last: it must see the permissions set up above
@@ -822,6 +823,14 @@ def setup_employee_form():
 	from sentra_ats.employee_form import setup
 
 	setup()
+
+
+def setup_goal_form():
+	"""The KRA stays locked until a cycle is chosen, so HRMS never has to answer with its pop-up (E2E 6.1)."""
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	if frappe.db.exists("DocType", "Goal"):
+		make_property_setter("Goal", "kra", "read_only_depends_on", "eval: doc.parent_goal || !doc.appraisal_cycle", "Data")
 
 
 def setup_offboarding():

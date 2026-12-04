@@ -8,8 +8,12 @@ function check_weightage(frm) {
 		const total = flt(rows.reduce((sum, row) => sum + flt(row.per_weightage), 0), 2);
 		const wrong = rows.length > 0 && total !== 100;
 		const note = wrong ? `<span class="text-danger">${__("Total weightage must be 100. Currently {0}.", [total])}</span>` : "";
-		frm.set_df_property(table, "description", note);
-		if (wrong) valid = false;
+		const wrapper = frm.fields_dict[table].$wrapper;
+		wrapper.find(".weightage-note").remove();
+		if (wrong) {
+			wrapper.append(`<div class="weightage-note small">${note}</div>`);
+			valid = false;
+		}
 	}
 	return valid;
 }
@@ -19,7 +23,7 @@ frappe.ui.form.on("Appraisal Template", {
 	validate(frm) {
 		if (!check_weightage(frm)) {
 			frappe.validated = false;
-			const first = WEIGHTED.find((table) => frm.fields_dict[table].df.description);
+			const first = WEIGHTED.find((table) => frm.fields_dict[table].$wrapper.find(".weightage-note").length);
 			frm.scroll_to_field(first);
 		}
 	},

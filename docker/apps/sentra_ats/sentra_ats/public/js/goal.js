@@ -7,7 +7,6 @@ async function kra_requirements(frm) {
 	} else if (!(await frappe.db.get_list("Appraisal", { filters: { employee, appraisal_cycle }, limit: 1 })).length) {
 		note = __("This employee has no appraisal in this cycle yet. Create the appraisal first.");
 	}
-	frm.set_df_property("kra", "read_only", note ? 1 : 0);
 	frm.set_df_property("kra", "description", note ? `<span class="text-danger">${note}</span>` : "");
 }
 
