@@ -1220,7 +1220,7 @@ export const en: Record<TranslationKey, string> = {
   "fe.blokBelum":
     "Your face is not registered. Register your face before clocking in.",
   "fe.blokMenunggu": "Your face registration is waiting for HR approval.",
-  "fe.daftarSekarang": "Register face now",
+  "fe.daftarSekarang": "Register face",
   "ap.dokMenunggu": "{n} documents waiting for verification",
   "ap.dokSub": "New documents and change requests. Tap to review.",
   "fe.putarN": "Slowly turn your head toward the grey lines ({n}/{total})",

@@ -308,6 +308,7 @@ function ConfirmDialog({
             {hasLabelChange && (
               <Animated.Text
                 numberOfLines={1}
+                adjustsFontSizeToFit
                 style={[
                   styles.buttonLabel,
                   styles.stackedLabel,
@@ -326,6 +327,7 @@ function ConfirmDialog({
             )}
             <Animated.Text
               numberOfLines={1}
+              adjustsFontSizeToFit
               style={[
                 styles.buttonLabel,
                 {
@@ -457,7 +459,12 @@ const makeStyles = (c: Palette) =>
       borderRadius: BTN_H / 2,
     },
     morphButton: { position: "absolute", overflow: "hidden" },
-    buttonContent: { flex: 1, alignItems: "center", justifyContent: "center" },
+    buttonContent: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 14,
+    },
     buttonLabel: { fontSize: 15.5, fontWeight: "600" },
     stackedLabel: { position: "absolute" },
   });

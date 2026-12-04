@@ -9,7 +9,11 @@ import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { Palette, secondaryButtonStyle } from "@/theme/colors";
+import {
+  Palette,
+  secondaryButtonStyle,
+  primaryButtonStyle,
+} from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeContext";
 import { MapPreview } from "./MapPreview";
 import { formatLongDate } from "@/utils/date";
@@ -263,10 +267,20 @@ export function ClockScreen({ navigation }: ScreenProps) {
         </View>
 
         {isFaceMissing && faceStatus?.state !== "pending" ? (
-          <Pressable style={styles.faceBanner} onPress={showRequirement}>
-            <Text style={styles.faceBannerText}>{t("fe.blokBelum")}</Text>
-            <Text style={styles.faceBannerCta}>{t("fe.daftarSekarang")}</Text>
-          </Pressable>
+          <View style={styles.faceBanner}>
+            <View style={styles.faceBannerRow}>
+              <View style={styles.faceBannerIcon}>
+                <Ionicons name="scan-outline" size={22} color={c.warn.ink} />
+              </View>
+              <Text style={styles.faceBannerText}>{t("fe.blokBelum")}</Text>
+            </View>
+            <Pressable
+              style={[styles.faceBannerButton, primaryButtonStyle(c)]}
+              onPress={showRequirement}
+            >
+              <Text style={styles.faceBannerCta}>{t("fe.daftarSekarang")}</Text>
+            </Pressable>
+          </View>
         ) : null}
 
         {state.pendingOffline && !done ? (
@@ -492,13 +506,36 @@ const makeStyles = (c: Palette) =>
   StyleSheet.create({
     faceBanner: {
       backgroundColor: c.warn.bg,
-      borderRadius: 16,
-      padding: 14,
-      marginBottom: 12,
-      gap: 6,
+      borderRadius: 18,
+      padding: 16,
+      marginBottom: 14,
+      gap: 14,
     },
-    faceBannerText: { fontSize: 12.5, fontWeight: "700", color: c.warn.ink },
-    faceBannerCta: { fontSize: 12, fontWeight: "800", color: c.accent },
+    faceBannerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+    faceBannerIcon: {
+      width: 42,
+      height: 42,
+      borderRadius: 14,
+      backgroundColor: c.card,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    faceBannerText: {
+      flex: 1,
+      fontSize: 13,
+      lineHeight: 19,
+      fontWeight: "700",
+      color: c.warn.ink,
+    },
+    faceBannerButton: {
+      minHeight: 46,
+      borderRadius: 23,
+      paddingHorizontal: 20,
+      backgroundColor: c.accent,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    faceBannerCta: { fontSize: 14, fontWeight: "700", color: "#FFFFFF" },
     offlineBanner: {
       marginBottom: 12,
       padding: 13,

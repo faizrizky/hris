@@ -1223,7 +1223,7 @@ export const id = {
   "fe.blokBelum":
     "Wajah belum terdaftar. Daftarkan wajahmu dulu sebelum absen masuk.",
   "fe.blokMenunggu": "Pendaftaran wajahmu menunggu persetujuan HR.",
-  "fe.daftarSekarang": "Daftar wajah sekarang",
+  "fe.daftarSekarang": "Daftar wajah",
   "ap.dokMenunggu": "{n} dokumen menunggu verifikasi",
   "ap.dokSub":
     "Dokumen baru dan permintaan ubah dokumen. Ketuk untuk meninjau.",
