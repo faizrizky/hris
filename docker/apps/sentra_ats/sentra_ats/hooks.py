@@ -94,6 +94,8 @@ app_include_js = [
 doctype_js = {
 	"Employee": "public/js/employee.js",
 	"Employee Separation": "public/js/employee_separation.js",
+	"Goal": "public/js/goal.js",
+	"Appraisal Template": "public/js/appraisal_template.js",
 	"HRIS Subscription": "public/js/hris_subscription.js",
 	"Job Applicant": "public/js/job_applicant.js",
 	"Job Opening": "public/js/job_opening.js",

@@ -5630,3 +5630,6 @@ Print Reference Letter,Cetak Paklaring
 Complete Activities,Selesaikan Aktivitas
 Finished activities,Aktivitas yang selesai
 There are no open activities.,Tidak ada aktivitas yang belum selesai.
+Choose the Employee and the Appraisal Cycle first.,Pilih Karyawan dan Siklus Penilaian terlebih dahulu.
+This employee has no appraisal in this cycle yet. Create the appraisal first.,Karyawan ini belum memiliki penilaian pada siklus ini. Buat penilaiannya terlebih dahulu.
+Total weightage must be 100. Currently {0}.,Total bobot harus 100. Saat ini {0}.
