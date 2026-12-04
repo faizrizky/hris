@@ -63,6 +63,8 @@ def setup():
 	make_property_setter("Employee", "create_user_permission", "hidden", 1, "Check")
 	make_property_setter("Employee", "create_user_permission", "default", "1", "Text")
 	make_property_setter("Employee", "user_id", "label", "Email", "Data")
+	# Collapsed, the section hid the email and the account button from HR.
+	make_property_setter("Employee", "erpnext_user", "collapsible", 0, "Check")
 	for field in ADMIN_FIELDS:
 		make_property_setter("Employee", field, "permlevel", LEVEL, "Int")
 	add_permission("Employee", ADMIN, LEVEL)
