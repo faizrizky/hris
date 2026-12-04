@@ -41,6 +41,7 @@ HIDDEN_FIELDS = {
 	"Employee Promotion": ["current_ctc"],
 	"Employee Grievance": ["associated_document_type", "associated_document"],
 	"Job Requisition": ["naming_series"],
+	"Employee Onboarding": ["project"],
 }
 PARENT_OF = {"Timesheet Detail": "Timesheet"}
 
@@ -60,7 +61,7 @@ READ_ONLY = {"Company": ["HR Manager"]}
 # Settings screens reached from the menus: System Manager only (sentra_ats.lock.strip). Print Settings stays readable
 # because every print view needs it; Payroll Settings is locked in sentra_ats.lock.
 SETTINGS_LOCKED = [
-	"HR Settings", "Face Settings", "Resume Screening Settings", "Background Check Settings", "Accounts Settings",
+	"HR Settings", "Face Settings", "Geofence Settings", "Resume Screening Settings", "Background Check Settings", "Accounts Settings",
 	"Selling Settings", "Buying Settings", "Stock Settings", "Manufacturing Settings", "Projects Settings", "CRM Settings",
 	"Support Settings", "POS Settings", "Subscription Settings", "Item Variant Settings", "Delivery Settings",
 	"Currency Exchange Settings", "Appointment Booking Settings", "Stock Reposting Settings", "SMS Settings",
