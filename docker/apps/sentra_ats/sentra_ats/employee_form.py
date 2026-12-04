@@ -62,6 +62,7 @@ def setup():
 			"no_copy": 1, "insert_after": "salary_mode", "description": DESCRIPTION},
 	]}, update=True)
 	make_property_setter("Employee", "connections_tab", "hidden", 1, "Check")
+	make_property_setter("Employee", None, "show_title_field_in_link", 1, "Check", for_doctype=True)
 	for field in LIST_COLUMNS:
 		make_property_setter("Employee", field, "in_list_view", 1, "Check")
 	make_property_setter("Employee", "create_user_permission", "hidden", 1, "Check")

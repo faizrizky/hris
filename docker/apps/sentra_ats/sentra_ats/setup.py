@@ -810,6 +810,7 @@ def after_migrate():
 	setup_hr_compliance()
 	setup_employee_form()
 	setup_desk_menu()
+	backfill_employee_documents()
 	setup_subscription_access()
 	remove_legacy_langganan()
 	apply_module_lock()  # last: it must see the permissions set up above
@@ -820,6 +821,12 @@ def setup_employee_form():
 	from sentra_ats.employee_form import setup
 
 	setup()
+
+
+def backfill_employee_documents():
+	from sentra_ats.employee_document import backfill
+
+	backfill()
 
 
 def setup_desk_menu():

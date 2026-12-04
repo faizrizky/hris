@@ -144,3 +144,12 @@ def menu():
             log("sidebar HR Setup: HR Announcement dan bagian Geofence & Office Location")
     frappe.db.commit()
     frappe.clear_cache()
+
+    # E2E 3.2, 7.2, 8.2: documents, transfers and exit interviews reachable from the menu.
+    from frappe.desk.doctype.custom_sidebar.custom_sidebar import add_site_sidebar_item
+    for sidebar, dt, icon in (("HR Setup", "Employee Document", "file"), ("Tenure", "Employee Transfer", "repeat"),
+                              ("Tenure", "Exit Interview", "message-square")):
+        if frappe.db.exists("Sidebar", sidebar) and frappe.db.exists("DocType", dt):
+            add_site_sidebar_item(sidebar, dict(label=dt, type="Link", link_type="DocType", link_to=dt, icon=icon, collapsible=1))
+    frappe.db.commit()
+    frappe.clear_cache()

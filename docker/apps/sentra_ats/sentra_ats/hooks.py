@@ -210,6 +210,7 @@ after_migrate = "sentra_ats.setup.after_migrate"
 # Hook on document methods and events
 
 doc_events = {
+	"File": {"after_insert": "sentra_ats.employee_document.link_file"},
 	"Registered Device": {"validate": "sentra_ats.device_limit.validate"},
 	"User": {"validate": "sentra_ats.menu_color.validate_user"},
 	"Employee": {"validate": ["sentra_ats.bank.mirror_to_employee", "sentra_ats.hr_compliance.validate_employee", "sentra_ats.employee_form.validate"]},
