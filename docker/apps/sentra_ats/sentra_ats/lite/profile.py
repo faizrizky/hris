@@ -58,7 +58,7 @@ HIDDEN_COLUMNS = {"Employee": ["column_break4", "salary_cb"], "Activity Type": [
 READ_ONLY = {"Company": ["HR Manager"]}
 
 # Settings screens reached from the menus: System Manager only (sentra_ats.lock.strip). Print Settings stays readable
-# because every print view needs it; Payroll Settings is already locked with Payroll.
+# because every print view needs it; Payroll Settings is locked in sentra_ats.lock.
 SETTINGS_LOCKED = [
 	"HR Settings", "Face Settings", "Resume Screening Settings", "Background Check Settings", "Accounts Settings",
 	"Selling Settings", "Buying Settings", "Stock Settings", "Manufacturing Settings", "Projects Settings", "CRM Settings",

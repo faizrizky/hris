@@ -68,7 +68,7 @@ def test_hide_rails_drops_only_the_locked_rails(monkeypatch):
 
 	monkeypatch.setattr(lock, "enabled", lambda: True)
 
-	boot = {"dock": {"hrms": [{"link_to": "Payroll"}, {"link_to": "Leaves"}]}, "app_data": [{"app_name": "hrms", "dock": [{"link_to": "Expenses"}, {"link_to": "Tenure"}]}]}
+	boot = {"dock": {"hrms": [{"link_to": "Expenses"}, {"link_to": "Leaves"}]}, "app_data": [{"app_name": "hrms", "dock": [{"link_to": "Expenses"}, {"link_to": "Tenure"}]}]}
 	hide_rails(boot)
 	assert [e["link_to"] for e in boot["dock"]["hrms"]] == ["Leaves"]
 	assert [e["link_to"] for e in boot["app_data"][0]["dock"]] == ["Tenure"]

@@ -1,4 +1,4 @@
-"""Hidden HR modules (Expenses, Payroll, Tax & Benefits) and admin-only ATS/background check setup, enforced by permissions and not only by the menu.
+"""The hidden HR module (Expenses) and admin-only ATS/background check setup, enforced by permissions and not only by the menu.
 
 Frappe docs (Users and Permissions): "To hide a doctype from a User, remove the read permission from a Role using the Role
 Permissions Manager", and page/report access goes through "Role Permission for Page and Report" (the Custom Role doctype).
@@ -13,21 +13,23 @@ from frappe.permissions import add_permission, reset_perms, rights, setup_custom
 
 ADMIN = "System Manager"
 
-# Doctypes that only these three sidebars own. Shared ones (Payment Entry, Journal Entry, HR Settings, Company) stay open.
+# Doctypes only the Expenses sidebar owns, plus the payroll settings screen. Shared ones (Payment Entry, Journal Entry,
+# HR Settings, Company) stay open.
 LOCKED_DOCTYPES = (
-	# Expenses
 	"Expense Claim", "Employee Advance", "Expense Claim Type", "Purpose of Travel", "Travel Request", "Vehicle Log",
-	# Payroll
+	"Payroll Settings",
+)
+LOCKED_REPORTS = ("Unpaid Expense Claim", "Vehicle Expenses")
+# Locked until 2026-12-04; patches.v1_0.unlock_payroll_and_tax gives the standard permissions back.
+RELEASED_DOCTYPES = (
 	"Payroll Entry", "Salary Structure Assignment", "Salary Slip", "Additional Salary", "Salary Withholding",
-	"Salary Component", "Salary Structure", "Payroll Settings",
-	# Tax & Benefits
+	"Salary Component", "Salary Structure",
 	"Employee Tax Exemption Declaration", "Employee Tax Exemption Proof Submission", "Employee Benefit Claim",
 	"Employee Benefit Application", "Employee Benefit Ledger", "Gratuity Rule", "Gratuity", "Income Tax Slab",
 	"Employee Tax Exemption Category",
 )
-LOCKED_REPORTS = (
-	"Unpaid Expense Claim", "Vehicle Expenses", "Employee CTC Break-up", "Salary Register", "Income Tax Computation",
-	"Income Tax Deductions", "Accrued Earnings Report",
+RELEASED_REPORTS = (
+	"Employee CTC Break-up", "Salary Register", "Income Tax Computation", "Income Tax Deductions", "Accrued Earnings Report",
 )
 # Doctypes ERPNext lets every desk user read although only the quality team works with them: that grant is removed,
 # the job roles keep theirs. Core doctypes with the same generic grant (User, Contact, Letter Head, ...) stay readable
@@ -44,7 +46,7 @@ ADMIN_ONLY = (
 	"Background Check Settings", "Background Check Crawler Account",
 )
 # Sidebars (rails) removed from the Desk menu.
-HIDDEN_RAILS = ("Expenses", "Payroll", "Tax & Benefits")
+HIDDEN_RAILS = ("Expenses",)
 
 
 def enabled() -> bool:

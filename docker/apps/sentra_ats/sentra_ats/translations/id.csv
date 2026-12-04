@@ -5606,3 +5606,5 @@ Consent link valid,Tautan persetujuan masih berlaku
 This link expired on {0}. Use Actions > Send New Consent Link.,Tautan ini kedaluwarsa pada {0}. Pakai Tindakan > Kirim Tautan Persetujuan Baru.
 This link is valid until {0}.,Tautan ini berlaku sampai {0}.
 Source no longer available.,Sumber ini sudah tidak tersedia.
+Salary Expense,Biaya Gaji
+Gross salary and reimbursements paid since joining (submitted salary slips and expense claims).,Total gaji kotor dan penggantian biaya yang dibayarkan sejak bergabung (slip gaji dan klaim biaya yang sudah disahkan).

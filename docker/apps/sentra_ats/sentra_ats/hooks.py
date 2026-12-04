@@ -210,7 +210,7 @@ after_migrate = "sentra_ats.setup.after_migrate"
 
 doc_events = {
 	"User": {"validate": "sentra_ats.menu_color.validate_user"},
-	"Employee": {"validate": ["sentra_ats.bank.mirror_to_employee", "sentra_ats.hr_compliance.validate_employee"]},
+	"Employee": {"validate": ["sentra_ats.bank.mirror_to_employee", "sentra_ats.hr_compliance.validate_employee", "sentra_ats.employee_form.validate"]},
 	"Job Applicant": {
 		"validate": "sentra_ats.scoring.workflow.validate_job_applicant",
 		"after_insert": "sentra_ats.scoring.workflow.on_job_applicant_insert",

@@ -1,0 +1,52 @@
+"""Employee form rules asked for in E2E finding 2.1: user details for System Manager only, salary expense,
+confirmation date from the probation period, no Connections tab."""
+
+import frappe
+from frappe import _
+from frappe.utils import add_months, cint, flt
+
+ADMIN = "System Manager"
+USER_FIELDS = ("user_id", "create_user_automatically", "create_user_permission")
+DESCRIPTION = "Gross salary and reimbursements paid since joining (submitted salary slips and expense claims)."
+
+
+def confirmation_date(joined, probation_months):
+	months = cint(probation_months)
+	return str(add_months(joined, months)) if joined and months > 0 else None
+
+
+def validate(doc, method=None):
+	guard_user_details(doc)
+	if not doc.get("final_confirmation_date"):
+		doc.final_confirmation_date = confirmation_date(doc.get("date_of_joining"), doc.get("custom_probation_months"))
+
+
+def guard_user_details(doc):
+	# Not a permlevel: the mobile app filters Employee by user_id over REST, which a field level would forbid.
+	if doc.flags.ignore_permissions or not getattr(frappe.local, "request", None) or ADMIN in frappe.get_roles():
+		return
+	old = doc.get_doc_before_save()
+	for field in USER_FIELDS:
+		doc.set(field, old.get(field) if old else None)
+
+
+@frappe.whitelist()
+def salary_expense(employee: str):
+	"""What the company has paid for this employee so far, in company currency."""
+	frappe.has_permission("Employee", "read", employee, throw=True)
+	if not frappe.has_permission("Salary Slip", "read"):
+		frappe.throw(_("You are not permitted to access this resource."), frappe.PermissionError)
+	slips = frappe.get_list("Salary Slip", filters={"employee": employee, "docstatus": 1}, fields=["base_gross_pay"], limit_page_length=0)
+	claims = frappe.get_all("Expense Claim", filters={"employee": employee, "docstatus": 1}, fields=["total_sanctioned_amount"])
+	return sum(flt(s.base_gross_pay) for s in slips) + sum(flt(c.total_sanctioned_amount) for c in claims)
+
+
+def setup():
+	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	create_custom_fields({"Employee": [
+		{"fieldname": "custom_salary_expense", "label": "Salary Expense", "fieldtype": "Currency", "read_only": 1,
+			"no_copy": 1, "insert_after": "salary_mode", "description": DESCRIPTION},
+	]}, update=True)
+	make_property_setter("Employee", "connections_tab", "hidden", 1, "Check")

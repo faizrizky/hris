@@ -819,10 +819,17 @@ def after_migrate():
 	tidy_emergency_contacts()
 	apply_lite_profile()
 	setup_hr_compliance()
+	setup_employee_form()
 	setup_subscription_access()
 	remove_legacy_langganan()
 	apply_module_lock()  # last: it must see the permissions set up above
 
+
+
+def setup_employee_form():
+	from sentra_ats.employee_form import setup
+
+	setup()
 
 
 def apply_lite_profile():
@@ -856,7 +863,7 @@ def tidy_emergency_contacts():
 
 
 def apply_module_lock():
-	"""Expenses, Payroll and Tax & Benefits locked by permissions on every site (see sentra_ats.lock)."""
+	"""Expenses locked by permissions on every site (see sentra_ats.lock)."""
 	from sentra_ats.lock import after_migrate
 
 	after_migrate()
