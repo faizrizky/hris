@@ -1,11 +1,9 @@
 from sentra_ats.lite import is_lite
 
 
-def test_lite_only_for_non_admins_on_opted_in_sites():
-	assert is_lite(1, ["HR Manager", "Employee"])
-	assert not is_lite(1, ["System Manager", "HR Manager"])
-	assert not is_lite(0, ["Employee"])
-	assert not is_lite(None, ["Employee"])
+def test_everyone_but_system_manager_gets_the_hr_focus_desk():
+	assert is_lite(["HR Manager", "Employee"])
+	assert not is_lite(["System Manager", "HR Manager"])
 
 
 def test_filter_items_drops_named_links_and_whole_hidden_sections():

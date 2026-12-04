@@ -8,7 +8,7 @@ from frappe.utils import add_months, cint, flt
 from sentra_ats.employee_account import default_user_permission
 
 ADMIN = "System Manager"
-# System Manager only on every site, with or without the HR Focus profile.
+# System Manager only (asked for in E2E finding 2.1).
 ADMIN_FIELDS = ("ctc", "employee_advance_account", "new_workplace")
 USER_FIELDS = ("user_id", "create_user_automatically", "create_user_permission")
 DESCRIPTION = "Gross salary and reimbursements paid since joining (submitted salary slips and expense claims)."

@@ -1,6 +1,6 @@
 """HR-focus profile: trims the Desk for everyone except System Manager, enforced by permissions.
 
-Opt-in per site with `bench --site <site> set-config hris_lite_ui 1`; `apply()` is idempotent and re-run on migrate.
+Core: applied on every site at install and on every migrate; `apply()` is idempotent.
 `revert()` puts back what `apply()` changed, using the snapshot saved in the site's private folder.
 """
 

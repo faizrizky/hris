@@ -822,11 +822,10 @@ def setup_employee_form():
 
 
 def apply_lite_profile():
-	"""HR-focus profile, only on sites that opted in with `hris_lite_ui` (see sentra_ats.lite.profile)."""
-	if frappe.conf.get("hris_lite_ui"):
-		from sentra_ats.lite.profile import apply
+	"""HR-focus profile, core on every site (see sentra_ats.lite.profile)."""
+	from sentra_ats.lite.profile import apply
 
-		apply()
+	apply()
 
 
 def tidy_emergency_contacts():

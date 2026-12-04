@@ -6,9 +6,9 @@ CONTROL_PLANE_MENUS = {"App Update", "Langganan HRIS", "HRIS Subscription"}
 LEGACY_ON_CONTROL_PLANE = {"Langganan HRIS"}
 
 
-def is_lite(lite_flag, roles) -> bool:
-	"""Lite UI is for non-admins on sites that opted in with `hris_lite_ui`; System Manager keeps the full Desk."""
-	return bool(lite_flag) and "System Manager" not in roles
+def is_lite(roles) -> bool:
+	"""The HR-focus Desk is core, on every site: everyone but System Manager gets it."""
+	return "System Manager" not in roles
 
 
 def extend_bootinfo(bootinfo):
@@ -17,17 +17,16 @@ def extend_bootinfo(bootinfo):
 
 	conf = live_conf()  # frappe.conf is cached per worker and would miss a toggle made from the control plane
 
-	# Client sites trim list and dashboard chrome (public/js/hris_lite.js); Framework's own pages keep it.
-	if not conf.get("hris_control_plane"):
-		modules = frappe.get_all("Module Def", filters={"app_name": "frappe"}, pluck="name")
-		bootinfo.hris_trim_except = frappe.get_all("DocType", filters={"module": ("in", modules)}, pluck="name")
+	# List and dashboard chrome is trimmed on every site (public/js/hris_lite.js); Framework's own pages keep it.
+	modules = frappe.get_all("Module Def", filters={"app_name": "frappe"}, pluck="name")
+	bootinfo.hris_trim_except = frappe.get_all("DocType", filters={"module": ("in", modules)}, pluck="name")
 
 	sidebars = bootinfo.get("module_sidebars") or {}
 	if sidebars.get("HR Setup"):
 		hide = LEGACY_ON_CONTROL_PLANE if conf.get("hris_control_plane") else CONTROL_PLANE_MENUS
 		sidebars["HR Setup"]["items"] = filter_items(sidebars["HR Setup"]["items"], hide)
 
-	bootinfo.hris_lite = is_lite(conf.get("hris_lite_ui"), frappe.get_roles())
+	bootinfo.hris_lite = is_lite(frappe.get_roles())
 	if bootinfo.hris_lite:
 		for name, hide in SIDEBAR_HIDE.items():
 			if sidebars.get(name):

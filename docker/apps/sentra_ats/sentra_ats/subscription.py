@@ -103,14 +103,14 @@ def registry_site() -> str:
 
 
 # Run on the target site (see run_on_site). Every client site keeps exactly one HRIS Subscription row: its own.
-def apply_local(active, plan, until="", code="", name="", site="", hr_focus=0):
+def apply_local(active, plan, until="", code="", name="", site=""):
 	from frappe.installer import update_site_config
 
 	update_site_config("hris_subscription_active", int(active))
 	update_site_config("hris_subscription_until", until or "")
 	values = {
 		"company_name": name, "code": code, "site": site, "plan": plan, "enabled": int(active),
-		"valid_until": until or None, "status": "Active" if active else "Inactive", "hr_focus": int(hr_focus),
+		"valid_until": until or None, "status": "Active" if active else "Inactive",
 	}
 	frappe.db.delete("HRIS Subscription", {"name": ("!=", code)})
 	if frappe.db.exists("HRIS Subscription", code):
@@ -120,12 +120,6 @@ def apply_local(active, plan, until="", code="", name="", site="", hr_focus=0):
 		row.name = code
 		row.set_user_and_timestamp()
 		row.db_insert()  # skips validate/hooks: this row is data pushed from the control plane, not an edit
-	frappe.db.commit()
-	# HR Focus: the flag is read from disk on each request (live_conf), the profile itself is applied or taken back here.
-	from sentra_ats.lite.profile import apply, revert
-
-	update_site_config("hris_lite_ui", 1 if hr_focus else "None")
-	(apply if hr_focus else revert)()
 	frappe.db.commit()
 
 
@@ -198,7 +192,7 @@ def sync_one(subscription):
 	for site, method, kwargs in (
 		(doc.site, "sentra_ats.subscription.apply_local",
 			{"active": active, "plan": doc.plan, "until": str(doc.valid_until or ""),
-				"code": doc.code, "name": doc.company_name, "site": doc.site, "hr_focus": int(doc.hr_focus or 0)}),
+				"code": doc.code, "name": doc.company_name, "site": doc.site}),
 		(registry_site(), "sentra_ats.subscription.apply_registry",
 			{"code": doc.code, "name": doc.company_name, "site": doc.site, "active": active}),
 	):

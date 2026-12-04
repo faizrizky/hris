@@ -1,6 +1,5 @@
-// On client sites (boot.hris_trim_except is only sent there) list and dashboard pages hide the view switcher, the "..."
-// menu and the like hearts; css/hris_lite.css does the hiding. Framework's own doctypes and the control-plane site keep
-// them. Cosmetic only: permissions are what restrict access. Hook: frappe.router "change".
+// List and dashboard pages hide the view switcher, the "..." menu and the like hearts; css/hris_lite.css does the
+// hiding. Framework's own doctypes (boot.hris_trim_except) keep them. Cosmetic only: permissions are what restrict access. Hook: frappe.router "change".
 function hrisTrim() {
 	const except = frappe.boot.hris_trim_except;
 	const route = frappe.router.current_route || [];
