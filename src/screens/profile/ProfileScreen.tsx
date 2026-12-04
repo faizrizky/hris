@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import React, { useMemo } from "react";
 import { IconBox } from "@/components/IconBox";
 import type { ScreenProps } from "@/navigation/types";
@@ -28,6 +29,7 @@ import { useProfile } from "@/hooks/useProfile";
 
 export function ProfileScreen({ navigation }: ScreenProps) {
   const {
+    reload,
     balances,
     isPushOn,
     setIsPushOn,
@@ -44,6 +46,7 @@ export function ProfileScreen({ navigation }: ScreenProps) {
   const { punyaFitur } = useTenant();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(reload);
   const confirm = useConfirm();
   // Foto memudar masuk sambil sedikit mengecil, selaras animasi halaman lain.
   if (!employee) return null;
@@ -131,7 +134,11 @@ export function ProfileScreen({ navigation }: ScreenProps) {
         </View>
       )}
 
-      <ScrollView style={styles.body} contentContainerStyle={styles.content}>
+      <ScrollView
+        refreshControl={refreshControl}
+        style={styles.body}
+        contentContainerStyle={styles.content}
+      >
         <View style={styles.statCard}>
           <Stat
             value={`${yearsSince(employee.joinDate)} ${t("profil.th")}`}

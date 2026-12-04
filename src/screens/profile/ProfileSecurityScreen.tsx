@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { TourTarget } from "@/components/TourTarget";
 import { useMemo } from "react";
 import { IconBox } from "@/components/IconBox";
@@ -67,6 +68,7 @@ export function ProfileSecurityScreen({ navigation }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(load);
   // Dua pengalih yang saling mengikat: Biometrik (login tanpa password) dan Kunci otomatis. Kunci otomatis hanya bisa
   // dinyalakan saat Biometrik aktif, dan mematikan Biometrik otomatis mematikan Kunci otomatis.
   const header = (
@@ -112,7 +114,10 @@ export function ProfileSecurityScreen({ navigation }: ScreenProps) {
     <View style={styles.container}>
       {header}
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.content}
+      >
         <TourTarget id="k.wajah">
           <Pressable
             style={styles.faceCard}

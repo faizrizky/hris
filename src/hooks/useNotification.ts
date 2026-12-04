@@ -67,7 +67,10 @@ export function useNotification({
                 : "Pending",
           });
         } else {
-          navigation.navigate("Profil", { screen: "ProfileDocs" });
+          navigation.navigate("Profil", {
+            screen: "ProfileDocs",
+            initial: false,
+          });
         }
         return;
       case "Employee Checkin":
@@ -76,12 +79,18 @@ export function useNotification({
       case "Face Enrollment":
         // HR meninjau di web; karyawan membuka layar pendaftaran wajahnya.
         if (employee?.role !== "hr") {
-          navigation.navigate("Profil", { screen: "FaceEnroll" });
+          navigation.navigate("Profil", {
+            screen: "FaceEnroll",
+            initial: false,
+          });
         }
         return;
       case "Registered Device":
         if (employee?.role !== "hr") {
-          navigation.navigate("Profil", { screen: "ProfileSecurity" });
+          navigation.navigate("Profil", {
+            screen: "ProfileSecurity",
+            initial: false,
+          });
         }
         return;
       case "Shift Request":
@@ -102,7 +111,10 @@ export function useNotification({
         if (employee?.role === "hr" && n.tone === "warn") {
           navigation.navigate("ProfileChangeReview");
         } else {
-          navigation.navigate("Profil", { screen: "ProfileData" });
+          navigation.navigate("Profil", {
+            screen: "ProfileData",
+            initial: false,
+          });
         }
         return;
       case "Leave Application":

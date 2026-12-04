@@ -589,7 +589,7 @@ export const en: Record<TranslationKey, string> = {
   "pd.telepon": "Phone",
   "pd.emailKantor": "Work email",
   "pd.emailPribadi": "Personal email",
-  "pd.alamatKtp": "ID card address",
+  "pd.alamatKtp": "Identity address",
   "pd.domisili": "Residence",
   "pd.kontakDarurat": "Emergency contact",
   "pd.kelengkapan": "Data completeness",
@@ -618,7 +618,7 @@ export const en: Record<TranslationKey, string> = {
   "up.cKontrak": "e.g. Employment Contract",
   "up.cSk": "e.g. Promotion Decree",
   "up.cSertifikat": "e.g. Tax Brevet Certificate",
-  "up.cIdentitas": "e.g. National ID card",
+  "up.cIdentitas": "e.g. Identity or KTP",
   "up.besarJudul": "File too large",
   "up.besarPesan": "Size {ukuran} exceeds the 5 MB limit.",
   "up.izinJudul": "Camera permission denied",
@@ -988,9 +988,29 @@ export const en: Record<TranslationKey, string> = {
   "face.tidakDidukung": "Face check is not available on this device.",
   "fe.judul": "Face Registration",
   "fe.tidakDidukung": "Not available on this device",
-  "fe.butuhKtp": "ID card not verified",
+  "syarat.menunggu.judul": "Waiting for HR approval",
+  "syarat.menunggu.pesan":
+    "HR is reviewing your face registration. You can clock in once it is approved.",
+  "syarat.menunggu.tombol": "Got it",
+  "syarat.tinjau.judul": "Identity awaiting verification",
+  "syarat.tinjau.pesan":
+    "Your identity document is uploaded and waiting for HR verification.",
+  "syarat.tinjau.tombol": "View documents",
+  "syarat.identitas.judul": "Upload your identity",
+  "syarat.identitas.pesan":
+    "Before clocking in, upload your identity document. Its name must contain Identity or KTP.",
+  "syarat.identitas.tombol": "Upload identity",
+  "syarat.foto.judul": "Add a profile photo",
+  "syarat.foto.pesan":
+    "Before clocking in, upload your profile photo. If you already did, wait for HR approval.",
+  "syarat.foto.tombol": "Profile photo",
+  "syarat.wajah.judul": "Register your face",
+  "syarat.wajah.pesan":
+    "Before clocking in, register your face for attendance verification.",
+  "syarat.wajah.tombol": "Register face",
+  "fe.butuhKtp": "Identity not verified",
   "fe.butuhKtpPesan":
-    "Upload your ID card (KTP) in Profile > Documents and wait for HR to verify it before registering your face.",
+    "Upload your identity document (name it Identity or KTP) in Profile > Documents and wait for HR to verify it before registering your face.",
   "fe.keDokumen": "Open Documents",
   "fe.butuhFoto": "No profile photo yet",
   "fe.butuhFotoPesan":
@@ -1011,7 +1031,7 @@ export const en: Record<TranslationKey, string> = {
   "fe.mulai": "Start face registration",
   "fe.daftarUlang": "Register face again",
   "fe.ktpTanpaWajah":
-    "No face could be read on the ID card photo. Upload a clearer ID card.",
+    "No face could be read on the identity photo. Upload a clearer one.",
   "fe.profilTanpaWajah":
     "No face could be read on the profile photo. Replace it with a clearer photo.",
   "pf.judul": "Profile Photo",
@@ -1105,18 +1125,18 @@ export const en: Record<TranslationKey, string> = {
     "{nama} will be signed out of your account and must sign in again.",
   "login.sesiJudul": "Session ended",
   "login.sesiPesan":
-    "This device has been signed out of your account. The session may have expired, you signed in on another device (3-device limit), or this device was signed out from Security. Sign in again to continue.",
+    "This device has been signed out of your account. The session may have expired, you signed in on another device, or this device was signed out from Security. Sign in again to continue.",
   "hm.aWajah": "Face verification",
   "fr.judul": "Face verification",
   "fr.sub": "Face registrations waiting for review",
   "fr.kosongJudul": "Nothing waiting",
   "fr.kosongIsi": "New face registrations from employees appear here.",
   "fr.selfie": "Selfie",
-  "fr.ktp": "ID card",
+  "fr.ktp": "Identity",
   "fr.profil": "Profile photo",
-  "fr.skorKtp": "Face vs ID card",
+  "fr.skorKtp": "Face vs identity",
   "fr.skorProfil": "Face vs profile photo",
-  "fr.skorProfilKtp": "Profile photo vs ID card",
+  "fr.skorProfilKtp": "Profile photo vs identity",
   "fr.min": "min {n}%",
   "fr.spoof": "Anti-spoofing {n}",
   "fr.spoofRendah": "low, check the selfie",
@@ -1196,7 +1216,7 @@ export const en: Record<TranslationKey, string> = {
     "This photo could not be processed. Try another photo or use the camera.",
   "ap.dataMenunggu": "{n} data changes waiting",
   "ap.dataSub": "Personal data and profile photos. Tap to review.",
-  "fe.memeriksa": "Checking the ID card and profile photos…",
+  "fe.memeriksa": "Checking the identity and profile photos…",
   "fe.blokBelum":
     "Your face is not registered. Register your face before clocking in.",
   "fe.blokMenunggu": "Your face registration is waiting for HR approval.",
@@ -1302,7 +1322,7 @@ export const en: Record<TranslationKey, string> = {
   "fb.diriSimpan": "Save self appraisal",
   "fe.belumJudul": "Face not registered yet",
   "fe.belumIsi":
-    "Complete your information: register your face for attendance verification. You need a verified ID card and a profile photo.",
+    "Complete your information: register your face for attendance verification. You need a verified identity document and a profile photo.",
   "fe.ditolakJudul": "Face verification rejected",
   "fe.ditolakIsi": "HR rejected your face registration. Please register again.",
   "tur.p.data.j": "1. Complete your profile",
@@ -1317,15 +1337,15 @@ export const en: Record<TranslationKey, string> = {
   "tur.p.darurat.j": "Emergency contacts",
   "tur.p.darurat":
     "Add people who can be reached in an emergency and how they are related to you, then save at the bottom of the page.",
-  "tur.p.ktp.j": "Upload your ID card",
+  "tur.p.ktp.j": "Upload your identity document",
   "tur.p.ktp":
-    "Tap Upload, choose the identity category, then photograph your ID card in good light without cropping it. Wait for HR to verify it.",
+    "Tap Upload, choose the identity category, then photograph your identity document in good light without cropping it. Wait for HR to verify it.",
   "tur.p.wajah.j": "Face verification status",
   "tur.p.wajah":
-    "This card shows whether your face is registered. Have a verified ID card and a profile photo ready, then tap the card.",
+    "This card shows whether your face is registered. Have a verified identity document and a profile photo ready, then tap the card.",
   "tur.p.wajahMulai.j": "Register your face",
   "tur.p.wajahMulai":
-    "Face registration starts here. If a verified ID card or profile photo is missing, add it first as instructed. Then tap start, face the camera without a mask or dark glasses, follow the movements and wait for HR to review it.",
+    "Face registration starts here. If a verified identity document or profile photo is missing, add it first as instructed. Then tap start, face the camera without a mask or dark glasses, follow the movements and wait for HR to review it.",
   "tur.p.perangkat.j": "Registered device",
   "tur.p.perangkat":
     "Your first phone is registered automatically. If you change phones, you can clock in only after HR approves the new one.",
@@ -1441,7 +1461,7 @@ export const en: Record<TranslationKey, string> = {
   "tur.i.karyawan": "Find colleagues and view their details.",
   "tur.i.verifDokumen.j": "Document review",
   "tur.i.verifDokumen":
-    "Check employee documents, including ID cards, then approve or reject them.",
+    "Check employee documents, including identity documents, then approve or reject them.",
   "tur.i.verifProfil.j": "Profile changes",
   "tur.i.verifProfil": "Review employees' requests to change personal data.",
   "tur.i.verifWajah.j": "Face review",
@@ -1466,7 +1486,7 @@ export const en: Record<TranslationKey, string> = {
   "tut.semua.j": "Everything",
   "tut.semua": "Play from start to finish",
   "tut.profil.j": "Complete your profile",
-  "tut.profil": "Data, ID card, face and device for attendance",
+  "tut.profil": "Data, identity, face and device for attendance",
   "tut.absen.j": "Attendance",
   "tut.absen": "Check-in, history and corrections",
   "tut.pengajuan.j": "Requests",

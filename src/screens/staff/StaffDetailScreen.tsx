@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { type ScreenProps } from "@/navigation/types";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
@@ -29,6 +30,7 @@ import { useStaffDetail } from "@/hooks/useStaffDetail";
 
 export function StaffDetailScreen({ navigation, route }: ScreenProps) {
   const {
+    reload,
     staff,
     attendance,
     isLoading,
@@ -41,6 +43,7 @@ export function StaffDetailScreen({ navigation, route }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(reload);
   const header = (
     <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
       <RadialGlow size={250} color={c.glowHeader} top={-80} right={-50} />
@@ -151,7 +154,11 @@ export function StaffDetailScreen({ navigation, route }: ScreenProps) {
     <View style={styles.container}>
       {header}
 
-      <ScrollView style={styles.body} contentContainerStyle={styles.content}>
+      <ScrollView
+        refreshControl={refreshControl}
+        style={styles.body}
+        contentContainerStyle={styles.content}
+      >
         <View style={styles.statCard}>
           <Stat
             value={`${formatDecimal(staff.attendanceRate)}%`}

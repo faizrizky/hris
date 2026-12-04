@@ -21,6 +21,7 @@ export function useProfile() {
       easing: Easing.bezier(0.25, 0.1, 0.25, 1),
       useNativeDriver: true,
     }).start();
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!employee) return;
     hrisApi
@@ -29,8 +30,9 @@ export function useProfile() {
       // Saldo hanya satu statistik di kepala halaman; kalau gagal, layar tetap
       // berguna (menu, keluar), jadi tampilkan kosong, bukan skeleton selamanya.
       .catch(() => setBalances([]));
-  }, [employee]);
+  }, [employee, attempt]);
   return {
+    reload: () => setAttempt((a) => a + 1),
     balances,
     isPushOn,
     setIsPushOn,

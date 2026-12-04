@@ -115,6 +115,13 @@ function encode(params: Params): string {
   return parts.join("&");
 }
 
+let pendingRequests = 0;
+/** Selesai saat tidak ada panggilan API yang berjalan (dipakai tarik-untuk-muat-ulang). */
+export async function waitUntilIdle(): Promise<void> {
+  do await new Promise((r) => setTimeout(r, 300));
+  while (pendingRequests > 0);
+}
+
 async function request<T>(
   method: "GET" | "POST" | "PUT",
   path: string,
@@ -133,6 +140,7 @@ async function request<T>(
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   let res: Response;
+  pendingRequests += 1;
   try {
     res = await fetch(`${BASE_URL}${path}${query}`, {
       method,
@@ -156,6 +164,7 @@ async function request<T>(
       timeout ? "Timeout" : "Network",
     );
   } finally {
+    pendingRequests -= 1;
     clearTimeout(timer);
   }
 

@@ -53,8 +53,9 @@ def fl_active(emp):
 def fl_ktp(emp):
     # KTP terverifikasi terbaru yang berkas aslinya ada. Berkas bisa tertaut di field "file" atau hanya terlampir
     # (File.attached_to_name). Berkas sekecil <= 2 KB (gambar contoh seed 1x1) dianggap bukan KTP sungguhan.
-    rows = frappe.get_all("Employee Document", filters={"employee": emp, "category": "Identity", "status": "Verified",
-                                                        "document_name": ["like", "%KTP%"]},
+    rows = frappe.get_all("Employee Document", filters={"employee": emp, "category": "Identity", "status": "Verified"},
+                          or_filters=[["document_name", "like", "%KTP%"], ["document_name", "like", "%Identitas%"],
+                                      ["document_name", "like", "%Identity%"]],
                           fields=["name", "file"], order_by="modified desc", limit_page_length=10)
     for r in rows:
         url = r.file

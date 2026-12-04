@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
@@ -39,6 +40,7 @@ export function DocumentReviewScreen({ navigation, route }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(documentItem.retry);
   // Dibuka lagi dari notifikasi lain saat layar sudah terpasang: ikuti konteks barunya.
   const paged = usePagedList(items, searchableText);
   return (
@@ -80,7 +82,10 @@ export function DocumentReviewScreen({ navigation, route }: ScreenProps) {
           onChangeText={paged.changeQuery}
         />
       ) : null}
-      <ScrollView contentContainerStyle={styles.list}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.list}
+      >
         {documentItem.error && !documentItem.data ? (
           <ErrorState
             message={documentItem.error}

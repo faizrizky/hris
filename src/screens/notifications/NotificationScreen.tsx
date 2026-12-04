@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
@@ -51,6 +52,7 @@ export function NotificationScreen({ navigation }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(load);
   // Mengetuk notifikasi menandainya dibaca lalu membuka tempat yang dirujuk.
   // Nada "warn" dipakai server untuk "menunggu keputusanmu"; selain itu kabar
   // tentang pengajuan milik sendiri.
@@ -108,7 +110,10 @@ export function NotificationScreen({ navigation }: ScreenProps) {
               onChangeText={paged.changeQuery}
             />
           ) : null}
-          <ScrollView contentContainerStyle={styles.content}>
+          <ScrollView
+            refreshControl={refreshControl}
+            contentContainerStyle={styles.content}
+          >
             {errorMessage && items === null ? (
               <ErrorState message={errorMessage} onRetry={load} />
             ) : items === null ? (

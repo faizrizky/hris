@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
@@ -38,6 +39,7 @@ export function StaffListScreen({ navigation }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(load);
   // Chip departemen diturunkan dari datanya, bukan daftar tetap: departemen
   // baru di data langsung muncul sebagai chip tanpa mengubah kode ini.
   const paged = usePagedList(filtered, searchableText);
@@ -116,7 +118,10 @@ export function StaffListScreen({ navigation }: ScreenProps) {
             })}
       </ScrollView>
 
-      <ScrollView contentContainerStyle={styles.list}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.list}
+      >
         {errorMessage && directory === null ? (
           <ErrorState message={errorMessage} onRetry={load} />
         ) : isLoading ? (

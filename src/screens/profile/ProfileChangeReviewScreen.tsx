@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import React, { useMemo, useState } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
@@ -41,6 +42,7 @@ export function ProfileChangeReviewScreen({ navigation }: ScreenProps) {
     () => hrisApi.getProfileChangesForReview(status),
     status,
   );
+  const refreshControl = usePullRefresh(changeList.retry);
   const items = changeList.data ?? [];
 
   const paged = usePagedList(items, searchableText);
@@ -83,7 +85,10 @@ export function ProfileChangeReviewScreen({ navigation }: ScreenProps) {
           onChangeText={paged.changeQuery}
         />
       ) : null}
-      <ScrollView contentContainerStyle={styles.list}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.list}
+      >
         {changeList.error && !changeList.data ? (
           <ErrorState message={changeList.error} onRetry={changeList.retry} />
         ) : changeList.isLoading ? (

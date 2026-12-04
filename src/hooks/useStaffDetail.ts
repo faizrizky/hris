@@ -39,7 +39,12 @@ export function useStaffDetail({ route }: Pick<ScreenProps, "route">) {
       isCancelled = true;
     };
   }, [employee, staffId, attempt]);
+  const reload = () => {
+    setErrorMessage(null);
+    setAttempt((a) => a + 1);
+  };
   return {
+    reload,
     staffId,
     staff,
     attendance,

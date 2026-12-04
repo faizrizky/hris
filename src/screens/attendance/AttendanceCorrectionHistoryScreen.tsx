@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
@@ -60,6 +61,7 @@ export function AttendanceCorrectionHistoryScreen({ navigation }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(correction.retry);
 
   // useLoad memuat ulang tiap layar kembali fokus, jadi koreksi yang baru
   // dikirim langsung muncul.
@@ -114,6 +116,7 @@ export function AttendanceCorrectionHistoryScreen({ navigation }: ScreenProps) {
         />
       ) : null}
       <FlatList
+        refreshControl={refreshControl}
         data={paged.visibleItems}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}

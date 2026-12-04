@@ -75,7 +75,11 @@ export function useHome() {
           confirmText: t("fe.daftarSekarang"),
           cancelText: t("fe.nanti"),
         });
-        if (isOpen) navigation.navigate("Profil", { screen: "FaceEnroll" });
+        if (isOpen)
+          navigation.navigate("Profil", {
+            screen: "FaceEnroll",
+            initial: false,
+          });
       } catch {
         remindedEmployeeId = null; // gagal jaringan: coba lagi pada fokus berikutnya
       }

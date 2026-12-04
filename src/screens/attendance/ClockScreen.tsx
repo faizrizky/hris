@@ -1,3 +1,5 @@
+import { useCheckinRequirement } from "@/hooks/useCheckinRequirement";
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { TourTarget } from "@/components/TourTarget";
 import { useMemo } from "react";
 import type { ScreenProps } from "@/navigation/types";
@@ -57,6 +59,16 @@ export function ClockScreen({ navigation }: ScreenProps) {
   // Perangkat tanpa modul wajah (iOS, Expo Go) melewati langkah ini.
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(load);
+  // Absen masuk mewajibkan wajah terdaftar dan disetujui HR (Face Settings > Require Registered Face).
+  const needsFace =
+    !!state &&
+    !state.clockedIn &&
+    step === 0 &&
+    !!faceStatus?.requireEnrollment &&
+    faceStatus.state !== "active" &&
+    faceStatus.state !== "needs_reenroll";
+  const showRequirement = useCheckinRequirement(navigation, needsFace);
   // Tab bar mengambang disembunyikan selama langkah verifikasi wajah.
   if (!employee) return null;
 
@@ -146,14 +158,8 @@ export function ClockScreen({ navigation }: ScreenProps) {
     }
   }
 
-  // Absen masuk mewajibkan wajah terdaftar dan disetujui HR (Face Settings > Require Registered Face).
   // Absen keluar tidak diblokir.
-  const isFaceMissing =
-    isClockingIn &&
-    !done &&
-    !!faceStatus?.requireEnrollment &&
-    faceStatus.state !== "active" &&
-    faceStatus.state !== "needs_reenroll";
+  const isFaceMissing = needsFace && !done;
   if (!blockReason && isFaceMissing) {
     blockReason = t(
       faceStatus?.state === "pending" ? "fe.blokMenunggu" : "fe.blokBelum",
@@ -163,6 +169,10 @@ export function ClockScreen({ navigation }: ScreenProps) {
   const handleNext = async () => {
     if (done) {
       goHome(navigation);
+      return;
+    }
+    if (isFaceMissing) {
+      void showRequirement();
       return;
     }
     if (step === 0) {
@@ -232,7 +242,10 @@ export function ClockScreen({ navigation }: ScreenProps) {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.content}
+      >
         <View style={styles.steps}>
           <View style={[styles.stepBar, { backgroundColor: c.accent }]} />
           <View
@@ -250,12 +263,7 @@ export function ClockScreen({ navigation }: ScreenProps) {
         </View>
 
         {isFaceMissing && faceStatus?.state !== "pending" ? (
-          <Pressable
-            style={styles.faceBanner}
-            onPress={() =>
-              navigation.navigate("Profil", { screen: "FaceEnroll" })
-            }
-          >
+          <Pressable style={styles.faceBanner} onPress={showRequirement}>
             <Text style={styles.faceBannerText}>{t("fe.blokBelum")}</Text>
             <Text style={styles.faceBannerCta}>{t("fe.daftarSekarang")}</Text>
           </Pressable>
@@ -419,13 +427,17 @@ export function ClockScreen({ navigation }: ScreenProps) {
                 {
                   backgroundColor: done
                     ? c.ok.ink
-                    : blockReason || (step === 1 && !isFaceOk)
+                    : !isFaceMissing &&
+                        (blockReason || (step === 1 && !isFaceOk))
                       ? c.track
                       : c.accent,
                 },
               ]}
               onPress={handleNext}
-              disabled={isLoading || !!blockReason || (step === 1 && !isFaceOk)}
+              disabled={
+                isLoading ||
+                (!isFaceMissing && (!!blockReason || (step === 1 && !isFaceOk)))
+              }
             >
               <Text style={styles.ctaText}>
                 {isLoading ? t("umum.memproses") : ctaCaption}

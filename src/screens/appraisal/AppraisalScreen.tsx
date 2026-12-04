@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import React, { useMemo, useState } from "react";
 import type { ScreenProps } from "@/navigation/types";
 import { TimAppraisal } from "./TimAppraisal";
@@ -81,12 +82,16 @@ function AppraisalSaya({ navigation }: Pick<ScreenProps, "navigation">) {
   const data = appraisalData.data;
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(appraisalData.retry);
 
   if (!data) {
     if (appraisalData.error) {
       return (
         <>
-          <ScrollView contentContainerStyle={styles.content}>
+          <ScrollView
+            refreshControl={refreshControl}
+            contentContainerStyle={styles.content}
+          >
             <ErrorState
               message={appraisalData.error}
               onRetry={appraisalData.retry}
@@ -98,7 +103,10 @@ function AppraisalSaya({ navigation }: Pick<ScreenProps, "navigation">) {
     if (!appraisalData.isLoading) {
       return (
         <>
-          <ScrollView contentContainerStyle={styles.content}>
+          <ScrollView
+            refreshControl={refreshControl}
+            contentContainerStyle={styles.content}
+          >
             <EmptyState
               icon={ICON.appraisal}
               title={t("ap2.kosongJudul")}
@@ -110,7 +118,10 @@ function AppraisalSaya({ navigation }: Pick<ScreenProps, "navigation">) {
     }
     return (
       <>
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView
+          refreshControl={refreshControl}
+          contentContainerStyle={styles.content}
+        >
           <View style={styles.heroCard}>
             <Skeleton width={RING} height={RING} radius={RING / 2} />
             <View style={{ flex: 1, minWidth: 0, gap: 9 }}>
@@ -158,7 +169,10 @@ function AppraisalSaya({ navigation }: Pick<ScreenProps, "navigation">) {
 
   return (
     <>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.content}
+      >
         <View style={styles.heroCard}>
           <ScoreRing score={data.score} max={data.maxScore} />
 

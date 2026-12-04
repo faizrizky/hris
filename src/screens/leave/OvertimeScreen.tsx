@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
@@ -50,6 +51,7 @@ export function OvertimeScreen({ navigation }: ScreenProps) {
   const c = useTheme();
   const t = useT();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(load);
 
   const paged = usePagedList(records ?? [], searchableText);
   return (
@@ -71,7 +73,10 @@ export function OvertimeScreen({ navigation }: ScreenProps) {
           onChangeText={paged.changeQuery}
         />
       ) : null}
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.content}
+      >
         <View style={styles.sheet}>
           <View style={styles.sheetHead}>
             <Text style={styles.sheetLabel}>

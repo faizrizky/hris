@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { TourTarget } from "@/components/TourTarget";
 import { useMemo } from "react";
 import { IconBox } from "@/components/IconBox";
@@ -45,6 +46,7 @@ export function ProfileDataScreen({ navigation }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(load);
   // Kartu kelengkapan 100% cukup dilihat sekali; setelah itu tidak ditampilkan lagi.
   const header = (
     <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
@@ -145,7 +147,10 @@ export function ProfileDataScreen({ navigation }: ScreenProps) {
     <View style={styles.container}>
       {header}
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.content}
+      >
         <TourTarget id="p.fotoCard">
           <View style={[styles.card, styles.photoCard]}>
             {photoUri ? (

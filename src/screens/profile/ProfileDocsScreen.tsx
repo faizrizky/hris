@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { TourTarget } from "@/components/TourTarget";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
@@ -48,6 +49,7 @@ export function ProfileDocsScreen({ navigation }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(load);
   // Status dokumen bisa berubah oleh HR: muat ulang diam-diam, hanya bila ada dokumen yang belum final.
   const paged = usePagedList(filtered, searchableText);
   return (
@@ -129,7 +131,10 @@ export function ProfileDocsScreen({ navigation }: ScreenProps) {
         })}
       </ScrollView>
 
-      <ScrollView contentContainerStyle={styles.list}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.list}
+      >
         {errorMessage && docs === null ? (
           <ErrorState message={errorMessage} onRetry={load} />
         ) : isLoading ? (

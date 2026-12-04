@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
@@ -30,6 +31,7 @@ export function LeaveListScreen({ navigation }: ScreenProps) {
   const c = useTheme();
   const t = useT();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const refreshControl = usePullRefresh(retryLoad);
   const paged = usePagedList(requests ?? [], searchableText);
   if (!employee) return null;
 
@@ -65,6 +67,7 @@ export function LeaveListScreen({ navigation }: ScreenProps) {
         />
       ) : null}
       <FlatList
+        refreshControl={refreshControl}
         data={paged.visibleItems}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.content}

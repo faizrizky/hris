@@ -1,3 +1,4 @@
+import { usePullRefresh } from "@/hooks/usePullRefresh";
 import React, { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
@@ -25,6 +26,7 @@ export function TimAppraisal({ navigation }: Pick<ScreenProps, "navigation">) {
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
   const tim = useLoad(() => hrisApi.getTeamAppraisals(), "tim");
+  const refreshControl = usePullRefresh(tim.retry);
   const items = tim.data ?? [];
 
   const paged = usePagedList(items, searchableText);
@@ -37,7 +39,10 @@ export function TimAppraisal({ navigation }: Pick<ScreenProps, "navigation">) {
           onChangeText={paged.changeQuery}
         />
       ) : null}
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.content}
+      >
         {tim.error && !tim.data ? (
           <ErrorState message={tim.error} onRetry={tim.retry} />
         ) : tim.isLoading ? (
