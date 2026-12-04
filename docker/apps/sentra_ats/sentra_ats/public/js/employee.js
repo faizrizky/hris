@@ -1,6 +1,17 @@
 async function open_account_dialog(frm) {
 	if (frm.is_dirty()) await frm.save();
 	const info = (await frappe.call("sentra_ats.employee_account.account_info", { employee: frm.doc.name })).message;
+	// No access levels to give (HR User): the account is shown, nothing can be changed.
+	if (!info.options.length) {
+		new frappe.ui.Dialog({
+			title: __("Login Account"),
+			fields: [
+				{ fieldname: "email", label: __("Email"), fieldtype: "Data", read_only: 1, default: info.email || "-" },
+				{ fieldname: "access", label: __("Access"), fieldtype: "Data", read_only: 1, default: info.email ? __(info.access) : "-" },
+			],
+		}).show();
+		return;
+	}
 	const dialog = new frappe.ui.Dialog({
 		title: __("Login Account"),
 		fields: [

@@ -1,6 +1,7 @@
 """Login account managed from the Employee form (E2E finding 2.2), so HR never needs the Users menu.
 
-HR gets a fixed list of access levels, never raw roles, and can only touch accounts whose roles it could grant itself:
+HR User only reads (email and access; a password is never readable). HR Manager gets a fixed list of access levels, never
+raw roles, and can only touch accounts whose roles it could grant itself:
 otherwise setting a password would be a way to take over an administrator's account.
 """
 
@@ -22,9 +23,7 @@ BROAD_ROLES = {ADMIN, "HR Manager", "HR User", "Payroll Specialist"}
 
 
 def allowed_access(caller_roles):
-	if {ADMIN, "HR Manager"} & set(caller_roles):
-		return list(ACCESS)
-	return ["Employee", "Approver"] if "HR User" in caller_roles else []
+	return list(ACCESS) if {ADMIN, "HR Manager"} & set(caller_roles) else []
 
 
 def can_manage(target_roles, caller_roles):
@@ -48,7 +47,9 @@ def default_user_permission(doc):
 
 @frappe.whitelist()
 def account_info(employee: str):
-	frappe.has_permission("Employee", "write", employee, throw=True)
+	frappe.has_permission("Employee", "read", employee, throw=True)
+	if not {ADMIN, "HR Manager", "HR User"} & set(frappe.get_roles()):
+		frappe.throw(_("You are not permitted to access this resource."), frappe.PermissionError)
 	user = frappe.db.get_value("Employee", employee, "user_id")
 	return {
 		"email": user,
