@@ -8,6 +8,8 @@ from frappe.utils import add_months, cint, flt
 from sentra_ats.employee_account import default_user_permission
 
 ADMIN = "System Manager"
+# Columns of the employee list, the same on every site.
+LIST_COLUMNS = ("employee_name", "branch", "department", "designation", "employment_type")
 # System Manager only (asked for in E2E finding 2.1).
 ADMIN_FIELDS = ("ctc", "employee_advance_account", "new_workplace")
 USER_FIELDS = ("user_id", "create_user_automatically", "create_user_permission")
@@ -60,6 +62,8 @@ def setup():
 			"no_copy": 1, "insert_after": "salary_mode", "description": DESCRIPTION},
 	]}, update=True)
 	make_property_setter("Employee", "connections_tab", "hidden", 1, "Check")
+	for field in LIST_COLUMNS:
+		make_property_setter("Employee", field, "in_list_view", 1, "Check")
 	make_property_setter("Employee", "create_user_permission", "hidden", 1, "Check")
 	make_property_setter("Employee", "create_user_permission", "default", "1", "Text")
 	make_property_setter("Employee", "user_id", "label", "Email", "Data")

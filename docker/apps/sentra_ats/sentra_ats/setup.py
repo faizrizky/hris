@@ -809,6 +809,7 @@ def after_migrate():
 	apply_lite_profile()
 	setup_hr_compliance()
 	setup_employee_form()
+	setup_desk_menu()
 	setup_subscription_access()
 	remove_legacy_langganan()
 	apply_module_lock()  # last: it must see the permissions set up above
@@ -819,6 +820,12 @@ def setup_employee_form():
 	from sentra_ats.employee_form import setup
 
 	setup()
+
+
+def setup_desk_menu():
+	from sentra_ats.desk_menu import menu
+
+	menu()
 
 
 def apply_lite_profile():
