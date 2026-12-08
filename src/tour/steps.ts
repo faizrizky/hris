@@ -1,4 +1,4 @@
-// Isi tutorial. Urutan bagian: lengkapi profil → absensi → pengajuan → informasi lain → keamanan.
+// Isi tutorial. Tur awal = ringkasan singkat; urutan bagian: lengkapi profil → absensi → pengajuan → informasi lain → keamanan.
 // Kunci teks tiap langkah: "tur.<key>.j" (judul) dan "tur.<key>" (isi).
 import type { TranslationKey } from "@/i18n/id";
 import { tabOrder } from "@/navigation/tabOrder";
@@ -172,5 +172,16 @@ export function buildTour({
     title: "tour.welcomeTitle",
     text: "tour.welcome",
   };
-  return [welcome, ...TOUR_SECTIONS.flatMap((s) => sections[s.id]), done];
+  // Tur awal sengaja singkat (maks 10 langkah): poin penting saja; rincian ada di tutorial per bagian.
+  const highlights = [
+    step("p.data", profile(), "p.data"),
+    step("p.wajah", profile("ProfileSecurity"), "k.wajah"),
+    step("a.beranda", home(), "clock"),
+    step("a.tombol", home("Clock"), "a.tombol"),
+    step("r.jenisForm", form("cuti"), "f.segmen", true),
+    step("i.ringkasan", home(), "stats"),
+    step("i.notifikasi", home("Notifications")),
+    step("k.biometrik", profile("ProfileSecurity"), "k.biometrik"),
+  ];
+  return [welcome, ...highlights, done];
 }

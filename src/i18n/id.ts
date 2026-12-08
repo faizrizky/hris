@@ -1487,8 +1487,8 @@ export const id = {
   "tut.judul": "Tutorial",
   "tut.pengantar":
     "Pilih bagian yang ingin dipelajari. Tutorial membuka halamannya satu per satu dan tidak mengirim apa pun.",
-  "tut.semua.j": "Semua bagian",
-  "tut.semua": "Putar dari awal sampai akhir",
+  "tut.semua.j": "Tur singkat",
+  "tut.semua": "Poin penting dalam 10 langkah",
   "tut.profil.j": "Lengkapi profil",
   "tut.profil": "Data, identitas, wajah, dan perangkat untuk absen",
   "tut.absen.j": "Absensi",

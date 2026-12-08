@@ -1483,8 +1483,8 @@ export const en: Record<TranslationKey, string> = {
   "tut.judul": "Tutorial",
   "tut.pengantar":
     "Choose the part you want to learn. The tutorial opens each page in turn and does not send anything.",
-  "tut.semua.j": "Everything",
-  "tut.semua": "Play from start to finish",
+  "tut.semua.j": "Quick tour",
+  "tut.semua": "The key points in 10 steps",
   "tut.profil.j": "Complete your profile",
   "tut.profil": "Data, identity, face and device for attendance",
   "tut.absen.j": "Attendance",
