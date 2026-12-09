@@ -28,13 +28,15 @@ export const YAW_MIN = 11;
 
 export const PITCH_MIN = 7;
 
-export const ENOUGH = Math.round(TICKS * 0.92);
+// Cincin cukup terisi 75% (kamera lambat seperti A50 jarang menangkap semua sudut); liveness tetap dijaga perintah acak.
+export const ENOUGH = Math.round(TICKS * 0.75);
+
+// Gerakan kepala yang dihitung sebagai bagian cincin (1 = batas sudut YAW_MIN/PITCH_MIN).
+export const RING_REACH = 0.7;
 
 export type Challenge = "pejam" | "toleh";
 
 export const HINT_MS = 8_000;
-
-export const COMMAND_TIMEOUT_MS = 60_000;
 
 export const shuffleChallenges = (): Challenge[] =>
   Math.random() < 0.5 ? ["pejam", "toleh"] : ["toleh", "pejam"];
@@ -49,6 +51,10 @@ export const SPOOF_THRESHOLD = 0.5;
 
 export const SPOOF_WINDOW = 8;
 
+// Kamera beresolusi rendah sering menurunkan skor keaslian. Setelah semua perintah beres dan skor masih rendah
+// selama ini, pendaftaran lanjut dengan skor tercatat; HR menilai skornya saat meninjau.
+export const SPOOF_GRACE_MS = 15_000;
+
 export const median = (v: number[]) => {
   const s = [...v].sort((a, b) => a - b);
   const m = Math.floor(s.length / 2);
@@ -58,8 +64,6 @@ export const median = (v: number[]) => {
 export const SAMPLE_GAP_MS = 1200;
 
 export const SAMPLE_QUALITY = 0.7;
-
-export const TIME_LIMIT_MS = 90_000;
 
 export type Phase =
   | "muat"
@@ -106,9 +110,6 @@ export function useFaceEnroll() {
     to: number;
   } | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
-  const showError = useEffectEvent((cacheKey: TranslationKey) =>
-    setErrorMessage(t(cacheKey)),
-  );
   const showMessage = useEffectEvent((cacheKey: TranslationKey) =>
     setStatusMessage(t(cacheKey)),
   );
@@ -164,7 +165,6 @@ export function useFaceEnroll() {
   useEffect(() => {
     if (!isActive || !isCameraReady) return;
     let isCancelled = false;
-    const mulai = Date.now();
     const samples: number[][] = [];
     const litTicks = new Set<number>();
     // Liveness saat mendaftar: perintah acak setelah cincin penuh (lihat Tantangan di atas); foto diam
@@ -172,7 +172,6 @@ export function useFaceEnroll() {
     let order: Challenge[] = [];
     let step = 0;
     let stepStartedAt = 0;
-    let commandStartedAt = 0;
     let isNeutral = false; // pejam: mata terlihat terbuka; toleh: kepala di tengah, sejak perintah muncul
     let lastSampleAt = 0;
     let previous: number | null = null;
@@ -182,10 +181,12 @@ export function useFaceEnroll() {
       return Math.min(d, TICKS - d);
     };
     const windowScores: number[] = [];
+    let commandsDoneAt = 0;
     const hasSpoofPassed = () =>
       !isSpoofAvailable() ||
       (windowScores.length >= SPOOF_MIN_SAMPLES &&
-        median(windowScores) >= SPOOF_THRESHOLD);
+        median(windowScores) >= SPOOF_THRESHOLD) ||
+      (commandsDoneAt > 0 && Date.now() - commandsDoneAt > SPOOF_GRACE_MS);
     const takeSample = async () => {
       const f = await cameraRef.current?.takePictureAsync({
         quality: SAMPLE_QUALITY,
@@ -206,14 +207,6 @@ export function useFaceEnroll() {
 
     (async () => {
       while (!isCancelled) {
-        const limit = commandStartedAt
-          ? commandStartedAt + COMMAND_TIMEOUT_MS
-          : mulai + TIME_LIMIT_MS;
-        if (Date.now() > limit) {
-          showError("fe.habis");
-          setPhase("intro");
-          return;
-        }
         try {
           const photo = await cameraRef.current?.takePictureAsync({
             quality: 0.25,
@@ -250,7 +243,7 @@ export function useFaceEnroll() {
             }
             continue;
           }
-          if (large >= 0.9) {
+          if (large >= RING_REACH) {
             const angle =
               ((Math.atan2(right, top) * 180) / Math.PI + 360) % 360;
             const idx = Math.round(angle / (360 / TICKS)) % TICKS;
@@ -293,13 +286,14 @@ export function useFaceEnroll() {
             if (order.length === 0) {
               order = shuffleChallenges();
               step = 0;
-              stepStartedAt = commandStartedAt = Date.now();
+              stepStartedAt = Date.now();
               isNeutral = false;
               setWarning(null);
               setChallenge({ kind: order[0]!, to: 1 });
             } else if (step >= order.length) {
               // Semua perintah beres; tinggal menunggu cukup sampel wajah menghadap depan.
               setChallenge(null);
+              commandsDoneAt ||= Date.now();
               if (samples.length >= SAMPLE_MIN && hasSpoofPassed()) {
                 for (let i = 0; i < TICKS; i++) litTicks.add(i);
                 setFilledTicks([...litTicks]);
