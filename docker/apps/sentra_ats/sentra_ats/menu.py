@@ -202,6 +202,38 @@ def prune_menus(bootinfo):
 			entry["on_apps_screen"] = False
 
 
+def keep_only(bootinfo, allowed, app="hrms"):
+	"""For a site that shows a narrow set of menus (a demo): keep only the app's menus named in `allowed`, and in each
+	one only the entries whose doctype or url is listed ("Dashboard" keeps the dashboards)."""
+	from sentra_ats.lite.profile import filter_items
+
+	keep_tile = lambda entries: [e for e in entries or [] if e.get("link_to") in allowed]
+	if app in (bootinfo.get("dock") or {}):
+		bootinfo["dock"][app] = keep_tile(bootinfo["dock"][app])
+	for entry in bootinfo.get("app_data") or []:
+		if entry.get("app_name") == app:
+			entry["dock"] = keep_tile(entry.get("dock"))
+	sidebars = bootinfo.get("module_sidebars") or {}
+	for name, wanted in allowed.items():
+		sidebar = sidebars.get(name)
+		if sidebar:
+			unwanted = {
+				i.get("label") for i in sidebar["items"]
+				if i.get("type") != "Section Break"
+				and (i.get("link_to") or i.get("url")) not in wanted
+				and not (i.get("link_type") == "Dashboard" and "Dashboard" in wanted)
+			}
+			sidebar["items"] = filter_items(sidebar["items"], unwanted)
+
+
+def menu_limit(conf):
+	"""Site config `hris_menu_only` (HR roles) or `hris_menu_only_staff` (everyone else); admins always see everything."""
+	roles = set(frappe.get_roles())
+	if "System Manager" in roles:
+		return None
+	return conf.get("hris_menu_only" if roles & {"HR User", "HR Manager"} else "hris_menu_only_staff")
+
+
 def extend_bootinfo(bootinfo):
 	from sentra_ats.subscription import live_conf
 
@@ -213,6 +245,8 @@ def extend_bootinfo(bootinfo):
 		hide_home(bootinfo)
 		dedupe_shortcuts(bootinfo)
 		prune_menus(bootinfo)  # after the Roster link is added, before the landing pages are chosen
+		if limit := menu_limit(conf):
+			keep_only(bootinfo, limit)
 		set_landing(bootinfo)
 		rename_apps(bootinfo, conf.get("hris_menu_rename") or RENAMES)
 		hide_apps(bootinfo, tuple(conf.get("hris_menu_hide_apps") or HIDDEN_APPS))

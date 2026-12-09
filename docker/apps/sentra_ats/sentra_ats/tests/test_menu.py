@@ -208,3 +208,24 @@ def test_the_employee_role_alone_does_not_open_company_style_menus(monkeypatch):
 	assert not menu.may_open({"link_type": "DocType", "link_to": "Company"}, ["Employee"])
 	assert menu.may_open({"link_type": "DocType", "link_to": "Company"}, ["Employee", "HR Manager"])
 	assert menu.may_open({"link_type": "DocType", "link_to": "Leave Application"}, ["Employee"])
+
+
+def test_keep_only_narrows_menus_and_sections():
+	from sentra_ats.menu import keep_only
+
+	item = lambda label, link, **kw: {"label": label, "link_to": link, "link_type": "DocType", **kw}
+	boot = {
+		"dock": {"hrms": [{"link_to": "Leaves"}, {"link_to": "Payroll"}]},
+		"app_data": [{"app_name": "hrms", "dock": [{"link_to": "Leaves"}, {"link_to": "Payroll"}]}],
+		"module_sidebars": {
+			"Leaves": {"items": [
+				item("Dasbor", "Leaves", link_type="Dashboard"), item("Leave Application", "Leave Application"),
+				item("Setup", None, type="Section Break"), item("Leave Type", "Leave Type", child=1),
+			]},
+			"Payroll": {"items": [item("Salary Slip", "Salary Slip")]},
+		},
+	}
+	keep_only(boot, {"Leaves": ["Leave Application", "Dashboard"]})
+	assert [t["link_to"] for t in boot["dock"]["hrms"]] == ["Leaves"]
+	assert [t["link_to"] for t in boot["app_data"][0]["dock"]] == ["Leaves"]
+	assert [i["label"] for i in boot["module_sidebars"]["Leaves"]["items"]] == ["Dasbor", "Leave Application"]
