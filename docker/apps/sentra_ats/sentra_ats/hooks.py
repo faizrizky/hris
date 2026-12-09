@@ -242,6 +242,7 @@ scheduler_events = {
 	"daily": ["sentra_ats.offboarding.mark_left_daily", 
 		"sentra_ats.tasks.daily_retention_purge",
 		"sentra_ats.subscription.refresh_all",
+		"sentra_ats.company_scope.scope_all_users",
 	],
 }
 # 		"sentra_ats.tasks.monthly"

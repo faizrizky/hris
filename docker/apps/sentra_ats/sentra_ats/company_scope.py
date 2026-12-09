@@ -11,6 +11,9 @@ SKIP = ("Administrator", "Guest")
 
 
 def home_company():
+	"""The site's own company, read from the site (its default company); the control plane has none, it oversees every client."""
+	if frappe.conf.get("hris_control_plane"):
+		return ""
 	return frappe.conf.get("hris_company") or frappe.db.get_default("company") or ""
 
 
