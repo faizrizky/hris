@@ -30,8 +30,13 @@ def should_leave(status, relieving_date, today):
 	return status == "Active" and bool(relieving_date) and getdate(relieving_date) <= getdate(today)
 
 
+def separation_open(employee):
+	"""A submitted separation whose activities are not all done: the employee stays until they are."""
+	return bool(frappe.db.exists("Employee Separation", {"employee": employee, "docstatus": 1, "boarding_status": ("!=", "Completed")}))
+
+
 def validate_employee(doc, method=None):
-	if should_leave(doc.status, doc.get("relieving_date"), nowdate()):
+	if should_leave(doc.status, doc.get("relieving_date"), nowdate()) and not separation_open(doc.name):
 		if frappe.db.exists("Employee", {"reports_to": doc.name, "status": "Active"}):
 			return  # ERPNext refuses Left while others still report to this employee
 		doc.status = "Left"
@@ -67,9 +72,56 @@ def on_task_update(doc, method=None):
 
 
 def on_separation_submit(doc, method=None):
-	"""A separation without activities has nothing to wait for."""
+	"""A submitted separation gets its Exit Interview; one without activities has nothing else to wait for."""
+	plan_relieving_date(doc)
+	create_exit_interview(doc)
 	if not doc.get("activities"):
 		finish(doc.name)
+
+
+def plan_relieving_date(doc):
+	"""The Exit Interview insists on a relieving date, so the planned last day is set when the separation is submitted.
+	Written straight to the table: the employee only turns Left once the separation is complete (see validate_employee)."""
+	if not frappe.db.get_value("Employee", doc.employee, "relieving_date"):
+		frappe.db.set_value("Employee", doc.employee, "relieving_date", leave_date(doc.boarding_begins_on, nowdate()))
+
+
+def create_exit_interview(doc):
+	"""The interview is created for HR to schedule, once per separation. A failure must never block the submit."""
+	ref = {"ref_doctype": "Employee Separation", "reference_document_name": doc.name}
+	if frappe.db.exists("Exit Interview", {**ref, "docstatus": ("!=", 2)}):
+		return
+	try:
+		frappe.db.savepoint("exit_interview")
+		frappe.get_doc({"doctype": "Exit Interview", "employee": doc.employee, "company": doc.company, "status": "Pending",
+			"date": doc.boarding_begins_on or nowdate(), **ref}).insert(ignore_permissions=True)
+	except Exception:
+		frappe.db.rollback(save_point="exit_interview")
+		frappe.log_error(title="Exit Interview was not created")
+		doc.add_comment("Comment", _("The Exit Interview could not be created automatically. Create it from the Exit Interview menu."))
+
+
+def setup_exit_questionnaire():
+	"""HR Settings is System Manager only, so the exit questionnaire settings (which Exit Interview insists on) are filled in
+	here: a web form for the employee's answers and HRMS's own notification template."""
+	if not frappe.db.exists("DocType", "Exit Interview"):
+		return
+	try:
+		form = frappe.db.get_value("Web Form", {"doc_type": "Exit Interview", "published": 1})
+		if not form:
+			form = frappe.get_doc({"doctype": "Web Form", "title": "Exit Questionnaire", "route": "exit-questionnaire",
+				"doc_type": "Exit Interview", "module": "HR", "is_standard": 0, "published": 1, "login_required": 1, "allow_edit": 1,
+				"web_form_fields": [
+					{"fieldname": "employee_name", "fieldtype": "Data", "label": "Employee Name", "read_only": 1},
+					{"fieldname": "interview_summary", "fieldtype": "Text Editor", "label": "Your Feedback", "reqd": 1},
+				]}).insert(ignore_permissions=True).name
+		template = "Exit Questionnaire Notification"
+		for field, value in (("exit_questionnaire_web_form", form),
+				("exit_questionnaire_notification_template", template if frappe.db.exists("Email Template", template) else "")):
+			if value and not frappe.db.get_single_value("HR Settings", field):
+				frappe.db.set_single_value("HR Settings", field, value)
+	except Exception:
+		frappe.log_error(title="Exit questionnaire setup")
 
 
 def finish(separation):
@@ -141,6 +193,7 @@ def setup():
 		{"fieldname": "custom_borrowed_assets", "label": "Borrowed Assets", "fieldtype": "Table",
 			"options": "Employee Borrowed Asset", "insert_after": "custom_assets_section"},
 	]}, update=True)
+	setup_exit_questionnaire()
 	# HRMS lets only System Manager submit a separation, so HR saw Save and never Submit.
 	add_permission("Employee Separation", "HR Manager", 0)
 	update_permission_property("Employee Separation", "HR Manager", 0, "submit", 1)

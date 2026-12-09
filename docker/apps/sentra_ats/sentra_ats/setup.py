@@ -826,6 +826,21 @@ def install_device_list_script():
 	install_list_script()
 
 
+def hide_duplicate_employee_name():
+	"""A form with an Employee link already shows the person's name there (links show titles), so the read-only
+	"Employee Name" under it only repeats it. Print layouts and lists still have the field."""
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	parents = set(frappe.db.get_all("DocField", filters={"fieldname": "employee_name", "read_only": 1, "parenttype": "DocType"}, pluck="parent"))
+	parents |= set(frappe.db.get_all("Custom Field", filters={"fieldname": "employee_name", "read_only": 1}, pluck="dt"))
+	for dt in sorted(parents - {"Employee"}):
+		if not frappe.db.exists("DocType", dt):
+			continue
+		link = frappe.get_meta(dt).get_field("employee")
+		if link and link.fieldtype == "Link" and link.options == "Employee":
+			make_property_setter(dt, "employee_name", "hidden", 1, "Check")
+
+
 def setup_site_wide_rules():
 	"""Every account stays inside the site's company, names replace codes in links, and attendance shows late/early."""
 	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
@@ -834,6 +849,7 @@ def setup_site_wide_rules():
 
 	enforce()
 	install_device_list_script()
+	hide_duplicate_employee_name()
 	for field in ("late_entry", "early_exit"):
 		make_property_setter("Attendance", field, "in_list_view", 1, "Check")
 	# A document code such as HR-EMP-00001 means nothing to people: where a doctype has a title, links show that.
