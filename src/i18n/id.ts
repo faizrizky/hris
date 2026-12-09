@@ -326,7 +326,7 @@ export const id = {
   "ab.online": "Online",
   "ab.clockOut": "Clock Out",
   "ab.clockIn": "Clock In",
-  "ab.selesai": "Selesai, ke Beranda",
+  "ab.selesai": "{aksi} selesai, ke Beranda",
   "ab.lanjutWajah": "Lanjut verifikasi wajah",
   "ab.konfirmasi": "Konfirmasi {aksi}",
   "ab.kantor": "Kantor Pusat — Jl. Gatot Subroto 42",
@@ -663,9 +663,9 @@ export const id = {
   "cmp.sedept": "Rekan satu departemen denganmu",
   "cmp.kosongRekan":
     "Belum ada rekan satu departemen yang bisa dipilih. Hubungi HR kalau tugasmu perlu didelegasikan ke departemen lain.",
-  "cmp.pdfJudul": "Belum tersedia",
-  "cmp.pdfPesan":
-    "Unduh PDF aktif setelah aplikasi terhubung ke server. Untuk sekarang rincian slip bisa dilihat langsung di layar.",
+  "cmp.pdfJudul": "PDF gagal diunduh",
+  "cmp.pdfPesan": "Perangkat ini tidak bisa membuka atau membagikan berkas.",
+  "cmp.mengunduh": "Mengunduh…",
   "cmp.unduhPdf": "Unduh PDF",
   "cr.presensi": "Presensi (GPS + Face)",
   "cr.presensiSub": "Clock in / clock out",

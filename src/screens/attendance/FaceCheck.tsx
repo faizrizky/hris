@@ -20,7 +20,8 @@ import {
 
 const TIME_LIMIT_MS = 45_000; // seluruh sesi liveness (tiga perintah)
 // Anti-spoofing membaca tekstur halus, jadi frame dibuat lebih tajam saat model tersedia.
-const DETECTION_QUALITY = isSpoofAvailable() ? 0.6 : 0.3;
+// Foto yang sama dipakai untuk embedding, jadi kualitasnya setara SAMPLE_QUALITY (tanpa pengambilan foto kedua).
+const DETECTION_QUALITY = isSpoofAvailable() ? 0.7 : 0.3;
 // Verifikasi hanya dengan anti-spoofing (tanpa perintah gerak): beberapa frame menghadap depan dinilai model, keputusan
 // memakai median supaya satu frame buruk tidak menggagalkan wajah asli dan satu frame bagus tidak meloloskan foto/layar.
 const SPOOF_CONSECUTIVE_FRAMES = 6; // lolos bila 6 frame BERUNTUN sama-sama di atas ambang (video di layar jarang konsisten)
@@ -81,6 +82,17 @@ export function FaceCheck({
             n++;
           return n;
         };
+        let embedding: Promise<number[] | null> | null = null;
+        const shoot = () =>
+          cameraRef.current
+            ?.takePictureAsync({
+              quality: DETECTION_QUALITY,
+              skipProcessing: true,
+              shutterSound: false,
+            })
+            .catch(() => undefined);
+        // Foto berikutnya diambil sementara foto ini dianalisis; kamera tetap hanya mengerjakan satu pengambilan.
+        let next = shoot();
         while (!isCancelled) {
           if (Date.now() - mulai > SPOOF_TIMEOUT_MS) {
             logOutcome("Timeout");
@@ -88,13 +100,13 @@ export function FaceCheck({
             return;
           }
           try {
-            const photo = await cameraRef.current?.takePictureAsync({
-              quality: DETECTION_QUALITY,
-              skipProcessing: true,
-              shutterSound: false,
-            });
+            const photo = await next;
+            next = shoot();
             if (isCancelled || !photo) continue;
-            const d = await detectFace(photo.uri);
+            const [d, k] = await Promise.all([
+              detectFace(photo.uri),
+              getSpoofScore(photo.uri),
+            ]);
             if (isCancelled) return;
             if (d.count !== 1 || d.size < 0.25 || Math.abs(d.yaw) > 20) {
               setSpoofMessageKey(
@@ -109,19 +121,12 @@ export function FaceCheck({
               continue;
             }
             setSpoofMessageKey("face.spoofCek");
-            const k = await getSpoofScore(photo.uri);
             if (k !== null) score.push(Math.round(k * 100) / 100);
-            // Embedding dari foto kualitas tinggi pada frame menghadap depan pertama.
-            if (!vec) {
-              const sharpPhoto = await cameraRef.current?.takePictureAsync({
-                quality: SAMPLE_QUALITY,
-                skipProcessing: true,
-                shutterSound: false,
-              });
-              vec = await getFaceEmbedding((sharpPhoto ?? photo).uri);
-            }
+            // Embedding dari frame menghadap depan pertama, dihitung sambil frame berikutnya diproses.
+            embedding ??= getFaceEmbedding(photo.uri).catch(() => null);
             if (consecutiveCount() >= SPOOF_CONSECUTIVE_FRAMES) {
               const lastScores = score.slice(-SPOOF_CONSECUTIVE_FRAMES);
+              vec = embedding ? await embedding : null;
               logOutcome("Passed");
               setIsLulus(true);
               onPass(vec, {

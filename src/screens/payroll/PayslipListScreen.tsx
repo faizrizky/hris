@@ -42,7 +42,7 @@ export function PayslipListScreen({ navigation }: ScreenProps) {
           <Ionicons name="chevron-back" size={18} color={c.ink} />
         </Pressable>
         <Text style={styles.headerTitle}>{t("pay.judul")}</Text>
-        <PdfButton />
+        <PdfButton slipId={latest?.id} />
       </View>
 
       {slip.error && !payslips ? (

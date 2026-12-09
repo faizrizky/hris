@@ -28,8 +28,9 @@ export const YAW_MIN = 11;
 
 export const PITCH_MIN = 7;
 
-// Cincin cukup terisi 75% (kamera lambat seperti A50 jarang menangkap semua sudut); liveness tetap dijaga perintah acak.
-export const ENOUGH = Math.round(TICKS * 0.75);
+// Cincin cukup terisi 60% dan tiap deteksi menyalakan sapuan lebar (kamera lambat jarang menangkap semua sudut);
+// liveness tetap dijaga perintah acak.
+export const ENOUGH = Math.round(TICKS * 0.6);
 
 // Gerakan kepala yang dihitung sebagai bagian cincin (1 = batas sudut YAW_MIN/PITCH_MIN).
 export const RING_REACH = 0.7;
@@ -187,12 +188,21 @@ export function useFaceEnroll() {
       (windowScores.length >= SPOOF_MIN_SAMPLES &&
         median(windowScores) >= SPOOF_THRESHOLD) ||
       (commandsDoneAt > 0 && Date.now() - commandsDoneAt > SPOOF_GRACE_MS);
+    const shoot = (quality: number) =>
+      cameraRef.current
+        ?.takePictureAsync({
+          quality,
+          skipProcessing: true,
+          shutterSound: false,
+        })
+        .catch(() => undefined);
+    // Foto pantau berikutnya diambil sementara foto ini dianalisis (kamera lambat jadi jauh lebih responsif);
+    // kamera tetap hanya mengerjakan satu pengambilan sekali waktu.
+    let next = shoot(0.25);
     const takeSample = async () => {
-      const f = await cameraRef.current?.takePictureAsync({
-        quality: SAMPLE_QUALITY,
-        skipProcessing: true,
-        shutterSound: false,
-      });
+      await next;
+      const f = await shoot(SAMPLE_QUALITY);
+      next = shoot(0.25);
       if (!f) return null;
       const vec = await getFaceEmbedding(f.uri);
       const k = isSpoofAvailable() ? await getSpoofScore(f.uri) : null;
@@ -208,11 +218,8 @@ export function useFaceEnroll() {
     (async () => {
       while (!isCancelled) {
         try {
-          const photo = await cameraRef.current?.takePictureAsync({
-            quality: 0.25,
-            skipProcessing: true,
-            shutterSound: false,
-          });
+          const photo = await next;
+          next = shoot(0.25);
           if (isCancelled || !photo) continue;
           const d = await detectFace(photo.uri);
           if (isCancelled) return;
@@ -249,21 +256,22 @@ export function useFaceEnroll() {
             const idx = Math.round(angle / (360 / TICKS)) % TICKS;
             // Garis di antara arah frame sebelumnya dan sekarang ikut menyala, jadi gerakan melingkar
             // yang pelan mengisi cincin tanpa celah meski kamera hanya beberapa frame per detik.
-            if (previous !== null && distance(previous, idx) <= 12) {
+            if (previous !== null && distance(previous, idx) <= 20) {
               const isForward = (idx - previous + TICKS) % TICKS <= TICKS / 2;
               const n = distance(previous, idx);
               for (let k = 0; k <= n; k++)
                 increment(previous + (isForward ? k : -k));
             }
-            for (let k = -2; k <= 2; k++) increment(idx + k);
+            for (let k = -4; k <= 4; k++) increment(idx + k);
             previous = idx;
             for (let i = 0; i < TICKS; i++) {
               if (litTicks.has(i)) continue;
-              const hasLeftNeighbor =
-                litTicks.has((i + TICKS - 1) % TICKS) ||
-                litTicks.has((i + TICKS - 2) % TICKS);
-              const hasRightNeighbor =
-                litTicks.has((i + 1) % TICKS) || litTicks.has((i + 2) % TICKS);
+              const hasLeftNeighbor = [1, 2, 3].some((n) =>
+                litTicks.has((i + TICKS - n) % TICKS),
+              );
+              const hasRightNeighbor = [1, 2, 3].some((n) =>
+                litTicks.has((i + n) % TICKS),
+              );
               if (hasLeftNeighbor && hasRightNeighbor) litTicks.add(i);
             }
             setFilledTicks([...litTicks]);

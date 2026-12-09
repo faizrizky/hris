@@ -318,7 +318,7 @@ export const en: Record<TranslationKey, string> = {
   "ab.online": "Online",
   "ab.clockOut": "Clock Out",
   "ab.clockIn": "Clock In",
-  "ab.selesai": "Done, go to Home",
+  "ab.selesai": "{aksi} done, back to Home",
   "ab.lanjutWajah": "Continue to face verification",
   "ab.konfirmasi": "Confirm {aksi}",
   "ab.kantor": "Head Office — Jl. Gatot Subroto 42",
@@ -655,9 +655,9 @@ export const en: Record<TranslationKey, string> = {
   "cmp.sedept": "Colleagues in your department",
   "cmp.kosongRekan":
     "No colleagues in your department are available. Contact HR if your tasks need to be delegated to another department.",
-  "cmp.pdfJudul": "Not available yet",
-  "cmp.pdfPesan":
-    "PDF download becomes available once the app is connected to the server. For now you can view the payslip details on screen.",
+  "cmp.pdfJudul": "PDF download failed",
+  "cmp.pdfPesan": "This device cannot open or share files.",
+  "cmp.mengunduh": "Downloading…",
   "cmp.unduhPdf": "Download PDF",
   "cr.presensi": "Attendance (GPS + Face)",
   "cr.presensiSub": "Clock in / clock out",

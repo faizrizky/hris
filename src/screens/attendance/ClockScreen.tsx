@@ -215,7 +215,7 @@ export function ClockScreen({ navigation }: ScreenProps) {
   };
 
   const ctaCaption = done
-    ? t("ab.selesai")
+    ? t("ab.selesai", { aksi: actionLabel })
     : step === 0
       ? t("ab.lanjutWajah")
       : t("ab.konfirmasi", { aksi: actionLabel });
@@ -400,9 +400,7 @@ export function ClockScreen({ navigation }: ScreenProps) {
               <Text style={styles.doneTitle}>
                 {t(
                   state.pendingOffline ? "ab.berhasilOffline" : "ab.berhasil",
-                  {
-                    actionLabel,
-                  },
+                  { aksi: actionLabel },
                 )}
               </Text>
               <Text style={styles.doneSub}>
