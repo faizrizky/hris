@@ -60,6 +60,10 @@ def setup():
 			"insert_after": "user_id", "depends_on": "eval:!doc.__islocal"},
 		{"fieldname": "custom_salary_expense", "label": "Salary Expense", "fieldtype": "Currency", "read_only": 1,
 			"no_copy": 1, "insert_after": "salary_mode", "description": DESCRIPTION},
+	], "Company": [
+		{"fieldname": "custom_payslip_signer", "label": "Payslip Signer", "fieldtype": "Link", "options": "Employee",
+			"insert_after": "default_letter_head",
+			"description": "Employee whose name and designation are signed on the payslip print format."},
 	]}, update=True)
 	make_property_setter("Employee", "connections_tab", "hidden", 1, "Check")
 	make_property_setter("Employee", None, "show_title_field_in_link", 1, "Check", for_doctype=True)

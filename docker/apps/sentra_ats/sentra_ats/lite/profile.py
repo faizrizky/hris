@@ -67,6 +67,8 @@ SETTINGS_LOCKED = [
 	"Currency Exchange Settings", "Appointment Booking Settings", "Stock Reposting Settings", "SMS Settings",
 	"Incoming Call Settings", "Voice Call Settings", "Global Defaults",
 ]
+# Locked settings the HR forms still read (the Face Enrollment review shows its score limits), so these roles read but never write.
+READABLE_SETTINGS = {"Face Settings": ("HR Manager", "HR User")}
 WRITE_PTYPES = ("write", "create", "delete", "submit", "cancel", "amend", "import")
 
 # Roles that lose every right on the doctype.
@@ -225,6 +227,9 @@ def apply():
 	for dt in SETTINGS_LOCKED:
 		if frappe.db.exists("DocType", dt):
 			strip(dt)
+			for role in READABLE_SETTINGS.get(dt, ()):
+				add_permission(dt, role, 0)
+				update_permission_property(dt, role, 0, "read", 1)
 
 	for dt, fns in HIDDEN_COLUMNS.items():
 		for fn in fns:

@@ -5633,3 +5633,9 @@ There are no open activities.,Tidak ada aktivitas yang belum selesai.
 Choose the Employee and the Appraisal Cycle first.,Pilih Karyawan dan Siklus Penilaian terlebih dahulu.
 This employee has no appraisal in this cycle yet. Create the appraisal first.,Karyawan ini belum memiliki penilaian pada siklus ini. Buat penilaiannya terlebih dahulu.
 Total weightage must be 100. Currently {0}.,Total bobot harus 100. Saat ini {0}.
+Paste Google Maps Link,Tempel Tautan Google Maps
+Google Maps Link,Tautan Google Maps
+Read Location,Baca Lokasi
+Paste a link copied from Google Maps.,Tempel tautan yang disalin dari Google Maps.
+"Location read from the link. Save to update the map.",Lokasi dibaca dari tautan. Simpan untuk memperbarui peta.
+"No location found in this link. Open the place in Google Maps and copy the link again.",Lokasi tidak ditemukan pada tautan ini. Buka tempatnya di Google Maps lalu salin tautannya lagi.

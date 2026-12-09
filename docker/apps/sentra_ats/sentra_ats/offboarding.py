@@ -82,8 +82,12 @@ def setup():
 	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 	from frappe.permissions import add_permission
 
+	# Borrowed assets get their own tab, just before Exit, instead of the end of the Overview tab.
+	own = {"custom_assets_tab", "custom_assets_section", "custom_borrowed_assets"}
+	names = [f.fieldname for f in frappe.get_meta("Employee", cached=False).fields if f.fieldname not in own]
 	create_custom_fields({"Employee": [
-		{"fieldname": "custom_assets_section", "label": "Borrowed Assets", "fieldtype": "Section Break", "insert_after": "grade"},
+		{"fieldname": "custom_assets_tab", "label": "Asset", "fieldtype": "Tab Break", "insert_after": names[names.index("exit") - 1]},
+		{"fieldname": "custom_assets_section", "label": "Borrowed Assets", "fieldtype": "Section Break", "insert_after": "custom_assets_tab"},
 		{"fieldname": "custom_borrowed_assets", "label": "Borrowed Assets", "fieldtype": "Table",
 			"options": "Employee Borrowed Asset", "insert_after": "custom_assets_section"},
 	]}, update=True)

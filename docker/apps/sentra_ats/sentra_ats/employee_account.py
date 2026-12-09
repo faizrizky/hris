@@ -45,6 +45,35 @@ def default_user_permission(doc):
 	doc.create_user_permission = 1
 
 
+def moved_company(before, doc):
+	"""(old, new) company when an employee with an "only my own record" permission moved to another company."""
+	if not (before and doc.get("user_id") and doc.get("create_user_permission")):
+		return None
+	if before.get("user_id") != doc.user_id or not before.get("company") or before.company == doc.company:
+		return None
+	return before.company, doc.company
+
+
+def sync_company_permission(doc, method=None):
+	"""ERPNext adds the Company User Permission only once, so after a company change the old company stayed and hid
+	the employee's own record (the app then said the account is not linked to an employee)."""
+	moved = moved_company(doc.get_doc_before_save(), doc)
+	if not moved:
+		return
+	old, new = moved
+	rows = frappe.get_all("User Permission", filters={"user": doc.user_id, "allow": "Company"}, fields=["name", "for_value"])
+	has_new = any(r.for_value == new for r in rows)
+	for r in rows:
+		if r.for_value != old:
+			continue
+		if has_new:
+			frappe.delete_doc("User Permission", r.name, ignore_permissions=True)
+		else:
+			perm = frappe.get_doc("User Permission", r.name)
+			perm.for_value = new
+			perm.save(ignore_permissions=True)  # save clears the user's permission cache
+
+
 @frappe.whitelist()
 def account_info(employee: str):
 	frappe.has_permission("Employee", "read", employee, throw=True)

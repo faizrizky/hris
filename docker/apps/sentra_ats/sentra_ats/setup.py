@@ -815,8 +815,25 @@ def after_migrate():
 	setup_goal_form()
 	setup_subscription_access()
 	remove_legacy_langganan()
+	setup_site_wide_rules()
 	apply_module_lock()  # last: it must see the permissions set up above
 
+
+
+def setup_site_wide_rules():
+	"""Every account stays inside the site's company, names replace codes in links, and attendance shows late/early."""
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	from sentra_ats.company_scope import scope_all_users
+
+	scope_all_users()
+	for field in ("late_entry", "early_exit"):
+		make_property_setter("Attendance", field, "in_list_view", 1, "Check")
+	# A document code such as HR-EMP-00001 means nothing to people: where a doctype has a title, links show that.
+	for name, title in frappe.get_all("DocType", filters={"istable": 0, "issingle": 0, "title_field": ("is", "set"),
+			"module": ("in", ("HR", "Assets", "Setup"))}, fields=["name", "title_field"], as_list=True):
+		if title != "name":
+			make_property_setter(name, None, "show_title_field_in_link", 1, "Check", for_doctype=True)
 
 
 def setup_employee_form():

@@ -1,0 +1,51 @@
+"""Read a coordinate from a pasted Google Maps link, so nobody has to hunt for an address on our own map."""
+
+import re
+from urllib.parse import urlparse
+
+import frappe
+import requests
+from frappe import _
+
+# Patterns in order of precision: the pin itself (!3d..!4d..), then the view centre (@..), then q= / ll= parameters.
+PATTERNS = (
+	r"!3d(-?\d{1,3}\.\d+)!4d(-?\d{1,3}\.\d+)",
+	r"@(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)",
+	r"[?&](?:q|ll|query|destination)=(-?\d{1,3}\.\d+)(?:,|%2C)\s*(-?\d{1,3}\.\d+)",
+)
+HOSTS = re.compile(r"^((www|maps)\.)?google\.[a-z.]+$|^(maps\.app\.)?goo\.gl$|^g\.co$")
+
+
+def parse(link):
+	"""(latitude, longitude) found in the link text, or None."""
+	for pattern in PATTERNS:
+		if m := re.search(pattern, link or ""):
+			lat, lng = float(m.group(1)), float(m.group(2))
+			if -90 <= lat <= 90 and -180 <= lng <= 180:
+				return lat, lng
+	return None
+
+
+def google_host(url):
+	return bool(HOSTS.match(urlparse(url).hostname or ""))
+
+
+@frappe.whitelist()
+def resolve(link: str):
+	"""Coordinates for a Google Maps link, following short links (maps.app.goo.gl) only through Google's own hosts."""
+	link = (link or "").strip()
+	if not link.startswith(("http://", "https://")) or not google_host(link):
+		frappe.throw(_("Paste a link copied from Google Maps."))
+	for _hop in range(6):
+		if found := parse(link):
+			return {"latitude": found[0], "longitude": found[1]}
+		response = requests.get(link, allow_redirects=False, timeout=8, headers={"User-Agent": "Mozilla/5.0"})
+		target = response.headers.get("Location")
+		if not target:
+			if found := parse(response.url) or parse(response.text[:200000]):
+				return {"latitude": found[0], "longitude": found[1]}
+			break
+		link = requests.compat.urljoin(link, target)
+		if not google_host(link):
+			break
+	frappe.throw(_("No location found in this link. Open the place in Google Maps and copy the link again."))

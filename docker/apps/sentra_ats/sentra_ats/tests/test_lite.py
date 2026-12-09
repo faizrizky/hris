@@ -76,3 +76,9 @@ def test_drop_reports_settings():
 		{"type": "Link", "label": "Face Settings", "link_to": "Face Settings", "link_type": "DocType", "child": 1},
 	]
 	assert [i["label"] for i in drop_reports_settings(items)] == ["Employee", "Face Verification", "Face Enrollment"]
+
+
+def test_readable_settings_are_locked_settings():
+	from sentra_ats.lite.profile import READABLE_SETTINGS, SETTINGS_LOCKED
+
+	assert set(READABLE_SETTINGS) <= set(SETTINGS_LOCKED)
