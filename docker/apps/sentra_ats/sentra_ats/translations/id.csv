@@ -5639,3 +5639,20 @@ Read Location,Baca Lokasi
 Paste a link copied from Google Maps.,Tempel tautan yang disalin dari Google Maps.
 "Location read from the link. Save to update the map.",Lokasi dibaca dari tautan. Simpan untuk memperbarui peta.
 "No location found in this link. Open the place in Google Maps and copy the link again.",Lokasi tidak ditemukan pada tautan ini. Buka tempatnya di Google Maps lalu salin tautannya lagi.
+CERTIFICATE OF EMPLOYMENT,SURAT KETERANGAN KERJA
+Number,Nomor
+{0} hereby states that:,Dengan ini {0} menerangkan bahwa:
+Department,Departemen
+has worked at our company from {0} until {1}.,telah bekerja pada perusahaan kami sejak {0} sampai dengan {1}.
+"During employment, the person concerned carried out their duties. We thank them for their contribution and wish them success in the future.","Selama bekerja, yang bersangkutan telah menjalankan tugasnya. Kami mengucapkan terima kasih atas kontribusinya dan mendoakan keberhasilan di masa mendatang."
+This certificate is made to be used as appropriate.,Surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.
+Human Resources Department,Bagian Sumber Daya Manusia
+Month,Bulan
+Employee Name,Nama Karyawan
+Employee ID,NIK
+Designation / Department,Jabatan / Bagian
+Earnings,Penghasilan
+Deductions,Potongan
+Total Earnings,Total Penghasilan
+Total Deductions,Total Potongan
+Take Home Pay,Take Home Pay

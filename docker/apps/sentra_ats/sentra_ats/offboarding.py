@@ -6,23 +6,22 @@ from frappe.utils import getdate, nowdate
 
 LETTER = "Paklaring"
 HTML = """
+{{ letter_head }}
 <div style="font-family: serif; font-size: 12pt; line-height: 1.7">
-  <h3 style="text-align:center; margin-bottom:0">SURAT KETERANGAN KERJA</h3>
-  <p style="text-align:center; margin-top:0">Nomor: {{ doc.name }}/SKK/{{ frappe.utils.nowdate()[:4] }}</p>
-  <p>Dengan ini {{ doc.company }} menerangkan bahwa:</p>
+  <h3 style="text-align:center; margin-bottom:0">{{ _("CERTIFICATE OF EMPLOYMENT") }}</h3>
+  <p style="text-align:center; margin-top:0">{{ _("Number") }}: {{ doc.name }}/SKK/{{ frappe.utils.nowdate()[:4] }}</p>
+  <p>{{ _("{0} hereby states that:").format(doc.company) }}</p>
   <table style="margin-left:24px">
-    <tr><td style="width:160px">Nama</td><td>: {{ doc.employee_name }}</td></tr>
-    <tr><td>Nomor Karyawan</td><td>: {{ doc.name }}</td></tr>
-    <tr><td>Jabatan</td><td>: {{ doc.designation or "-" }}</td></tr>
-    <tr><td>Departemen</td><td>: {{ doc.department or "-" }}</td></tr>
+    <tr><td style="width:160px">{{ _("Name") }}</td><td>: {{ doc.employee_name }}</td></tr>
+    <tr><td>{{ _("Employee Number") }}</td><td>: {{ doc.name }}</td></tr>
+    <tr><td>{{ _("Designation") }}</td><td>: {{ doc.designation or "-" }}</td></tr>
+    <tr><td>{{ _("Department") }}</td><td>: {{ doc.department or "-" }}</td></tr>
   </table>
-  <p>telah bekerja pada perusahaan kami sejak {{ frappe.utils.formatdate(doc.date_of_joining, "dd-MM-yyyy") }}
-  sampai dengan {{ frappe.utils.formatdate(doc.relieving_date, "dd-MM-yyyy") if doc.relieving_date else "-" }}.</p>
-  <p>Selama bekerja, yang bersangkutan telah menjalankan tugasnya. Kami mengucapkan terima kasih atas
-  kontribusinya dan mendoakan keberhasilan di masa mendatang.</p>
-  <p>Surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
+  <p>{{ _("has worked at our company from {0} until {1}.").format(frappe.utils.formatdate(doc.date_of_joining, "dd-MM-yyyy"), frappe.utils.formatdate(doc.relieving_date, "dd-MM-yyyy") if doc.relieving_date else "-") }}</p>
+  <p>{{ _("During employment, the person concerned carried out their duties. We thank them for their contribution and wish them success in the future.") }}</p>
+  <p>{{ _("This certificate is made to be used as appropriate.") }}</p>
   <p style="margin-top:40px">{{ frappe.utils.formatdate(frappe.utils.nowdate(), "dd-MM-yyyy") }}<br>{{ doc.company }}</p>
-  <p style="margin-top:70px">( ______________________ )<br>Bagian Sumber Daya Manusia</p>
+  <p style="margin-top:70px">( ______________________ )<br>{{ _("Human Resources Department") }}</p>
 </div>
 """
 
