@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Buat site company klien baru di bench yang sama (multi-site), lalu isi lewat seed.
 # Pakai (dari folder docker/):  ./site-baru.sh klien-a.localhost [password-admin]
+# Nama company contoh: SEED_COMPANY="PT Contoh" SEED_ABBR=PC ./site-baru.sh demo.localhost
 # Mendaftarkan kodenya ke registry tetap langkah terpisah: ./seed/registry.sh
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"

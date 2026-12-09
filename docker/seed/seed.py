@@ -18,7 +18,7 @@ if os.environ.get("SEED_MODE") == "skrip":  # seed.sh --skrip: skrip, menu, dan 
     print("[seed] selesai (hanya skrip dan menu)")
     raise SystemExit(0)
 Y = int(nowdate()[:4])
-C, ABBR = "Falah Test", "FT"
+C, ABBR = os.environ.get("SEED_COMPANY", "Falah Test"), os.environ.get("SEED_ABBR", "FT")  # demo site has its own company
 HL = f"Holiday {Y}"
 SS_DIR = os.environ.get("SERVER_SCRIPTS_DIR", "/tmp/hris-seed/server-scripts")
 

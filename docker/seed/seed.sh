@@ -48,7 +48,7 @@ if [ -d "clients/$SITE/server-scripts" ]; then
 fi
 docker compose exec -T -u root backend chmod -R a+rX /tmp/hris-seed
 out=$(docker compose exec -T -w /home/frappe/frappe-bench/sites \
-  -e SITE_NAME="$SITE" -e SEED_MODE -e SEED_PAKET -e USER_EMAIL -e USER_PASSWORD -e MSS_USER_EMAIL -e MSS_USER_PASSWORD \
+  -e SITE_NAME="$SITE" -e SEED_MODE -e SEED_PAKET -e SEED_COMPANY -e SEED_ABBR -e USER_EMAIL -e USER_PASSWORD -e MSS_USER_EMAIL -e MSS_USER_PASSWORD \
   -e HR_USER_EMAIL -e HR_USER_PASSWORD -e ARMAN_USER_EMAIL -e ARMAN_USER_PASSWORD -e SEED_REGEN_KEYS="$regen" \
   backend ../env/bin/python /tmp/hris-seed/seed.py 2>&1 | grep -v RuntimeWarning; exit ${PIPESTATUS[0]}) && rc=0 || rc=$?
 # Server Script baru baru terbaca setelah cache dibersihkan.
