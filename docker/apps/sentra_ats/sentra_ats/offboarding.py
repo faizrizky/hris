@@ -49,6 +49,57 @@ def mark_left_daily():
 			frappe.log_error(title="Mark employee as Left failed", message=frappe.get_traceback())
 
 
+def leave_date(begins_on, today):
+	"""The relieving date a finished separation gives: when it was planned to begin, but never in the past."""
+	return max(getdate(begins_on or today), getdate(today))
+
+
+def on_task_update(doc, method=None):
+	"""Task on_update: the last open task of a submitted separation is done, so the employee leaves."""
+	if doc.status != "Completed" or not doc.get("project"):
+		return
+	separation = frappe.db.get_value("Employee Separation", {"project": doc.project, "docstatus": 1})
+	if not separation:
+		return
+	if frappe.db.count("Task", {"project": doc.project, "name": ("!=", doc.name), "status": ("not in", ("Completed", "Cancelled"))}):
+		return
+	finish(separation)
+
+
+def on_separation_submit(doc, method=None):
+	"""A separation without activities has nothing to wait for."""
+	if not doc.get("activities"):
+		finish(doc.name)
+
+
+def finish(separation):
+	"""Completed separation: set the relieving date; the employee turns Left (on that day if it is later), see on_employee_left."""
+	doc = frappe.get_doc("Employee Separation", separation)
+	doc.db_set("boarding_status", "Completed")
+	employee = frappe.get_doc("Employee", doc.employee)
+	if employee.status != "Active":
+		return
+	if not employee.relieving_date:
+		employee.relieving_date = leave_date(doc.boarding_begins_on, nowdate())
+	employee.save(ignore_permissions=True)
+	if employee.status == "Active" and getdate(employee.relieving_date) <= getdate(nowdate()):
+		doc.add_comment("Comment", _("The employee stays Active: other active employees still report to them. Change their approver first."))
+
+
+def on_employee_left(doc, method=None):
+	"""Employee on_update: when the status turns Left, the login and the approved devices go with it."""
+	before = doc.get_doc_before_save()
+	if doc.status != "Left" or (before and before.status == "Left"):
+		return
+	frappe.db.set_value("Registered Device", {"employee": doc.name, "status": "Approved"}, "status", "Rejected")
+	user = doc.get("user_id")
+	if user and user not in ("Administrator", "Guest") and "System Manager" not in frappe.get_roles(user):
+		from frappe.sessions import clear_sessions
+
+		frappe.db.set_value("User", user, "enabled", 0)
+		clear_sessions(user, force=True)
+
+
 @frappe.whitelist()
 def open_activities(separation: str):
 	doc = frappe.get_doc("Employee Separation", separation)
@@ -79,7 +130,7 @@ def complete_activities(separation: str, tasks: str):
 
 def setup():
 	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
-	from frappe.permissions import add_permission
+	from frappe.permissions import add_permission, update_permission_property
 
 	# Borrowed assets get their own tab, just before Exit, instead of the end of the Overview tab.
 	own = {"custom_assets_tab", "custom_assets_section", "custom_borrowed_assets"}
@@ -90,6 +141,9 @@ def setup():
 		{"fieldname": "custom_borrowed_assets", "label": "Borrowed Assets", "fieldtype": "Table",
 			"options": "Employee Borrowed Asset", "insert_after": "custom_assets_section"},
 	]}, update=True)
+	# HRMS lets only System Manager submit a separation, so HR saw Save and never Submit.
+	add_permission("Employee Separation", "HR Manager", 0)
+	update_permission_property("Employee Separation", "HR Manager", 0, "submit", 1)
 	if frappe.db.exists("DocType", "Asset"):
 		for role in ("HR Manager", "HR User"):
 			add_permission("Asset", role, 0)  # read only: buying and depreciation stay with the asset roles
