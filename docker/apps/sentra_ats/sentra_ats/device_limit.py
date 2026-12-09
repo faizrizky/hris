@@ -48,3 +48,22 @@ def set_limit(maximum: int):
 		frappe.throw(_("The maximum must be between 1 and {0}.").format(HIGHEST))
 	frappe.db.set_default(KEY, maximum)
 	return maximum
+
+
+SCRIPT = "Registered Device List"
+
+
+def install_list_script():
+	"""Registered Device is a custom doctype, and Frappe ignores the doctype_list_js hook for those, so the list script
+	(the "Maximum Devices" button) is kept as a Client Script that follows the file."""
+	import os
+
+	if not frappe.db.exists("DocType", "Registered Device"):
+		return
+	with open(os.path.join(os.path.dirname(__file__), "public", "js", "registered_device_list.js")) as f:
+		values = {"dt": "Registered Device", "view": "List", "enabled": 1, "script": f.read()}
+	if frappe.db.exists("Client Script", SCRIPT):
+		frappe.db.set_value("Client Script", SCRIPT, values)
+	else:
+		frappe.get_doc({"doctype": "Client Script", "name": SCRIPT, **values}).insert(ignore_permissions=True)
+	frappe.clear_cache(doctype="Registered Device")

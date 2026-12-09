@@ -820,6 +820,12 @@ def after_migrate():
 
 
 
+def install_device_list_script():
+	from sentra_ats.device_limit import install_list_script
+
+	install_list_script()
+
+
 def setup_site_wide_rules():
 	"""Every account stays inside the site's company, names replace codes in links, and attendance shows late/early."""
 	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
@@ -827,6 +833,7 @@ def setup_site_wide_rules():
 	from sentra_ats.company_scope import scope_all_users
 
 	scope_all_users()
+	install_device_list_script()
 	for field in ("late_entry", "early_exit"):
 		make_property_setter("Attendance", field, "in_list_view", 1, "Check")
 	# A document code such as HR-EMP-00001 means nothing to people: where a doctype has a title, links show that.

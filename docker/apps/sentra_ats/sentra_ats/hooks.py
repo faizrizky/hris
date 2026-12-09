@@ -106,7 +106,6 @@ doctype_list_js = {
 	"Additional Salary": "public/js/additional_salary_list.js",
 	"HRIS Subscription": "public/js/hris_subscription_list.js",
 	"Job Applicant": "public/js/job_applicant_list.js",
-	"Registered Device": "public/js/registered_device_list.js",
 }
 
 website_route_rules = [
