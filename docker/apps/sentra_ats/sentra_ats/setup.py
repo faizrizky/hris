@@ -830,9 +830,9 @@ def setup_site_wide_rules():
 	"""Every account stays inside the site's company, names replace codes in links, and attendance shows late/early."""
 	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
-	from sentra_ats.company_scope import scope_all_users
+	from sentra_ats.company_scope import enforce
 
-	scope_all_users()
+	enforce()
 	install_device_list_script()
 	for field in ("late_entry", "early_exit"):
 		make_property_setter("Attendance", field, "in_list_view", 1, "Check")

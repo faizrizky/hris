@@ -41,3 +41,38 @@ def scope_all_users():
 def on_user_insert(doc, method=None):
 	if doc.get("user_type") == "System User":
 		scope_user(doc.name)
+
+
+# Masters ERPNext keeps without a company, although a client's own letter head, holiday list or shift belongs to one company.
+# They get a company field, and the same Company permission then hides the other companies' records.
+OWNED = ("Letter Head", "Holiday List", "Leave Policy", "Shift Type", "Shift Location", "Salary Component", "Branch",
+	"Employee Group", "Employee Grade")
+FIELD = "custom_company"
+
+
+def owner_of(name, companies):
+	"""The company a record belongs to when its name says so (the company's name, or its " - ABBR" suffix); None if shared."""
+	hits = [c for c, abbr in companies.items() if c in name or (abbr and name.endswith(f" - {abbr}"))]
+	return max(hits, key=len) if hits else None
+
+
+def enforce():
+	"""Everything that keeps a site inside its own company; safe to repeat. The control plane oversees all and is skipped."""
+	company = home_company()
+	if not company or frappe.db.count("Company") < 2:
+		return
+	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+
+	doctypes = [dt for dt in OWNED if frappe.db.exists("DocType", dt)]
+	create_custom_fields({dt: [{"fieldname": FIELD, "label": "Company", "fieldtype": "Link", "options": "Company",
+		"in_standard_filter": 1}] for dt in doctypes}, update=True)
+	companies = dict(frappe.get_all("Company", fields=["name", "abbr"], as_list=True))
+	for dt in doctypes:
+		for name in frappe.get_all(dt, filters={FIELD: ("is", "not set")}, pluck="name"):
+			if owner := owner_of(name, companies):
+				frappe.db.set_value(dt, name, FIELD, owner, update_modified=False)
+	# A print would otherwise take another company's default letter head.
+	for name in frappe.get_all("Letter Head", filters={"is_default": 1, FIELD: ("not in", ("", company))}, pluck="name"):
+		frappe.db.set_value("Letter Head", name, "is_default", 0, update_modified=False)
+	scope_all_users()
+	frappe.db.commit()

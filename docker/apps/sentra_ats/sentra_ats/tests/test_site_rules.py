@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from sentra_ats.attendance_live import day_summary
-from sentra_ats.company_scope import should_scope
+from sentra_ats.company_scope import owner_of, should_scope
 from sentra_ats.maps import google_host, parse
 
 SHIFT = {"start_time": timedelta(hours=8), "end_time": timedelta(hours=17), "enable_late_entry_marking": 1,
@@ -42,3 +42,10 @@ def test_google_maps_links():
 	assert parse("https://example.com/@999.1,999.1") is None
 	assert google_host("https://maps.app.goo.gl/abc")
 	assert not google_host("https://evil.com/?u=google.com")
+
+
+def test_owner_of_reads_the_company_from_the_name():
+	companies = {"PT Falah": "PF", "PT TalentaKu AI Nusantara": "TKAI"}
+	assert owner_of("Hari Libur Nasional 2026 - TKAI", companies) == "PT TalentaKu AI Nusantara"
+	assert owner_of("Kop Surat Resmi PT TalentaKu AI Nusantara", companies) == "PT TalentaKu AI Nusantara"
+	assert owner_of("Company Letterhead", companies) is None
