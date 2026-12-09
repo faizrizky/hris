@@ -5660,3 +5660,19 @@ The employee stays Active: other active employees still report to them. Change t
 The Exit Interview could not be created automatically. Create it from the Exit Interview menu.,Exit Interview tidak dapat dibuat otomatis. Buat dari menu Exit Interview.
 Your Feedback,Masukan Anda
 Exit Questionnaire,Kuesioner Keluar
+A cancelled interview has no questionnaire.,Wawancara yang dibatalkan tidak memiliki kuesioner.
+"This link is invalid, expired or already used. Please contact the HR team.","Tautan ini tidak valid, sudah kedaluwarsa, atau sudah digunakan. Silakan hubungi tim SDM."
+Invalid answer.,Jawaban tidak valid.
+Please answer at least one question.,Jawab sedikitnya satu pertanyaan.
+"Dear {0}, thank you for your time at {1}. Your honest answers help us improve.","Yth. {0}, terima kasih atas waktu Anda di {1}. Jawaban jujur Anda membantu kami berbenah."
+What You Liked,Hal yang Anda Sukai
+What Could Be Improved,Hal yang Perlu Diperbaiki
+Would You Recommend This Company?,Apakah Anda merekomendasikan perusahaan ini?
+Maybe,Mungkin
+Send,Kirim
+Thank you. Your answers have been received.,Terima kasih. Jawaban Anda sudah kami terima.
+Questionnaire Link,Tautan Kuesioner
+Send this link to the employee,Kirim tautan ini ke karyawan
+"Valid until {0}. It works once, and a new link replaces this one.","Berlaku sampai {0}. Hanya dapat dipakai sekali, dan tautan baru menggantikan yang ini."
+Copy,Salin
+Answered On,Dijawab Pada

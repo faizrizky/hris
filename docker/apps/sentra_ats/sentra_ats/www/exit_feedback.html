@@ -1,0 +1,44 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<style>
+	.exit-feedback { max-width: 640px; margin: 0 auto; }
+	.exit-feedback label { font-weight: 600; margin-top: 18px; }
+	.exit-feedback textarea { min-height: 96px; }
+</style>
+<div class="exit-feedback">
+	{% if error %}
+		<div class="alert alert-warning mt-4">{{ error }}</div>
+	{% else %}
+		<h3 class="mt-4">{{ _("Exit Questionnaire") }}</h3>
+		<p>{{ _("Dear {0}, thank you for your time at {1}. Your honest answers help us improve.").format(employee_name, company) }}</p>
+		<form id="exit-form">
+			<label for="reason">{{ _("Reason for Leaving") }}</label>
+			<textarea id="reason" class="form-control" maxlength="4000"></textarea>
+			<label for="liked">{{ _("What You Liked") }}</label>
+			<textarea id="liked" class="form-control" maxlength="4000"></textarea>
+			<label for="improve">{{ _("What Could Be Improved") }}</label>
+			<textarea id="improve" class="form-control" maxlength="4000"></textarea>
+			<label for="recommend">{{ _("Would You Recommend This Company?") }}</label>
+			<select id="recommend" class="form-control">
+				<option value=""></option>
+				<option value="Yes">{{ _("Yes") }}</option>
+				<option value="Maybe">{{ _("Maybe") }}</option>
+				<option value="No">{{ _("No") }}</option>
+			</select>
+			<button type="submit" class="btn btn-primary mt-4">{{ _("Send") }}</button>
+		</form>
+		<div id="exit-done" class="alert alert-success mt-4" style="display:none">{{ _("Thank you. Your answers have been received.") }}</div>
+		<script>
+			document.getElementById("exit-form").addEventListener("submit", (e) => {
+				e.preventDefault();
+				frappe.call({
+					method: "sentra_ats.exit_questionnaire.submit",
+					args: { token: {{ token | tojson }}, reason: reason.value, liked: liked.value, improve: improve.value, recommend: recommend.value },
+					callback: () => { e.target.style.display = "none"; document.getElementById("exit-done").style.display = ""; },
+				});
+			});
+		</script>
+	{% endif %}
+</div>
+{% endblock %}

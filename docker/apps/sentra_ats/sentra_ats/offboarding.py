@@ -106,6 +106,9 @@ def setup_exit_questionnaire():
 	here: a web form for the employee's answers and HRMS's own notification template."""
 	if not frappe.db.exists("DocType", "Exit Interview"):
 		return
+	from sentra_ats.exit_questionnaire import setup as questionnaire_fields
+
+	questionnaire_fields()
 	try:
 		form = frappe.db.get_value("Web Form", {"doc_type": "Exit Interview", "published": 1})
 		if not form:

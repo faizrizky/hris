@@ -100,6 +100,7 @@ doctype_js = {
 	"Job Applicant": "public/js/job_applicant.js",
 	"Job Opening": "public/js/job_opening.js",
 	"Shift Location": "public/js/shift_location.js",
+	"Exit Interview": "public/js/exit_interview.js",
 }
 
 doctype_list_js = {
@@ -110,6 +111,7 @@ doctype_list_js = {
 
 website_route_rules = [
 	{"from_route": "/ats-consent", "to_route": "ats_consent"},
+	{"from_route": "/exit-feedback", "to_route": "exit_feedback"},
 ]
 
 

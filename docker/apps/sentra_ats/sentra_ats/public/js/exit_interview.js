@@ -1,0 +1,20 @@
+// A link the employee opens to answer the exit questionnaire: no email account needed, HR sends it by any channel.
+frappe.ui.form.on("Exit Interview", {
+	refresh(frm) {
+		if (frm.is_new() || frm.doc.docstatus === 2 || !frm.perm[0]?.write) return;
+		frm.add_custom_button(__("Questionnaire Link"), async () => {
+			const { message } = await frappe.call("sentra_ats.exit_questionnaire.create_link", { interview: frm.doc.name });
+			const dialog = new frappe.ui.Dialog({
+				title: __("Questionnaire Link"),
+				fields: [{ fieldname: "link", fieldtype: "Data", label: __("Send this link to the employee"), default: message.url, read_only: 1,
+					description: __("Valid until {0}. It works once, and a new link replaces this one.", [message.expires]) }],
+				primary_action_label: __("Copy"),
+				primary_action() {
+					frappe.utils.copy_to_clipboard(message.url);
+					dialog.hide();
+				},
+			});
+			dialog.show();
+		});
+	},
+});

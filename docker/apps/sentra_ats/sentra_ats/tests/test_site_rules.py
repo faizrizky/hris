@@ -49,3 +49,16 @@ def test_owner_of_reads_the_company_from_the_name():
 	assert owner_of("Hari Libur Nasional 2026 - TKAI", companies) == "PT TalentaKu AI Nusantara"
 	assert owner_of("Kop Surat Resmi PT TalentaKu AI Nusantara", companies) == "PT TalentaKu AI Nusantara"
 	assert owner_of("Company Letterhead", companies) is None
+
+
+def test_exit_questionnaire_link_states():
+	from datetime import datetime, timedelta
+
+	from sentra_ats.exit_questionnaire import MAX_TEXT, clean, problem
+
+	now = datetime(2026, 12, 10, 12)
+	assert problem(None, now) == "invalid"
+	assert problem({"custom_questionnaire_expires": now - timedelta(minutes=1)}, now) == "expired"
+	assert problem({"custom_questionnaire_expires": now + timedelta(days=1)}, now) is None
+	assert len(clean("x" * (MAX_TEXT + 50))) == MAX_TEXT
+	assert clean(None) == "" and clean("  hai ") == "hai"

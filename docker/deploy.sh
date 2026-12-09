@@ -38,7 +38,7 @@ echo "==> Membangun image dan merilis di server (berjalan lepas dari koneksi ssh
 # Build memakan beberapa menit; koneksi yang putus dulu menggagalkan rilis. Sekarang server menjalankannya sendiri
 # (nohup) dan kita hanya membaca lognya.
 LOG="deploy-$SHA.log"
-"${SSH[@]}" "cd $DIR && rm -f $LOG && (nohup bash -c './build-ats-image.sh $SHA > $LOG 2>&1 && ./release.sh \$(tail -1 $LOG | sed s/.*://) >> $LOG 2>&1; echo EXIT=\$? >> $LOG' >/dev/null 2>&1 &)"
+"${SSH[@]}" "cd $DIR && rm -f $LOG && (nohup bash -c './bersihkan-image.sh --jika-penuh > $LOG 2>&1; ./build-ats-image.sh $SHA >> $LOG 2>&1 && ./release.sh \$(tail -1 $LOG | sed s/.*://) >> $LOG 2>&1 && ./bersihkan-image.sh >> $LOG 2>&1; echo EXIT=\$? >> $LOG' >/dev/null 2>&1 &)"
 code=""
 for _ in $(seq 1 120); do
   sleep 15
