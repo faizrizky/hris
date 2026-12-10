@@ -845,10 +845,11 @@ def setup_site_wide_rules():
 	"""Every account stays inside the site's company, names replace codes in links, and attendance shows late/early."""
 	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
-	from sentra_ats.company_scope import control_plane_hr, enforce
+	from sentra_ats.company_scope import enforce
+	from sentra_ats.heads import setup as setup_heads
 
 	enforce()
-	control_plane_hr()
+	setup_heads()
 	lock_companies()
 	install_device_list_script()
 	hide_duplicate_employee_name()

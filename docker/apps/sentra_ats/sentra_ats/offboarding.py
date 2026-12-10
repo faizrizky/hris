@@ -7,23 +7,53 @@ from frappe.utils import getdate, nowdate
 LETTER = "Paklaring"
 HTML = """
 {{ letter_head }}
-<div style="font-family: serif; font-size: 12pt; line-height: 1.7">
-  <h3 style="text-align:center; margin-bottom:0">{{ _("CERTIFICATE OF EMPLOYMENT") }}</h3>
+{% set head = hr_head(doc.company) %}
+<div style="font-family: serif; font-size: 12pt; line-height: 1.6">
+  <h3 style="text-align:center; margin-bottom:0; text-decoration:underline">{{ _("CERTIFICATE OF EMPLOYMENT") }}</h3>
   <p style="text-align:center; margin-top:0">{{ _("Number") }}: {{ doc.name }}/SKK/{{ frappe.utils.nowdate()[:4] }}</p>
-  <p>{{ _("{0} hereby states that:").format(doc.company) }}</p>
+  <p>{{ _("The undersigned:") }}</p>
   <table style="margin-left:24px">
-    <tr><td style="width:160px">{{ _("Name") }}</td><td>: {{ doc.employee_name }}</td></tr>
+    <tr><td style="width:180px">{{ _("Name") }}</td><td>: {{ head.name or "______________________" }}</td></tr>
+    <tr><td>{{ _("Designation") }}</td><td>: {{ head.designation or _("Head of Human Resources") }}</td></tr>
+    <tr><td>{{ _("Company") }}</td><td>: {{ doc.company }}</td></tr>
+  </table>
+  <p>{{ _("hereby certifies that:") }}</p>
+  <table style="margin-left:24px">
+    <tr><td style="width:180px">{{ _("Name") }}</td><td>: {{ doc.employee_name }}</td></tr>
     <tr><td>{{ _("Employee Number") }}</td><td>: {{ doc.name }}</td></tr>
-    <tr><td>{{ _("Designation") }}</td><td>: {{ doc.designation or "-" }}</td></tr>
+    <tr><td>{{ _("Last Designation") }}</td><td>: {{ doc.designation or "-" }}</td></tr>
     <tr><td>{{ _("Department") }}</td><td>: {{ doc.department or "-" }}</td></tr>
   </table>
-  <p>{{ _("has worked at our company from {0} until {1}.").format(frappe.utils.formatdate(doc.date_of_joining, "dd-MM-yyyy"), frappe.utils.formatdate(doc.relieving_date, "dd-MM-yyyy") if doc.relieving_date else "-") }}</p>
-  <p>{{ _("During employment, the person concerned carried out their duties. We thank them for their contribution and wish them success in the future.") }}</p>
-  <p>{{ _("This certificate is made to be used as appropriate.") }}</p>
-  <p style="margin-top:40px">{{ frappe.utils.formatdate(frappe.utils.nowdate(), "dd-MM-yyyy") }}<br>{{ doc.company }}</p>
-  <p style="margin-top:70px">( ______________________ )<br>{{ _("Human Resources Department") }}</p>
+  <p>{{ _("has worked at {0} from {1} until {2}.").format(doc.company, frappe.utils.formatdate(doc.date_of_joining, "dd MMMM yyyy"), frappe.utils.formatdate(doc.relieving_date, "dd MMMM yyyy") if doc.relieving_date else "-") }}
+  {% if doc.resignation_letter_date %}{{ _("The person concerned left the company at their own request.") }}{% endif %}</p>
+  <p>{{ _("During their employment, the person concerned showed dedication and good conduct and never acted to the detriment of the company. We thank them for their contribution and wish them success in their future career.") }}</p>
+  <p>{{ _("This certificate is issued to be used as appropriate.") }}</p>
+  <p style="margin-top:24px">{{ frappe.utils.formatdate(frappe.utils.nowdate(), "dd MMMM yyyy") }}</p>
+  <table style="width:100%; margin-top:8px; text-align:center">
+    <tr><td style="width:50%">{{ _("On behalf of") }} {{ doc.company }}</td><td>{{ _("The person concerned") }}</td></tr>
+    <tr><td style="height:90px"></td><td></td></tr>
+    <tr><td><u>{{ head.name or "______________________" }}</u><br>{{ head.designation or _("Head of Human Resources") }}</td>
+      <td><u>{{ doc.employee_name }}</u><br>{{ doc.designation or "" }}</td></tr>
+  </table>
 </div>
 """
+
+
+HEAD_WORDS = ("head", "kepala", "manager", "manajer", "direktur", "director", "chief", "lead")
+
+
+def pick_hr_head(rows):
+	"""rows: (name, designation) of the company's HR Managers, longest serving first; a head-of title wins."""
+	return next((r for r in rows if any(w in (r[1] or "").lower() for w in HEAD_WORDS)), rows[0] if rows else None)
+
+
+def hr_head(company):
+	"""Who signs the letter for the company (Jinja `hr_head`): an active employee holding HR Manager."""
+	users = frappe.get_all("Has Role", filters={"role": "HR Manager", "parenttype": "User"}, pluck="parent")
+	rows = frappe.get_all("Employee", filters={"company": company, "status": "Active", "user_id": ("in", users or [""])},
+		fields=["employee_name", "designation"], order_by="date_of_joining asc", as_list=True)
+	head = pick_hr_head(rows)
+	return frappe._dict(name=head[0], designation=head[1]) if head else frappe._dict()
 
 
 def should_leave(status, relieving_date, today):

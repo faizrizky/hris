@@ -26,11 +26,18 @@ def clean(text):
 	return (text or "").strip()[:MAX_TEXT]
 
 
+def feedback(liked, improve, recommend):
+	"""The Employee's Feedback field: one labelled line per answer given."""
+	lines = [(_("What You Liked"), clean(liked)), (_("What Could Be Improved"), clean(improve)),
+		(_("Would You Recommend This Company?"), _(recommend) if recommend else "")]
+	return "\n".join(f"{label}: {answer}" for label, answer in lines if answer)
+
+
 def find(token):
 	if not token:
 		return None
 	return frappe.db.get_value("Exit Interview", {"custom_questionnaire_token": token, "docstatus": ("!=", 2)},
-		["name", "employee_name", "company", "custom_questionnaire_expires"], as_dict=True)
+		["name", "employee", "employee_name", "company", "custom_questionnaire_expires"], as_dict=True)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -59,6 +66,9 @@ def submit(token: str, reason: str = "", liked: str = "", improve: str = "", rec
 		"custom_reason_for_leaving": clean(reason), "custom_liked": clean(liked), "custom_improve": clean(improve),
 		"custom_recommend": recommend or None, "custom_questionnaire_answered_on": now_datetime(),
 		"custom_questionnaire_token": None, "custom_questionnaire_expires": None}, update_modified=False)
+	# The answers also fill the Employee's own exit fields (Exit tab), where HR reads them.
+	frappe.db.set_value("Employee", row.employee, {"reason_for_leaving": clean(reason) or None,
+		"feedback": feedback(liked, improve, recommend) or None})
 	frappe.db.commit()
 	return {"ok": 1}
 

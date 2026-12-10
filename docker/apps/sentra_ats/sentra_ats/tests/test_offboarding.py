@@ -21,3 +21,19 @@ def test_transfer_moves_only_department_designation_branch():
 
 	assert outside(["department", "branch", "designation"]) == []
 	assert outside(["designation", "relieving_date"]) == ["relieving_date"]
+
+
+def test_questionnaire_feedback_lists_only_given_answers(monkeypatch):
+	import sentra_ats.exit_questionnaire as eq
+
+	monkeypatch.setattr(eq, "_", lambda text: text)
+	assert eq.feedback(" The team ", "", "Yes") == "What You Liked: The team\nWould You Recommend This Company?: Yes"
+	assert eq.feedback("", "", "") == ""
+
+
+def test_hr_head_prefers_a_head_title():
+	from sentra_ats.offboarding import pick_hr_head
+
+	assert pick_hr_head([("Meli", "HR Staff"), ("Budi", "Kepala SDM")]) == ("Budi", "Kepala SDM")
+	assert pick_hr_head([("Meli", None)]) == ("Meli", None)
+	assert pick_hr_head([]) is None

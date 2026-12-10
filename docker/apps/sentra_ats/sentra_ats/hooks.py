@@ -108,6 +108,7 @@ doctype_list_js = {
 	"Additional Salary": "public/js/additional_salary_list.js",
 	"HRIS Subscription": "public/js/hris_subscription_list.js",
 	"Job Applicant": "public/js/job_applicant_list.js",
+	"Exit Interview": "public/js/exit_interview_list.js",
 }
 
 # Svg Icons
@@ -142,6 +143,7 @@ doctype_list_js = {
 jinja = {
 	"methods": [
 		"sentra_ats.i18n.render",
+		"sentra_ats.offboarding.hr_head",
 	],
 }
 
@@ -212,7 +214,7 @@ after_migrate = "sentra_ats.setup.after_migrate"
 doc_events = {
 	"File": {"after_insert": "sentra_ats.employee_document.link_file"},
 	"Registered Device": {"validate": "sentra_ats.device_limit.validate"},
-	"User": {"validate": ["sentra_ats.menu_color.validate_user", "sentra_ats.company_scope.on_user_validate"], "after_insert": "sentra_ats.company_scope.on_user_insert"},
+	"User": {"validate": "sentra_ats.menu_color.validate_user", "after_insert": "sentra_ats.company_scope.on_user_insert"},
 	"Employee Checkin": {"after_insert": "sentra_ats.attendance_live.on_checkin"},
 	"Employee": {"validate": ["sentra_ats.bank.mirror_to_employee", "sentra_ats.hr_compliance.validate_employee", "sentra_ats.employee_form.validate", "sentra_ats.offboarding.validate_employee"],
 		"on_update": ["sentra_ats.employee_account.sync_company_permission", "sentra_ats.offboarding.on_employee_left"]},

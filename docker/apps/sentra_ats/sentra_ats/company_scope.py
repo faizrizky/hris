@@ -43,25 +43,6 @@ def on_user_insert(doc, method=None):
 		scope_user(doc.name)
 
 
-def admin_hr(roles, control_plane):
-	"""On Sentra the HR Manager runs the whole platform, so they get System Manager too (full Desk, settings, users)."""
-	return bool(control_plane) and "HR Manager" in roles and "System Manager" not in roles
-
-
-def on_user_validate(doc, method=None):
-	if admin_hr({r.role for r in doc.roles}, frappe.conf.get("hris_control_plane")):
-		doc.append("roles", {"role": "System Manager"})
-
-
-def control_plane_hr():
-	"""The HR Managers already on Sentra get the same treatment."""
-	if not frappe.conf.get("hris_control_plane"):
-		return
-	for user in frappe.get_all("Has Role", filters={"role": "HR Manager", "parenttype": "User"}, pluck="parent", distinct=True):
-		if user not in ("Administrator", "Guest") and "System Manager" not in frappe.get_roles(user):
-			frappe.get_doc("User", user).add_roles("System Manager")
-
-
 # Masters ERPNext keeps without a company, although a client's own letter head, holiday list or shift belongs to one company.
 # They get a company field, and the same Company permission then hides the other companies' records.
 OWNED = ("Letter Head", "Holiday List", "Leave Policy", "Shift Type", "Shift Location", "Salary Component", "Branch",

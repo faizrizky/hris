@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from sentra_ats.attendance_live import day_summary
-from sentra_ats.company_scope import admin_hr, owner_of, should_scope
+from sentra_ats.company_scope import owner_of, should_scope
 from sentra_ats.maps import google_host, parse
 
 SHIFT = {"start_time": timedelta(hours=8), "end_time": timedelta(hours=17), "enable_late_entry_marking": 1,
@@ -71,9 +71,3 @@ def test_exit_questionnaire_link_states():
 	assert len(clean("x" * (MAX_TEXT + 50))) == MAX_TEXT
 	assert clean(None) == "" and clean("  hai ") == "hai"
 
-
-def test_hr_manager_is_admin_only_on_sentra():
-	assert admin_hr({"HR Manager", "Employee"}, 1)
-	assert not admin_hr({"HR Manager"}, 0)
-	assert not admin_hr({"HR User"}, 1)
-	assert not admin_hr({"HR Manager", "System Manager"}, 1)

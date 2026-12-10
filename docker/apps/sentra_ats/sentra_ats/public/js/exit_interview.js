@@ -1,6 +1,7 @@
 // A link the employee opens to answer the exit questionnaire: no email account needed, HR sends it by any channel.
 frappe.ui.form.on("Exit Interview", {
 	refresh(frm) {
+		frm.remove_custom_button(__("Send Exit Questionnaire"));  // the link below replaces HRMS's email
 		if (frm.is_new() || frm.doc.docstatus === 2 || !frm.perm[0]?.write) return;
 		frm.add_custom_button(__("Questionnaire Link"), async () => {
 			const { message } = await frappe.call("sentra_ats.exit_questionnaire.create_link", { interview: frm.doc.name });
