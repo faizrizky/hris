@@ -845,9 +845,11 @@ def setup_site_wide_rules():
 	"""Every account stays inside the site's company, names replace codes in links, and attendance shows late/early."""
 	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
-	from sentra_ats.company_scope import enforce
+	from sentra_ats.company_scope import control_plane_hr, enforce
 
 	enforce()
+	control_plane_hr()
+	lock_companies()
 	install_device_list_script()
 	hide_duplicate_employee_name()
 	for field in ("late_entry", "early_exit"):
@@ -857,6 +859,19 @@ def setup_site_wide_rules():
 			"module": ("in", ("HR", "Assets", "Setup"))}, fields=["name", "title_field"], as_list=True):
 		if title != "name":
 			make_property_setter(name, None, "show_title_field_in_link", 1, "Check", for_doctype=True)
+
+
+def lock_companies():
+	"""A client site's companies are set up by the platform: nobody there edits, adds or deletes one. Sentra keeps them."""
+	from frappe.permissions import update_permission_property
+
+	if frappe.conf.get("hris_control_plane"):
+		return
+	rows = frappe.get_all("Custom DocPerm", filters={"parent": "Company"}, fields=["role", "permlevel"]) or frappe.get_all(
+		"DocPerm", filters={"parent": "Company"}, fields=["role", "permlevel"])
+	for row in rows:
+		for ptype in ("write", "create", "delete", "import"):
+			update_permission_property("Company", row.role, row.permlevel, ptype, 0)
 
 
 def setup_employee_form():

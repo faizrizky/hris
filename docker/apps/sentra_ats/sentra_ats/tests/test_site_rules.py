@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from sentra_ats.attendance_live import day_summary
-from sentra_ats.company_scope import owner_of, should_scope
+from sentra_ats.company_scope import admin_hr, owner_of, should_scope
 from sentra_ats.maps import google_host, parse
 
 SHIFT = {"start_time": timedelta(hours=8), "end_time": timedelta(hours=17), "enable_late_entry_marking": 1,
@@ -16,6 +16,14 @@ def logs(*pairs):
 def test_late_and_early_come_from_the_shift():
 	status, _in, _out, hours, late, early = day_summary(logs(("IN", "08:25:00"), ("OUT", "16:00:00")), SHIFT)
 	assert (status, late, early, hours) == ("Present", 1, 1, 7.58)
+
+
+def test_late_even_when_the_shift_switch_is_off():
+	# The Armansyah case: in at 20:39 on a 09:00-18:00 shift, out a minute later.
+	shift = {**SHIFT, "start_time": timedelta(hours=9), "end_time": timedelta(hours=18), "enable_late_entry_marking": 0,
+		"working_hours_threshold_for_absent": 2}
+	status, _in, _out, _hours, late, _early = day_summary(logs(("IN", "20:39:34"), ("OUT", "20:40:10")), shift)
+	assert (status, late) == ("Absent", 1)
 
 
 def test_grace_and_open_day():
@@ -62,3 +70,10 @@ def test_exit_questionnaire_link_states():
 	assert problem({"custom_questionnaire_expires": now + timedelta(days=1)}, now) is None
 	assert len(clean("x" * (MAX_TEXT + 50))) == MAX_TEXT
 	assert clean(None) == "" and clean("  hai ") == "hai"
+
+
+def test_hr_manager_is_admin_only_on_sentra():
+	assert admin_hr({"HR Manager", "Employee"}, 1)
+	assert not admin_hr({"HR Manager"}, 0)
+	assert not admin_hr({"HR User"}, 1)
+	assert not admin_hr({"HR Manager", "System Manager"}, 1)

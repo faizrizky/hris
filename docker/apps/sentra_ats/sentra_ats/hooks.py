@@ -101,6 +101,7 @@ doctype_js = {
 	"Job Opening": "public/js/job_opening.js",
 	"Shift Location": "public/js/shift_location.js",
 	"Exit Interview": "public/js/exit_interview.js",
+	"Employee Transfer": "public/js/employee_transfer.js",
 }
 
 doctype_list_js = {
@@ -211,12 +212,14 @@ after_migrate = "sentra_ats.setup.after_migrate"
 doc_events = {
 	"File": {"after_insert": "sentra_ats.employee_document.link_file"},
 	"Registered Device": {"validate": "sentra_ats.device_limit.validate"},
-	"User": {"validate": "sentra_ats.menu_color.validate_user", "after_insert": "sentra_ats.company_scope.on_user_insert"},
+	"User": {"validate": ["sentra_ats.menu_color.validate_user", "sentra_ats.company_scope.on_user_validate"], "after_insert": "sentra_ats.company_scope.on_user_insert"},
 	"Employee Checkin": {"after_insert": "sentra_ats.attendance_live.on_checkin"},
 	"Employee": {"validate": ["sentra_ats.bank.mirror_to_employee", "sentra_ats.hr_compliance.validate_employee", "sentra_ats.employee_form.validate", "sentra_ats.offboarding.validate_employee"],
 		"on_update": ["sentra_ats.employee_account.sync_company_permission", "sentra_ats.offboarding.on_employee_left"]},
 	"Task": {"on_update": "sentra_ats.offboarding.on_task_update"},
-	"Employee Separation": {"on_submit": "sentra_ats.offboarding.on_separation_submit"},
+	"Employee Transfer": {"validate": "sentra_ats.employee_transfer.validate"},
+	"Employee Separation": {"on_submit": "sentra_ats.offboarding.on_separation_submit",
+		"on_update_after_submit": "sentra_ats.offboarding.on_separation_update"},
 	"Job Applicant": {
 		"validate": "sentra_ats.scoring.workflow.validate_job_applicant",
 		"after_insert": "sentra_ats.scoring.workflow.on_job_applicant_insert",

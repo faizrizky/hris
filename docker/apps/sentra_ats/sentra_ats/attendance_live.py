@@ -27,9 +27,9 @@ def day_summary(logs, shift):
 	if shift:
 		start, end = shift["start_time"], shift["end_time"]
 		grace_in, grace_out = (shift.get("late_entry_grace_period") or 0) * 60, (shift.get("early_exit_grace_period") or 0) * 60
-		if shift.get("enable_late_entry_marking"):
-			late = int(_seconds(first) > start.total_seconds() + grace_in)
-		if last and shift.get("enable_early_exit_marking") and end > start:
+		# Always read from the working hours: the shift's marking switches only matter to HRMS's own auto attendance.
+		late = int(_seconds(first) > start.total_seconds() + grace_in)
+		if last and end > start:
 			early = int(_seconds(last) < end.total_seconds() - grace_out)
 	status = "Present"
 	if last and shift:
@@ -49,8 +49,7 @@ def get_shift(employee, name):
 	if not name:
 		return None
 	return frappe.db.get_value("Shift Type", name, [
-		"name", "start_time", "end_time", "enable_late_entry_marking", "late_entry_grace_period",
-		"enable_early_exit_marking", "early_exit_grace_period", "working_hours_threshold_for_half_day",
+		"name", "start_time", "end_time", "late_entry_grace_period", "early_exit_grace_period", "working_hours_threshold_for_half_day",
 		"working_hours_threshold_for_absent"], as_dict=True)
 
 

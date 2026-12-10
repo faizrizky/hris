@@ -67,8 +67,9 @@ SETTINGS_LOCKED = [
 	"Currency Exchange Settings", "Appointment Booking Settings", "Stock Reposting Settings", "SMS Settings",
 	"Incoming Call Settings", "Voice Call Settings", "Global Defaults",
 ]
-# Locked settings the HR forms still read (the Face Enrollment review shows its score limits), so these roles read but never write.
-READABLE_SETTINGS = {"Face Settings": ("HR Manager", "HR User")}
+# Locked settings the HR forms still read (the Face Enrollment review shows its score limits, Checkin and Shift Location
+# read the geolocation switch), so these roles read but never write.
+READABLE_SETTINGS = {"Face Settings": ("HR Manager", "HR User"), "HR Settings": ("HR Manager", "HR User")}
 WRITE_PTYPES = ("write", "create", "delete", "submit", "cancel", "amend", "import")
 
 # Roles that lose every right on the doctype.

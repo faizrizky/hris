@@ -61,7 +61,10 @@ def leave_date(begins_on, today):
 
 def on_task_update(doc, method=None):
 	"""Task on_update: the last open task of a submitted separation is done, so the employee leaves."""
-	if doc.status != "Completed" or not doc.get("project"):
+	if doc.status != "Completed":
+		return
+	frappe.db.set_value("Employee Boarding Activity", {"task": doc.name}, "custom_done", 1, update_modified=False)
+	if not doc.get("project"):
 		return
 	separation = frappe.db.get_value("Employee Separation", {"project": doc.project, "docstatus": 1})
 	if not separation:
@@ -155,36 +158,24 @@ def on_employee_left(doc, method=None):
 		clear_sessions(user, force=True)
 
 
-@frappe.whitelist()
-def open_activities(separation: str):
-	doc = frappe.get_doc("Employee Separation", separation)
-	doc.check_permission("read")
-	tasks = [a.task for a in doc.activities if a.task]
-	return frappe.get_all("Task", filters={"name": ("in", tasks), "status": ("!=", "Completed")}, fields=["name", "subject"]) if tasks else []
-
-
-@frappe.whitelist(methods=["POST"])
-def complete_activities(separation: str, tasks: str):
-	doc = frappe.get_doc("Employee Separation", separation)
-	doc.check_permission("write")
-	own = {a.task for a in doc.activities if a.task}
-	for name in frappe.parse_json(tasks):
-		if name not in own:
-			frappe.throw(_("You are not permitted to access this resource."), frappe.PermissionError)
+def on_separation_update(doc, method=None):
+	"""Employee Separation on_update_after_submit: a ticked activity completes its task (and the last one, the separation)."""
+	done = [a.task for a in doc.activities if a.get("custom_done") and a.task]
+	open_tasks = frappe.get_all("Task", filters={"name": ("in", done), "status": ("!=", "Completed")}, pluck="name") if done else []
+	for name in open_tasks:
 		task = frappe.get_doc("Task", name)
 		task.status = "Completed"
 		task.flags.ignore_permissions = True
 		task.save()
 	# The boarding status follows the project's progress.
-	if doc.project:
+	if open_tasks and doc.project and frappe.db.get_value("Employee Separation", doc.name, "boarding_status") != "Completed":
 		percent = frappe.db.get_value("Project", doc.project, "percent_complete") or 0
-		status = "Completed" if percent >= 100 else ("In Process" if percent > 0 else "Pending")
-		doc.db_set("boarding_status", status)
-	return doc.boarding_status
+		frappe.db.set_value("Employee Separation", doc.name, "boarding_status", "In Process" if percent < 100 else "Completed")
 
 
 def setup():
 	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 	from frappe.permissions import add_permission, update_permission_property
 
 	# Borrowed assets get their own tab, just before Exit, instead of the end of the Overview tab.
@@ -196,13 +187,25 @@ def setup():
 		{"fieldname": "custom_borrowed_assets", "label": "Borrowed Assets", "fieldtype": "Table",
 			"options": "Employee Borrowed Asset", "insert_after": "custom_assets_section"},
 	]}, update=True)
+	# Activities are ticked off in the separation's own table, after it is submitted.
+	create_custom_fields({"Employee Boarding Activity": [{"fieldname": "custom_done", "label": "Done", "fieldtype": "Check",
+		"insert_after": "begin_on", "in_list_view": 1, "columns": 1, "allow_on_submit": 1}]}, update=True)
+	make_property_setter("Employee Separation", "activities", "allow_on_submit", 1, "Check")
+	done = frappe.get_all("Task", filters={"status": "Completed"}, pluck="name")
+	if done:
+		frappe.db.set_value("Employee Boarding Activity", {"task": ("in", done), "custom_done": 0}, "custom_done", 1, update_modified=False)
 	setup_exit_questionnaire()
 	# HRMS lets only System Manager submit a separation, so HR saw Save and never Submit.
 	add_permission("Employee Separation", "HR Manager", 0)
 	update_permission_property("Employee Separation", "HR Manager", 0, "submit", 1)
 	if frappe.db.exists("DocType", "Asset"):
 		for role in ("HR Manager", "HR User"):
-			add_permission("Asset", role, 0)  # read only: buying and depreciation stay with the asset roles
+			add_permission("Asset", role, 0)
+		# HR Manager registers and manages the assets lent to employees; HR User only reads them.
+		for ptype in ("write", "create", "delete", "submit", "cancel", "amend"):
+			update_permission_property("Asset", "HR Manager", 0, ptype, 1)
+		for master in ("Asset Category", "Location", "Item"):
+			add_permission(master, "HR Manager", 0)  # read, for the asset form's links
 	if frappe.db.exists("Sidebar", "HR Setup"):
 		from frappe.desk.doctype.custom_sidebar.custom_sidebar import add_site_sidebar_item
 
