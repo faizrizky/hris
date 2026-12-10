@@ -37,8 +37,8 @@ export function PdfButton({ slipId }: { slipId?: string }) {
         confirmText: t("umum.mengerti"),
         cancelText: null,
         from: pdfRef,
-        fromColor: c.chip,
-        fromTextColor: c.mutedLabel,
+        fromColor: c.info.bg,
+        fromTextColor: c.info.ink,
         fromLabel: t("cmp.unduhPdf"),
       });
   };
@@ -64,7 +64,7 @@ const makeStyles = (c: Palette) =>
       paddingHorizontal: 13,
       paddingVertical: 8,
       borderRadius: 999,
-      backgroundColor: c.chip,
+      backgroundColor: c.info.bg,
     },
-    text: { fontSize: 11.5, fontWeight: "600", color: c.mutedLabel },
+    text: { fontSize: 11.5, fontWeight: "600", color: c.info.ink },
   });

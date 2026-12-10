@@ -20,6 +20,7 @@ standard = frappe.get_all("Print Format", filters={"doc_type": dt, "disabled": 0
 fmt = named if frappe.db.exists("Print Format", {"name": named, "disabled": 0}) else \
     (frappe.get_meta(dt).default_print_format or (standard[0] if standard else "Standard"))
 frappe.response["filename"] = name.replace("/", "-") + ".pdf"
+# Chrome: wkhtmltopdf gagal "network error" lewat HTTP karena memuat aset dari host site yang tidak terjangkau di container.
 frappe.response["filecontent"] = frappe.get_print(dt, name, fmt, as_pdf=True, letterhead=letterhead,
-                                                  no_letterhead=0 if letterhead else 1)
+                                                  no_letterhead=0 if letterhead else 1, pdf_generator="chrome")
 frappe.response["type"] = "pdf"
