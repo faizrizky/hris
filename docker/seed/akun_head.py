@@ -20,7 +20,7 @@ for email, (first, profile, pw_var) in AKUN.items():
         user = frappe.get_doc(dict(doctype="User", email=email, first_name=first, enabled=1, send_welcome_email=0,
                                    user_type="System User", new_password=os.environ[pw_var]))
         user.flags.ignore_password_policy = True
-    user.role_profile_name = profile
+    user.set("role_profiles", [{"role_profile": profile}])
     user.save(ignore_permissions=True)  # save() inserts a new document too
     print(f"{email}: {profile} -> {sorted(r.role for r in user.roles)}")
 frappe.db.commit()
