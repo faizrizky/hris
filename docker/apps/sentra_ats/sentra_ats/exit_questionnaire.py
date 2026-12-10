@@ -6,7 +6,7 @@ import secrets
 import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
-from frappe.utils import add_days, get_url, now_datetime
+from frappe.utils import add_days, now_datetime
 
 VALID_DAYS = 14
 MAX_TEXT = 4000
@@ -41,7 +41,8 @@ def create_link(interview: str):
 	token, expires = secrets.token_urlsafe(32), add_days(now_datetime(), VALID_DAYS)
 	frappe.db.set_value("Exit Interview", interview, {"custom_questionnaire_token": token, "custom_questionnaire_expires": expires,
 		"custom_questionnaire_answered_on": None})
-	return {"url": f"{get_url()}/exit-feedback?token={token}", "expires": frappe.utils.format_datetime(expires)}
+	# A path, not get_url(): behind the proxy the site only knows its internal name (http://falah.localhost).
+	return {"path": f"/exit-feedback?token={token}", "expires": frappe.utils.format_datetime(expires)}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])

@@ -4,13 +4,14 @@ frappe.ui.form.on("Exit Interview", {
 		if (frm.is_new() || frm.doc.docstatus === 2 || !frm.perm[0]?.write) return;
 		frm.add_custom_button(__("Questionnaire Link"), async () => {
 			const { message } = await frappe.call("sentra_ats.exit_questionnaire.create_link", { interview: frm.doc.name });
+			const url = window.location.origin + message.path;  // the address HR reaches the site at
 			const dialog = new frappe.ui.Dialog({
 				title: __("Questionnaire Link"),
-				fields: [{ fieldname: "link", fieldtype: "Data", label: __("Send this link to the employee"), default: message.url, read_only: 1,
+				fields: [{ fieldname: "link", fieldtype: "Data", label: __("Send this link to the employee"), default: url, read_only: 1,
 					description: __("Valid until {0}. It works once, and a new link replaces this one.", [message.expires]) }],
 				primary_action_label: __("Copy"),
 				primary_action() {
-					frappe.utils.copy_to_clipboard(message.url);
+					frappe.utils.copy_to_clipboard(url);
 					dialog.hide();
 				},
 			});
