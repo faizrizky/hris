@@ -109,12 +109,6 @@ doctype_list_js = {
 	"Job Applicant": "public/js/job_applicant_list.js",
 }
 
-website_route_rules = [
-	{"from_route": "/ats-consent", "to_route": "ats_consent"},
-	{"from_route": "/exit-feedback", "to_route": "exit_feedback"},
-]
-
-
 # Svg Icons
 # ------------------
 # include app icons in desk
@@ -349,5 +343,6 @@ website_route_rules = [
 	{"from_route": "/bgc_consent", "to_route": "ats_consent"},
 	{"from_route": "/bgc-consent", "to_route": "ats_consent"},
 	{"from_route": "/ats-consent", "to_route": "ats_consent"},
+	{"from_route": "/exit-feedback", "to_route": "exit_feedback"},
 ]
 
