@@ -32,15 +32,16 @@ def generate_automated_summary(
 ) -> LocalizedText:
 	"""Generates factual candidate profile automated summary based on factual data."""
 	name = _plain(candidate_name) or "Candidate"
-	title = _plain(job_title) or "the applied position"
+	title = _plain(job_title)
 
 	sentences: list[str] = []
 	template_sentences: list[str] = []
 	params: dict[str, Any] = {"name": name, "title": title}
 
 	# Sentence 1: Application intro
-	template_sentences.append("{name} applied for {title}.")
-	sentences.append(f"{name} applied for {title}.")
+	first = "{name} applied for {title}." if title else "{name} applied."
+	template_sentences.append(first)
+	sentences.append(first.format(name=name, title=title))
 
 	# Sentence 2: Public accounts
 	platform_list = []
