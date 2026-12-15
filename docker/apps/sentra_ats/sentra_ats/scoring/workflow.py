@@ -256,6 +256,8 @@ def requeue_stale():
 	for name in frappe.get_all("Resume Screening", filters={"status": "Queued", "modified": ("<", cutoff), "resume_file": ("is", "set")}, pluck="name"):
 		frappe.enqueue("sentra_ats.scoring.workflow.process_resume_screening", queue="long", screening_name=name)
 		frappe.db.set_value("Resume Screening", name, "modified", frappe.utils.now_datetime(), update_modified=False)
+	for name in frappe.get_all("Resume Screening", filters={"status": "Queued", "modified": ("<", cutoff), "resume_file": ("is", "not set")}, pluck="name"):
+		fail_screening(name, _("The applicant's CV is not attached."))
 
 
 def _process_resume_screening(screening_name: str):

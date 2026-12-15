@@ -14,10 +14,30 @@ def starts_like(extension: str, head: bytes) -> bool:
 	return True if signatures is None else head.startswith(signatures)
 
 
-def before_validate(doc, method=None):
-	"""File before_validate runs ahead of Frappe's own PDF parsing, so a damaged upload gets a clear message."""
+def check(doc):
 	content = doc.get("content")
 	if doc.get("is_folder") or not isinstance(content, bytes):
 		return
-	if not starts_like(os.path.splitext(doc.get("file_name") or "")[1], content[:8]):
+	ext = os.path.splitext(doc.get("file_name") or "")[1].lower()
+	ok = starts_like(ext, content[:8])
+	if ok and ext == ".pdf":
+		try:
+			from io import BytesIO
+
+			from pypdf import PdfReader
+
+			PdfReader(BytesIO(content))
+		except Exception:
+			ok = False
+	if not ok:
 		frappe.throw(_("The file is damaged or is not a real PDF or Word document. Please upload it again."), title=_("Invalid file"))
+
+
+from frappe.core.doctype.file.file import File
+
+
+class SentraFile(File):
+	def before_insert(self):
+		# Frappe's own before_insert parses the PDF; hooks run after it, so check here first.
+		check(self)
+		super().before_insert()

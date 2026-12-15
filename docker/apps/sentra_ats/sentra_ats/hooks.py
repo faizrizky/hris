@@ -212,8 +212,10 @@ after_migrate = "sentra_ats.setup.after_migrate"
 # ---------------
 # Hook on document methods and events
 
+override_doctype_class = {"File": "sentra_ats.uploads.SentraFile"}
+
 doc_events = {
-	"File": {"after_insert": "sentra_ats.employee_document.link_file", "before_validate": "sentra_ats.uploads.before_validate"},
+	"File": {"after_insert": "sentra_ats.employee_document.link_file"},
 	"Registered Device": {"validate": "sentra_ats.device_limit.validate"},
 	"User": {"validate": "sentra_ats.menu_color.validate_user", "after_insert": "sentra_ats.company_scope.on_user_insert"},
 	"Employee Checkin": {"after_insert": "sentra_ats.attendance_live.on_checkin"},
