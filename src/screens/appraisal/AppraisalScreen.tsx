@@ -377,6 +377,7 @@ export const makeStyles = (c: Palette) =>
     container: { flex: 1, backgroundColor: c.bg },
     selfButton: {
       ...primaryButtonStyle(c),
+      backgroundColor: c.accent,
       borderRadius: 16,
       paddingVertical: 14,
       alignItems: "center",

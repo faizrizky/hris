@@ -220,6 +220,7 @@ doc_events = {
 		"on_update": ["sentra_ats.employee_account.sync_company_permission", "sentra_ats.offboarding.on_employee_left"]},
 	"Task": {"on_update": "sentra_ats.offboarding.on_task_update"},
 	"Employee Transfer": {"validate": "sentra_ats.employee_transfer.validate"},
+	"Job Opening": {"validate": "sentra_ats.job_opening.validate"},
 	"Employee Separation": {"on_submit": "sentra_ats.offboarding.on_separation_submit",
 		"on_update_after_submit": "sentra_ats.offboarding.on_separation_update"},
 	"Job Applicant": {

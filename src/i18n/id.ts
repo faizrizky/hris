@@ -688,6 +688,7 @@ export const id = {
   "rate.Fair": "Cukup",
   "rate.Needs Improvement": "Perlu ditingkatkan",
   "rate.Poor": "Kurang",
+  "rate.Not rated": "Belum dinilai",
   "err.dokumenGagal": "Dokumen gagal diunggah",
   "err.tanpaAppraisal": "Belum ada penilaian kinerja untuk akun ini",
   "bi.besarJudul": "File terlalu besar",

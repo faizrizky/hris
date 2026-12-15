@@ -680,6 +680,7 @@ export const en: Record<TranslationKey, string> = {
   "rate.Fair": "Fair",
   "rate.Needs Improvement": "Needs improvement",
   "rate.Poor": "Poor",
+  "rate.Not rated": "Not rated",
   "err.dokumenGagal": "The document could not be uploaded",
   "err.tanpaAppraisal": "No performance appraisal yet for this account",
   "bi.besarJudul": "File too large",

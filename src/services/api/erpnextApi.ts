@@ -1521,8 +1521,13 @@ export const erpnextApi: HrisApi = {
       method: a.method,
       score: a.score,
       maxScore: a.max_score,
-      rating: RATING[a.rating] ? translate(RATING[a.rating]!) : a.rating,
-      ratingTone: a.rating_tone,
+      // Skor 0 = belum dinilai; server menurunkan "Poor" dari skor itu, jadi tampilkan "Belum dinilai".
+      rating: !a.score
+        ? translate("rate.Not rated")
+        : RATING[a.rating]
+          ? translate(RATING[a.rating]!)
+          : a.rating,
+      ratingTone: a.score ? a.rating_tone : "info",
       raters: a.raters,
       goals: a.goals.map((g) => ({
         name: g.name,

@@ -238,6 +238,7 @@ const makeStyles = (c: Palette) =>
     },
     submitBtn: {
       ...primaryButtonStyle(c),
+      backgroundColor: c.accent,
       paddingHorizontal: 22,
       paddingVertical: 14,
       borderRadius: 16,

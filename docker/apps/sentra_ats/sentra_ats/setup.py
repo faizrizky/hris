@@ -850,6 +850,7 @@ def setup_site_wide_rules():
 
 	enforce()
 	setup_heads()
+	default_notifications()
 	lock_companies()
 	install_device_list_script()
 	hide_duplicate_employee_name()
@@ -873,6 +874,17 @@ def lock_companies():
 	for row in rows:
 		for ptype in ("write", "create", "delete", "import"):
 			update_permission_property("Company", row.role, row.permlevel, ptype, 0)
+
+
+def default_notifications():
+	"""Leave notices need HR Settings templates (System Manager only), and emails need an address on the employee."""
+	for field, template in (("leave_approval_notification_template", "Leave Approval Notification"),
+			("leave_status_notification_template", "Leave Status Notification")):
+		if frappe.db.exists("Email Template", template) and not frappe.db.get_single_value("HR Settings", field):
+			frappe.db.set_single_value("HR Settings", field, template)
+	for name, user in frappe.get_all("Employee", filters={"user_id": ("is", "set"), "prefered_contact_email": ("in", ("", None))},
+			fields=["name", "user_id"], as_list=True):
+		frappe.db.set_value("Employee", name, {"prefered_contact_email": "User ID", "prefered_email": user}, update_modified=False)
 
 
 def setup_employee_form():

@@ -326,6 +326,7 @@ const makeStyles = (c: Palette) =>
     rejectText: { fontSize: 13, fontWeight: "700", color: c.bad.ink },
     approveBtn: {
       ...primaryButtonStyle(c),
+      backgroundColor: c.accent,
       paddingVertical: 14,
       borderRadius: 14,
       alignItems: "center",

@@ -24,6 +24,9 @@ def confirmation_date(joined, probation_months):
 def validate(doc, method=None):
 	guard_user_details(doc)
 	default_user_permission(doc)
+	if doc.get("user_id") and not doc.get("prefered_contact_email"):
+		# Salary slips and leave notices are emailed to prefered_email, which stays empty unless this is chosen.
+		doc.prefered_contact_email, doc.prefered_email = "User ID", doc.user_id
 	if not doc.get("final_confirmation_date"):
 		doc.final_confirmation_date = confirmation_date(doc.get("date_of_joining"), doc.get("custom_probation_months"))
 

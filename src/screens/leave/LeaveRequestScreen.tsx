@@ -536,6 +536,7 @@ const makeStyles = (c: Palette) =>
     sumTop: { fontSize: 16, fontWeight: "800", color: c.ink, marginTop: 3 },
     submitBtn: {
       ...primaryButtonStyle(c),
+      backgroundColor: c.accent,
       paddingHorizontal: 22,
       paddingVertical: 14,
       borderRadius: 16,

@@ -71,3 +71,10 @@ def test_exit_questionnaire_link_states():
 	assert len(clean("x" * (MAX_TEXT + 50))) == MAX_TEXT
 	assert clean(None) == "" and clean("  hai ") == "hai"
 
+
+
+def test_job_opening_route_gets_a_free_suffix():
+	from sentra_ats.job_opening import free_route
+
+	assert free_route("jobs/x/designer", set()) == "jobs/x/designer"
+	assert free_route("jobs/x/designer", {"jobs/x/designer", "jobs/x/designer-2"}) == "jobs/x/designer-3"
