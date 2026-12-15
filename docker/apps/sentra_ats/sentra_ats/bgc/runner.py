@@ -21,6 +21,7 @@ from sentra_ats.bgc.analysis.identity import calculate_account_identity_match
 from sentra_ats.bgc.analysis.posts import analyze_posts
 from sentra_ats.bgc.analysis.risk import calculate_risk_level
 from sentra_ats.bgc.analysis.summary import generate_automated_summary
+from sentra_ats.i18n import render
 from sentra_ats.bgc.fetch import (
 	FetchConfig,
 	RedisUnavailableError,
@@ -614,9 +615,14 @@ def _run_all_sources(bgc_name: str) -> None:
 		risk_posts_count=risk_posts_count,
 	)
 
+	# Nothing found is not the same as clean (private accounts, aliases): no score, and HR must check by hand.
+	if not all_findings_raw and not total_posts_analyzed:
+		calculated_risk, politeness_score = "Needs verification", None
 	bgc.risk_level_auto = calculated_risk
 	bgc.politeness_score = politeness_score
-	bgc.summary_auto = str(summary_text)
+	# Stored in the candidate's language, which is what the form shows.
+	bgc.summary_auto = render(getattr(summary_text, "template", str(summary_text)), getattr(summary_text, "params", {}),
+		lang=bgc.get("candidate_language") or "id")
 	bgc.summary_auto_template = getattr(summary_text, "template", str(summary_text))
 	bgc.summary_auto_params = json.dumps(getattr(summary_text, "params", {}))
 	bgc.status = "Done"

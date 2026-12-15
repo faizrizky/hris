@@ -8,9 +8,15 @@ dengan menghilangkan klausa bernilai nol.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from sentra_ats.i18n import LocalizedText
+
+
+def _plain(text: str) -> str:
+	"""A name or title typed by an applicant may carry markup; the summary is plain text."""
+	return re.sub(r"<[^>]*>", "", text or "").strip()
 
 
 def generate_automated_summary(
@@ -25,8 +31,8 @@ def generate_automated_summary(
 	risk_posts_count: int = 0,
 ) -> LocalizedText:
 	"""Generates factual candidate profile automated summary based on factual data."""
-	name = candidate_name or "Candidate"
-	title = job_title or "the applied position"
+	name = _plain(candidate_name) or "Candidate"
+	title = _plain(job_title) or "the applied position"
 
 	sentences: list[str] = []
 	template_sentences: list[str] = []
@@ -46,7 +52,7 @@ def generate_automated_summary(
 				platform_list.append(a["platform"])
 
 	if platform_list:
-		p_str = ", ".join(sorted(set(platform_list)))
+		p_str = ", ".join(sorted({_plain(p) for p in platform_list}))
 		params["n"] = len(platform_list)
 		params["platforms"] = p_str
 		template_sentences.append("{n} public accounts were found ({platforms}).")
@@ -93,8 +99,9 @@ def generate_automated_summary(
 
 	# If no findings other than job application
 	if len(sentences) == 1:
-		template_sentences.append("No specific case records or significant risk findings were found in the initial screening.")
-		sentences.append("No specific case records or significant risk findings were found in the initial screening.")
+		message = "No public data was found. This does not mean the candidate is clean, so verify manually."
+		template_sentences.append(message)
+		sentences.append(message)
 
 	content = " ".join(sentences)
 	template = " ".join(template_sentences)

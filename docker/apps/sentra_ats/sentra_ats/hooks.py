@@ -74,11 +74,12 @@ app_include_js = [
 	_asset("js/crawler_login_dialog.js"),
 	_asset("js/message.js"),
 	_asset("js/bulk_upload.js"),
+	_asset("js/accessibility.js"),
 ]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/sentra_ats/css/sentra_ats.css"
-# web_include_js = "/assets/sentra_ats/js/sentra_ats.js"
+web_include_js = [_asset("js/accessibility.js")]
 
 # include custom scss in every website theme (without file extension ".scss")
 # website_theme_scss = "sentra_ats/public/scss/website"
@@ -212,7 +213,7 @@ after_migrate = "sentra_ats.setup.after_migrate"
 # Hook on document methods and events
 
 doc_events = {
-	"File": {"after_insert": "sentra_ats.employee_document.link_file"},
+	"File": {"after_insert": "sentra_ats.employee_document.link_file", "before_validate": "sentra_ats.uploads.before_validate"},
 	"Registered Device": {"validate": "sentra_ats.device_limit.validate"},
 	"User": {"validate": "sentra_ats.menu_color.validate_user", "after_insert": "sentra_ats.company_scope.on_user_insert"},
 	"Employee Checkin": {"after_insert": "sentra_ats.attendance_live.on_checkin"},
@@ -242,6 +243,7 @@ doc_events = {
 # ---------------
 
 scheduler_events = {
+	"hourly": ["sentra_ats.scoring.workflow.requeue_stale"],
 	"daily": ["sentra_ats.offboarding.mark_left_daily", 
 		"sentra_ats.tasks.daily_retention_purge",
 		"sentra_ats.subscription.refresh_all",

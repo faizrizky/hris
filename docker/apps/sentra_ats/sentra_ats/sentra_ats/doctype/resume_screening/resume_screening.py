@@ -27,12 +27,22 @@ class ResumeScreening(Document):
 			)
 
 	def validate(self):
+		self.check_file_and_duplicates()
 		for row in self._reason_rows():
 			row.reason = render(row.reason_template, row.reason_params, lang="en")
 		english = {_(name): name for name in PENALTY_RULES}
 		for row in self.rule_results or []:
 			if row.rule_type == "Penalty":
 				row.rule = english.get(row.rule, row.rule)
+
+	def check_file_and_duplicates(self):
+		# A screening without a CV only fills the queue, and one applicant has one screening (Job Applicant links to it).
+		if not self.is_new():
+			return
+		if not self.resume_file:
+			frappe.throw(_("Attach the applicant's CV before creating a Resume Screening."), title=_("CV required"))
+		if self.job_applicant and frappe.db.exists("Resume Screening", {"job_applicant": self.job_applicant}):
+			frappe.throw(_("{0} already has a Resume Screening. Open it and use Screen Again.").format(self.job_applicant), title=_("Duplicate screening"))
 
 	def _reason_rows(self):
 		return [row for row in (self.results or []) + (self.rule_results or []) if row.reason_template]

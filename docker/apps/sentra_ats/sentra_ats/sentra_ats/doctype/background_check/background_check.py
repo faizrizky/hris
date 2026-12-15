@@ -11,6 +11,7 @@ from frappe.model.document import Document
 from frappe.utils import getdate, now_datetime, nowdate
 
 from sentra_ats.bgc.analysis.risk import calculate_risk_level
+from sentra_ats.bgc.url_guard import problem as url_problem
 from sentra_ats.i18n import render
 
 
@@ -49,6 +50,9 @@ class BackgroundCheck(Document):
 
 	def validate(self):
 		self.set_consent_link()
+		for acc in self.accounts:
+			if acc.profile_url and (reason := url_problem(acc.profile_url, https_only=True)):
+				frappe.throw(_(reason) + f" ({acc.profile_url})", title=_("Invalid profile URL"))
 		# Validasi status SKCK kedaluwarsa
 		if self.skck_valid_until and getdate(self.skck_valid_until) < getdate(nowdate()):
 			self.skck_status = "Expired"

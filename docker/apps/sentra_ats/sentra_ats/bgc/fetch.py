@@ -29,6 +29,8 @@ except ImportError:
 	Adaptor = None
 
 
+from sentra_ats.bgc.url_guard import problem as url_problem  # noqa: E402
+
 # 1. Konstanta Domain Terlarang Bawaan (UU PDP & Ketentuan Layanan)
 DEFAULT_BLOCKED_DOMAINS = (
 	"instagram.com",
@@ -764,6 +766,8 @@ def fetch(
 
 	domain = get_domain(url)
 	mock_mode = is_mock or bool(getattr(config, "is_mock", False))
+	if not mock_mode and (reason := url_problem(url)):
+		raise FetchError(reason)
 	cache = cache_backend or get_default_cache_backend(is_mock=mock_mode)
 	norm_method = method.upper()
 

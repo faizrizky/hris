@@ -15,6 +15,7 @@ import frappe
 from frappe import _
 
 from sentra_ats.scoring.engine import evaluate_resume
+from sentra_ats.uploads import starts_like
 from sentra_ats.scoring.extract import extract_cv
 
 
@@ -140,10 +141,22 @@ def check_resume_size(file_url: str | None) -> None:
 		frappe.throw(_("File {0} is {1} MB. CV files may be at most {2} MB.").format(row.file_name, size, limit))
 
 
+def check_resume_content(file_url: str | None) -> None:
+	"""Reject a file whose content does not match its extension, before it becomes an empty queued screening."""
+	path = resolve_file_path(file_url)
+	if not path or not os.path.isfile(path):
+		return
+	with open(path, "rb") as f:
+		head = f.read(8)
+	if not starts_like(os.path.splitext(path)[1], head):
+		frappe.throw(_("The CV file is damaged or is not a real PDF or Word document. Please upload it again."), title=_("Invalid CV file"))
+
+
 def validate_job_applicant(doc, method=None):
 	"""Only a new or replaced CV is checked, so older applicants can still be saved."""
 	if doc.get("resume_attachment") and (doc.is_new() or doc.has_value_changed("resume_attachment")):
 		check_resume_size(doc.resume_attachment)
+		check_resume_content(doc.resume_attachment)
 
 
 def on_job_applicant_insert(doc, method=None):
@@ -211,12 +224,41 @@ def trigger_screening_if_eligible(doc):
 	frappe.enqueue(
 		"sentra_ats.scoring.workflow.process_resume_screening",
 		queue="long",
+		enqueue_after_commit=True,  # the worker must find the saved document, or the job ends silently
 		screening_name=screening.name,
 	)
 
 
 def process_resume_screening(screening_name: str):
-	"""Background job pemrosesan skrining resume."""
+	"""Background job pemrosesan skrining resume. A crash leaves a reason on the document, never a silent Queued."""
+	try:
+		_process_resume_screening(screening_name)
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(title=f"Resume screening failed: {screening_name}")
+		fail_screening(screening_name, _("The CV could not be screened. Check that the file is a readable PDF or Word document, then screen again."))
+
+
+def fail_screening(screening_name: str, reason: str) -> None:
+	if not frappe.db.exists("Resume Screening", screening_name):
+		return
+	frappe.db.set_value("Resume Screening", screening_name, {"status": "Failed", "error": reason, "result_label": _("Failed"),
+		"result_description": reason, "result_indicator": "red"})
+	applicant = frappe.db.get_value("Resume Screening", screening_name, "job_applicant")
+	if applicant:
+		frappe.db.set_value("Job Applicant", applicant, "screening_status", "Failed")
+	frappe.db.commit()
+
+
+def requeue_stale():
+	"""Hourly: a screening still Queued after 15 minutes lost its job (restart, full queue), so it is queued again."""
+	cutoff = frappe.utils.add_to_date(frappe.utils.now_datetime(), minutes=-15)
+	for name in frappe.get_all("Resume Screening", filters={"status": "Queued", "modified": ("<", cutoff), "resume_file": ("is", "set")}, pluck="name"):
+		frappe.enqueue("sentra_ats.scoring.workflow.process_resume_screening", queue="long", screening_name=name)
+		frappe.db.set_value("Resume Screening", name, "modified", frappe.utils.now_datetime(), update_modified=False)
+
+
+def _process_resume_screening(screening_name: str):
 	if not frappe.db.exists("Resume Screening", screening_name):
 		return
 
@@ -350,6 +392,7 @@ def rescreen(screening_name: str) -> dict[str, Any]:
 	frappe.enqueue(
 		"sentra_ats.scoring.workflow.process_resume_screening",
 		queue="long",
+		enqueue_after_commit=True,  # the worker must find the saved document, or the job ends silently
 		screening_name=screening.name,
 	)
 	return {"status": "Queued", "name": screening.name}

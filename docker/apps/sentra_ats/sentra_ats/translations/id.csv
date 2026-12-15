@@ -5687,3 +5687,17 @@ The person concerned left the company at their own request.,Yang bersangkutan be
 This certificate is issued to be used as appropriate.,Demikian surat keterangan ini dibuat untuk dapat dipergunakan sebagaimana mestinya.
 On behalf of,Atas nama
 The person concerned,Yang bersangkutan
+Sort,Urutkan
+"No public data was found. This does not mean the candidate is clean, so verify manually.","Tidak ditemukan data publik. Ini tidak berarti kandidat bersih, jadi periksa secara manual."
+Only public https:// addresses are allowed.,Hanya alamat https:// publik yang diizinkan.
+Addresses inside the server's own network are not allowed.,Alamat di jaringan internal server tidak diizinkan.
+Invalid profile URL,Tautan profil tidak valid
+The CV could not be screened. Check that the file is a readable PDF or Word document, then screen again.,CV tidak dapat diskrining. Pastikan berkas berupa PDF atau dokumen Word yang dapat dibaca, lalu skrining ulang.
+The CV file is damaged or is not a real PDF or Word document. Please upload it again.,Berkas CV rusak atau bukan PDF atau dokumen Word yang sebenarnya. Silakan unggah ulang.
+Invalid CV file,Berkas CV tidak valid
+Attach the applicant's CV before creating a Resume Screening.,Lampirkan CV pelamar sebelum membuat Resume Screening.
+CV required,CV wajib diisi
+{0} already has a Resume Screening. Open it and use Screen Again.,{0} sudah memiliki Resume Screening. Buka dan gunakan Screen Ulang.
+Duplicate screening,Skrining ganda
+The file is damaged or is not a real PDF or Word document. Please upload it again.,Berkas rusak atau bukan PDF atau dokumen Word yang sebenarnya. Silakan unggah ulang.
+Invalid file,Berkas tidak valid
