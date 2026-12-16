@@ -3,13 +3,16 @@
 
 """Ekstraksi teks CV murni (tanpa import frappe).
 Mendukung format PDF (via pdfplumber) dan DOCX (via zipfile + xml.etree).
-PDF scan (gambar yang nyaris tanpa teks) ditandai tidak terbaca; sistem tidak melakukan OCR.
+PDF scan (gambar yang nyaris tanpa teks) dibaca lewat OCR Tesseract bila terpasang; bila tidak, ditandai tidak terbaca.
+Teks putih di atas latar putih dan teks berukuran sangat kecil (keyword stuffing) dibuang, dan kalimat perintah
+untuk AI di dalam CV dicatat sebagai peringatan. Penilaian sendiri berbasis aturan, bukan LLM, jadi CV tidak bisa memerintahnya.
 """
 
 from __future__ import annotations
 
 import os
 import re
+import shutil
 import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
@@ -19,6 +22,17 @@ from typing import Any
 
 # Average characters per page below which a PDF is a picture, not text (real CVs have hundreds)
 SCAN_CHARS_PER_PAGE = 50
+# Text smaller than this (points) cannot be read by a person
+MIN_VISIBLE_PT = 3.0
+OCR_MAX_PAGES = 5
+OCR_DPI = 200
+INJECTION_RE = re.compile(
+	r"(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+)?(previous|prior|above|earlier)\s+(instructions?|prompts?)"
+	r"|abaikan\s+(semua\s+)?(instruksi|perintah)"
+	r"|(give|assign|beri(kan)?)\s+(this\s+|the\s+)?(candidate|resume|cv|kandidat|pelamar)\s+(a\s+)?(score|skor|nilai)"
+	r"|system\s+prompt|as\s+an\s+ai\b|you\s+are\s+(now\s+)?an?\s+(ai|assistant|language model)",
+	re.IGNORECASE,
+)
 
 
 @dataclass
@@ -42,6 +56,8 @@ class ExtractionResult:
 	table_count: int = 0
 	error: str | None = None
 	file_type: str = ""
+	# Notes for HR (English keys, translated on display): hidden text dropped, OCR used, instructions aimed at an AI
+	warnings: list[str] = field(default_factory=list)
 
 
 def normalize_text(text: str) -> str:
@@ -60,6 +76,40 @@ def normalize_text(text: str) -> str:
 	# Satukan baris tapi pertahankan paragraf ganda jika ada
 	lines = [re.sub(r"[ \t]+", " ", line).strip() for line in normalized.split("\n")]
 	return "\n".join(lines).strip()
+
+
+def find_injection(text: str) -> list[str]:
+	"""A CV that talks to an AI reviewer. Scoring is rule-based and ignores it; HR is told."""
+	if INJECTION_RE.search(text or ""):
+		return ["The CV contains instructions aimed at an AI reviewer. They were ignored; check this CV by hand."]
+	return []
+
+
+def _is_white(color: Any) -> bool:
+	if color is None:
+		return False
+	vals = list(color) if isinstance(color, (list, tuple)) else [color]
+	if not vals:
+		return False
+	if len(vals) == 4:  # CMYK: no ink at all
+		return all(float(v) <= 0.05 for v in vals)
+	return all(float(v) >= 0.95 for v in vals)
+
+
+def _hidden_char(ch: dict[str, Any], rects: list[dict[str, Any]]) -> bool:
+	"""Tiny text, or white text that is not sitting on a coloured shape (white on a dark sidebar is normal)."""
+	if float(ch.get("size") or 10) < MIN_VISIBLE_PT:
+		return True
+	if not _is_white(ch.get("non_stroking_color")):
+		return False
+	cx = (float(ch.get("x0", 0)) + float(ch.get("x1", 0))) / 2
+	cy = (float(ch.get("top", 0)) + float(ch.get("bottom", 0))) / 2
+	for r in rects:
+		if r["x0"] <= cx <= r["x1"] and r["top"] <= cy <= r["bottom"]:
+			fill = r.get("non_stroking_color")
+			if r.get("fill") and fill is not None and not _is_white(fill):
+				return False
+	return True
 
 
 def extract_docx(file_path: str) -> ExtractionResult:
@@ -84,13 +134,24 @@ def extract_docx(file_path: str) -> ExtractionResult:
 		paragraphs: list[str] = []
 		table_count = len(tree.findall(".//w:tbl", namespaces))
 
+		w = "{" + namespaces["w"] + "}"
+		hidden_runs = 0
 		for p in tree.findall(".//w:p", namespaces):
-			texts = [node.text for node in p.findall(".//w:t", namespaces) if node.text]
+			texts = []
+			for run in p.findall(".//w:r", namespaces):
+				if _hidden_run(run, w):
+					if any(n.text for n in run.findall(".//w:t", namespaces)):
+						hidden_runs += 1
+					continue
+				texts.extend(node.text for node in run.findall(".//w:t", namespaces) if node.text)
 			if texts:
 				paragraphs.append("".join(texts))
 
 		full_text = "\n".join(paragraphs)
 		norm_text = normalize_text(full_text)
+		warnings = find_injection(norm_text)
+		if hidden_runs:
+			warnings.insert(0, "Hidden text (white or tiny) was left out of the score.")
 
 		# DOCX tidak membagi halaman secara tegas; estimasi 1 halaman per ~2000 karakter (min 1)
 		est_pages = max(1, (len(norm_text) + 1999) // 2000)
@@ -105,6 +166,7 @@ def extract_docx(file_path: str) -> ExtractionResult:
 			is_multi_column=False,
 			table_count=table_count,
 			file_type="docx",
+			warnings=warnings,
 		)
 	except Exception as exc:
 		return ExtractionResult(
@@ -114,6 +176,24 @@ def extract_docx(file_path: str) -> ExtractionResult:
 			error=f"Gagal membaca file DOCX: {exc}",
 			file_type="docx",
 		)
+
+
+def _hidden_run(run: ET.Element, w: str) -> bool:
+	"""A Word run that a person cannot read: hidden, white without a shaded background, or under 3 pt."""
+	rpr = run.find(w + "rPr")
+	if rpr is None:
+		return False
+	if rpr.find(w + "vanish") is not None:
+		return True
+	sz = rpr.find(w + "sz")
+	if sz is not None and sz.get(w + "val", "").isdigit() and int(sz.get(w + "val")) / 2 < MIN_VISIBLE_PT:
+		return True
+	color = rpr.find(w + "color")
+	if color is not None and (color.get(w + "val") or "").upper() in ("FFFFFF", "FFFFFE", "FEFEFE"):
+		shd = rpr.find(w + "shd")
+		fill = (shd.get(w + "fill") or "auto").upper() if shd is not None else "AUTO"
+		return fill in ("AUTO", "FFFFFF")
+	return False
 
 
 def _detect_multi_column(words: list[dict[str, Any]], page_width: float) -> bool:
@@ -137,6 +217,24 @@ def _detect_multi_column(words: list[dict[str, Any]], page_width: float) -> bool
 	return left_ratio >= 0.25 and right_ratio >= 0.25
 
 
+def _ocr_pdf(file_path: str) -> str:
+	"""Text of an image-only PDF through Tesseract (Indonesian + English); empty when OCR is not installed."""
+	if not shutil.which("tesseract"):
+		return ""
+	try:
+		import pdfplumber
+		import pytesseract
+
+		parts = []
+		with pdfplumber.open(file_path) as pdf:
+			for page in pdf.pages[:OCR_MAX_PAGES]:
+				image = page.to_image(resolution=OCR_DPI).original
+				parts.append(pytesseract.image_to_string(image, lang="ind+eng", timeout=60))
+		return "\n\n".join(parts)
+	except Exception:
+		return ""
+
+
 def extract_pdf(file_path: str) -> ExtractionResult:
 	"""Ekstraksi teks dari file PDF via pdfplumber."""
 	try:
@@ -155,6 +253,7 @@ def extract_pdf(file_path: str) -> ExtractionResult:
 		all_page_texts: list[str] = []
 		total_tables = 0
 		multi_column_pages = 0
+		hidden_total = 0
 
 		with pdfplumber.open(file_path) as pdf:
 			page_count = len(pdf.pages)
@@ -167,7 +266,11 @@ def extract_pdf(file_path: str) -> ExtractionResult:
 					file_type="pdf",
 				)
 
-			for idx, page in enumerate(pdf.pages, start=1):
+			for idx, raw_page in enumerate(pdf.pages, start=1):
+				rects = [r for r in (raw_page.rects or []) if r.get("fill")]
+				hidden = [c for c in raw_page.chars if _hidden_char(c, rects)]
+				hidden_total += len(hidden)
+				page = raw_page.filter(lambda o, rects=rects: o.get("object_type") != "char" or not _hidden_char(o, rects)) if hidden else raw_page
 				page_text = page.extract_text() or ""
 				all_page_texts.append(page_text)
 				char_count = len(page_text.strip())
@@ -205,8 +308,18 @@ def extract_pdf(file_path: str) -> ExtractionResult:
 		is_multi_column = (multi_column_pages / page_count) > 0.5
 
 		err = None
+		warnings = []
+		if hidden_total:
+			warnings.append("Hidden text (white or tiny) was left out of the score.")
 		if is_scan:
-			err = "CV berupa gambar/scan, tidak ada teks yang bisa dibaca."
+			ocr_text = _ocr_pdf(file_path)
+			if ocr_text and len(ocr_text.strip()) / min(page_count, OCR_MAX_PAGES) >= SCAN_CHARS_PER_PAGE:
+				full_text, norm_text, is_scan = ocr_text, normalize_text(ocr_text), False
+				warnings.append("This CV is an image and was read with OCR. Check the text for reading mistakes.")
+				pages_data = [PageData(page_number=1, text=norm_text, char_count=len(norm_text), word_count=len(norm_text.split()))]
+			else:
+				err = "CV berupa gambar/scan, tidak ada teks yang bisa dibaca."
+		warnings += find_injection(norm_text)
 
 		return ExtractionResult(
 			raw_text=full_text,
@@ -218,6 +331,7 @@ def extract_pdf(file_path: str) -> ExtractionResult:
 			table_count=total_tables,
 			error=err,
 			file_type="pdf",
+			warnings=warnings,
 		)
 	except Exception as exc:
 		return ExtractionResult(

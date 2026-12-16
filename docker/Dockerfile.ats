@@ -10,12 +10,14 @@ WORKDIR /home/frappe/frappe-bench
 
 USER frappe
 # Editable: mode dev yang me-mount ./apps/sentra_ats tetap menimpa kode di dalam image tanpa build ulang.
-RUN env/bin/pip install --no-cache-dir -e apps/sentra_ats pytest
+RUN env/bin/pip install --no-cache-dir -e apps/sentra_ats pytest pytesseract
 # frontend (nginx) serves /assets from the image's own assets dir; configurator's symlink lands in a throwaway container
 RUN ln -sfn /home/frappe/frappe-bench/apps/sentra_ats/sentra_ats/public assets/sentra_ats
 
 USER root
-RUN env/bin/python -m playwright install-deps chromium && rm -rf /var/lib/apt/lists/*
+RUN env/bin/python -m playwright install-deps chromium \
+ && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng \
+ && rm -rf /var/lib/apt/lists/*
 
 USER frappe
 # patchright (mode stealth Scrapling) memakai revisi Chromium sendiri, berbeda dari playwright.

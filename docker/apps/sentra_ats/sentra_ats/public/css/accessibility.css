@@ -1,0 +1,11 @@
+/* WCAG AA contrast (4.5:1) for the greys Frappe uses for secondary text */
+:root {
+	--text-muted: #4b5563;
+	--text-light: #4b5563;
+	--disabled-text-color: #4b5563;
+	--text-on-gray: #374151;
+}
+.control-value.like-disabled-input { color: #374151; }
+.tooltip-content, .tooltip-inner { background-color: #1f2937; color: #fff; }
+.placeholder, ::placeholder { color: #6b7280; opacity: 1; }
+.form-control::placeholder { color: #6b7280; opacity: 1; }

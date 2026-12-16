@@ -5705,3 +5705,21 @@ The applicant's CV is not attached.,CV pelamar belum dilampirkan.
 No public data was found.,Tidak ditemukan data publik.
 "This does not mean the candidate is clean, so verify manually.","Ini tidak berarti kandidat bersih, jadi periksa secara manual."
 {name} applied.,{name} melamar.
+Hidden text (white or tiny) was left out of the score.,Teks tersembunyi (putih atau sangat kecil) tidak dihitung dalam skor.
+This CV is an image and was read with OCR. Check the text for reading mistakes.,CV ini berupa gambar dan dibaca dengan OCR. Periksa teksnya kalau ada salah baca.
+The CV contains instructions aimed at an AI reviewer. They were ignored; check this CV by hand.,CV memuat perintah yang ditujukan kepada AI. Perintah itu diabaikan; periksa CV ini secara manual.
+Screening failed,Skrining gagal
+"The reason was not recorded. Use Screen Again, or read the CV by hand.","Alasannya tidak tercatat. Gunakan Screen Again, atau baca CV secara manual."
+Not applicable,Tidak berlaku
+weight,bobot
+Resume Ranking,Peringkat Kandidat
+Candidate Ranking,Peringkat Kandidat
+Rank,Peringkat
+Minimum Score,Skor Minimum
+Applicant,Pelamar
+Menu,Menu
+Toggle sidebar,Buka atau tutup bilah samping
+Select all rows,Pilih semua baris
+Select row,Pilih baris
+Selected,Terpilih
+Not selected,Tidak terpilih

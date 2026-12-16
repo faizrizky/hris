@@ -60,10 +60,28 @@ frappe.ui.form.on("Resume Screening", {
 			wrapper.html(`<div class="alert alert-warning">${esc(__("Needs Manual Review"))}: ${esc(say("review", frm.doc.review_reason || frm.doc.error))}</div>`);
 			return;
 		}
+		if (frm.doc.status === "Failed") {
+			wrapper.html(`<div class="alert alert-danger">${esc(__("Screening failed"))}: ${esc(__(frm.doc.error || "The reason was not recorded. Use Screen Again, or read the CV by hand."))}</div>`);
+			return;
+		}
 		if (frm.doc.status !== "Done") {
 			wrapper.empty();
 			return;
 		}
+		// One bar per criterion: what it scored, how much it counts, and why
+		const bars = (frm.doc.results || []).map((r) => {
+			const na = !r.applicable;
+			const score = Math.max(0, Math.min(100, Number(r.score) || 0));
+			const tone = na ? "na" : score >= 75 ? "good" : score >= 50 ? "mid" : "low";
+			return `<div class="rs-bar-row">
+				<div class="rs-bar-head"><span>${esc(__(r.metric))}</span>
+					<span>${na ? esc(__("Not applicable")) : `${esc(score)} / 100 · ${esc(__("weight"))} ${esc(r.weight)}%`}</span></div>
+				<div class="rs-bar" role="img" aria-label="${esc(__(r.metric))}: ${na ? esc(__("Not applicable")) : esc(score)}"><div class="rs-bar-fill rs-${tone}" style="width:${na ? 0 : score}%"></div></div>
+				${r.reason ? `<div class="rs-bar-reason">${esc(r.reason)}</div>` : ""}
+			</div>`;
+		}).join("");
+		const warnings = (frm.doc.review_reason || "").split("\n").filter(Boolean)
+			.map((w) => `<div class="alert alert-warning">${esc(__(w))}</div>`).join("");
 		// The metric and rule tables below are the standard grids; the server translates their reasons on load
 		const hide_points = !!(frm.doc.__onload || {}).hide_penalty_points;
 		wrapper.html(`
@@ -74,6 +92,8 @@ frappe.ui.form.on("Resume Screening", {
 				· ${__("Reading confidence")}: <b>${esc(__(frm.doc.confidence || "-"))}</b>
 				${frm.doc.needs_hr_review ? `<span class="indicator-pill orange ml-2">${__("Needs HR review")}</span>` : ""}
 			</div>
+			${warnings}
+			<div class="rs-bars">${bars}</div>
 			${frm.doc.confidence_reason ? `<div class="small text-muted mb-2">${esc(say("confidence", frm.doc.confidence_reason))}</div>` : ""}
 			${(frm.doc.rule_results || []).length ? "" : `<div class="text-muted">${__("No template rules were applied.")}</div>`}
 		`);

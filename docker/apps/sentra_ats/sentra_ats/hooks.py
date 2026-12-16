@@ -64,6 +64,7 @@ app_include_css = [
 	_asset("css/menu_color.css"),
 	_asset("css/form_columns.css"),
 	_asset("css/footprint.css"),
+	_asset("css/accessibility.css"),
 ]
 app_include_js = [
 	_asset("js/hris_lite.js"),
@@ -78,7 +79,7 @@ app_include_js = [
 ]
 
 # include js, css files in header of web template
-# web_include_css = "/assets/sentra_ats/css/sentra_ats.css"
+web_include_css = [_asset("css/accessibility.css")]
 web_include_js = [_asset("js/accessibility.js")]
 
 # include custom scss in every website theme (without file extension ".scss")
@@ -299,7 +300,7 @@ override_whitelisted_methods = {
 # Request Events
 # ----------------
 # before_request = ["sentra_ats.utils.before_request"]
-# after_request = ["sentra_ats.utils.after_request"]
+after_request = ["sentra_ats.security.add_headers"]
 
 # Job Events
 # ----------

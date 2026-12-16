@@ -276,3 +276,14 @@
 	font-size: 12px;
 	color: var(--ink-gray-6);
 }
+
+/* Resume Screening: one bar per scoring criterion */
+.rs-bars { margin: 8px 0; }
+.rs-bar-row { margin-bottom: 10px; }
+.rs-bar-head { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--text-color); }
+.rs-bar { height: 8px; border-radius: 4px; background: var(--gray-200, #e5e7eb); overflow: hidden; margin: 3px 0; }
+.rs-bar-fill { height: 100%; border-radius: 4px; }
+.rs-good { background: #15803d; }
+.rs-mid { background: #b45309; }
+.rs-low { background: #b91c1c; }
+.rs-bar-reason { font-size: 12px; color: var(--text-muted); }

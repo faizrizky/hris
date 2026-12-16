@@ -127,7 +127,7 @@ def evaluate_resume(
 		"penalty_points": ruled["penalty_points"],
 		"total_score": final,
 		"passed": label["passed"],
-		"needs_hr_review": ruled["needs_hr_review"],
+		"needs_hr_review": 1 if (ruled["needs_hr_review"] or extraction.warnings) else 0,
 		"experience_level": "Experienced" if total_years >= 1.0 else "Fresh Graduate",
 		"result_label": label["result_label"],
 		"result_description": label["result_description"],
@@ -138,7 +138,7 @@ def evaluate_resume(
 		"confidence_reason": confidence_message["reason"],
 		"message_data": json.dumps({"confidence": confidence_message}, ensure_ascii=False),
 		"detected_language": language,
-		"review_reason": "",
+		"review_reason": "\n".join(extraction.warnings),
 		"sections": sections,
 	}
 
