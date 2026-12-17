@@ -226,6 +226,13 @@ def keep_only(bootinfo, allowed, app="hrms"):
 			sidebar["items"] = filter_items(sidebar["items"], unwanted)
 
 
+def apps_to_hide(conf, roles):
+	"""Site config `hris_menu_hide_apps` hides apps for everyone except admins, who keep the full desk."""
+	if "System Manager" in roles:
+		return ()
+	return tuple(conf.get("hris_menu_hide_apps") or HIDDEN_APPS)
+
+
 def menu_limit(conf):
 	"""Site config `hris_menu_only` (HR roles) or `hris_menu_only_staff` (everyone else); admins always see everything."""
 	roles = set(frappe.get_roles())
@@ -249,7 +256,7 @@ def extend_bootinfo(bootinfo):
 			keep_only(bootinfo, limit)
 		set_landing(bootinfo)
 		rename_apps(bootinfo, conf.get("hris_menu_rename") or RENAMES)
-		hide_apps(bootinfo, tuple(conf.get("hris_menu_hide_apps") or HIDDEN_APPS))
+		hide_apps(bootinfo, apps_to_hide(conf, set(frappe.get_roles())))
 
 
 def _app_files(*parts):

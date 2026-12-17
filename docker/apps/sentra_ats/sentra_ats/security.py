@@ -20,15 +20,6 @@ def is_https(request) -> bool:
 	return (request.headers.get("X-Forwarded-Proto") or request.scheme or "").split(",")[0].strip().lower() == "https"
 
 
-def secure_cookie(value: str) -> str:
-	low = value.lower()
-	if "; secure" not in low:
-		value += "; Secure"
-	if "samesite" not in low:
-		value += "; SameSite=Lax"
-	return value
-
-
 def add_headers(response=None, request=None, **_):
 	if response is None or request is None:
 		return
@@ -39,8 +30,7 @@ def add_headers(response=None, request=None, **_):
 		response.headers["Content-Security-Policy"] = CSP
 	if is_https(request):
 		response.headers.setdefault("Strict-Transport-Security", HSTS)
-		cookies = response.headers.getlist("Set-Cookie")
-		if cookies:
-			response.headers.remove("Set-Cookie")
-			for c in cookies:
-				response.headers.add("Set-Cookie", secure_cookie(c))
+		# Cookies are written to the response after these hooks run, so mark them here; Frappe itself
+		# looks at the WSGI scheme, which is plain http behind the proxy.
+		for opts in frappe.local.cookie_manager.cookies.values():
+			opts["secure"] = True

@@ -1,6 +1,6 @@
 import pytest
 
-from sentra_ats.menu import hide_apps
+from sentra_ats.menu import apps_to_hide, hide_apps
 
 
 def _boot():
@@ -229,3 +229,9 @@ def test_keep_only_narrows_menus_and_sections():
 	assert [t["link_to"] for t in boot["dock"]["hrms"]] == ["Leaves"]
 	assert [t["link_to"] for t in boot["app_data"][0]["dock"]] == ["Leaves"]
 	assert [i["label"] for i in boot["module_sidebars"]["Leaves"]["items"]] == ["Dasbor", "Leave Application"]
+
+
+def test_admins_keep_every_app_others_get_the_configured_hiding():
+	conf = {"hris_menu_hide_apps": ["erpnext"]}
+	assert apps_to_hide(conf, {"System Manager", "HR Manager"}) == ()
+	assert apps_to_hide(conf, {"HR Manager"}) == ("erpnext",)

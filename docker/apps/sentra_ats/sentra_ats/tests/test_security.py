@@ -1,6 +1,10 @@
 from werkzeug.datastructures import Headers
 
-from sentra_ats.security import add_headers, secure_cookie
+from types import SimpleNamespace
+
+import frappe
+
+from sentra_ats.security import add_headers
 
 
 class Req:
@@ -15,22 +19,24 @@ class Resp:
 		self.headers.add("Set-Cookie", "sid=abc; Path=/; HttpOnly")
 
 
-def test_cookie_gets_secure_and_samesite():
-	assert secure_cookie("sid=a; Path=/; HttpOnly") == "sid=a; Path=/; HttpOnly; Secure; SameSite=Lax"
-	assert secure_cookie("sid=a; Secure; SameSite=Strict") == "sid=a; Secure; SameSite=Strict"
+def _cookies():
+	frappe.local.cookie_manager = SimpleNamespace(cookies={"sid": {"value": "a", "secure": False}})
+	return frappe.local.cookie_manager.cookies
 
 
 def test_http_gets_headers_but_no_hsts_or_secure():
 	r = Resp()
+	cookies = _cookies()
 	add_headers(response=r, request=Req(""))
 	assert r.headers["X-Content-Type-Options"] == "nosniff"
 	assert "frame-ancestors 'self'" in r.headers["Content-Security-Policy"]
 	assert "Strict-Transport-Security" not in r.headers
-	assert "Secure" not in r.headers["Set-Cookie"]
+	assert not cookies["sid"]["secure"]
 
 
 def test_https_gets_hsts_and_secure_cookie():
 	r = Resp()
+	cookies = _cookies()
 	add_headers(response=r, request=Req("https"))
 	assert "max-age" in r.headers["Strict-Transport-Security"]
-	assert "; Secure" in r.headers["Set-Cookie"]
+	assert cookies["sid"]["secure"]
