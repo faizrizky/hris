@@ -1,4 +1,4 @@
-"""Department heads for the Sentra General (ERPNext) menus: each gets a Role Profile, assigned on the User form."""
+"""Department heads for the Sigi General (ERPNext) menus: each gets a Role Profile, assigned on the User form."""
 
 import frappe
 

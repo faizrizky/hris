@@ -36,12 +36,13 @@ def test_every_link_in_our_menu_still_opens_something():
 	assert check_links() == []
 
 
-def test_rename_apps_changes_only_the_title():
+def test_rename_apps_changes_title_and_logo_of_the_replaced_apps_only():
 	from sentra_ats.menu import rename_apps
 
 	boot = {"app_data": [{"app_name": "erpnext", "app_title": "ERPNext"}, {"app_name": "frappe", "app_title": "Framework"}]}
 	rename_apps(boot)
-	assert [e["app_title"] for e in boot["app_data"]] == ["Sentra General", "Framework"]
+	assert [e["app_title"] for e in boot["app_data"]] == ["Sigi General", "Framework"]
+	assert boot["app_data"][0]["app_logo_url"].endswith("logo-general.png") and "app_logo_url" not in boot["app_data"][1]
 
 
 def test_dedupe_keeps_each_shortcut_in_one_menu():

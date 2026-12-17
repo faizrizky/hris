@@ -785,6 +785,32 @@ def setup_job_applicant_source():
 		doc.insert(ignore_permissions=True)
 
 
+def setup_branding():
+	"""Sigi logo, favicon and name wherever the site still shows the stock Frappe or ERPNext ones; a client's own stay."""
+	logo, favicon = "/assets/sentra_ats/images/logo.png", "/assets/sentra_ats/images/favicon.png"
+	website = frappe.get_single("Website Settings")
+	changed = False
+	for field, stock, value in (
+		("app_name", ("", "Frappe", "ERPNext", None), "Sigi"),
+		("app_logo", ("", None), logo),
+		("favicon", ("", None), favicon),
+	):
+		if website.get(field) in stock and website.get(field) != value:
+			website.set(field, value)
+			changed = True
+	if changed:
+		website.flags.ignore_permissions = True
+		website.save()
+	navbar = frappe.get_single("Navbar Settings")
+	if not navbar.get("app_logo"):
+		navbar.app_logo = logo
+		navbar.flags.ignore_permissions = True
+		navbar.save()
+	system = frappe.get_single("System Settings")
+	if system.get("app_name") in ("", "Frappe", "ERPNext", None):
+		frappe.db.set_single_value("System Settings", "app_name", "Sigi")
+
+
 def after_install():
 	"""A new client site must be complete right away, not only after the next release migrates it."""
 	after_migrate()
@@ -816,6 +842,7 @@ def after_migrate():
 	setup_subscription_access()
 	remove_legacy_langganan()
 	setup_site_wide_rules()
+	setup_branding()
 	apply_module_lock()  # last: it must see the permissions set up above
 
 

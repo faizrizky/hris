@@ -2,7 +2,7 @@ import hashlib
 import os
 
 app_name = "sentra_ats"
-app_title = "Sentra ATS"
+app_title = "Sigi ATS"
 app_publisher = "HRIS Team"
 app_description = "Resume Screening and Background Check for ERPNext / Frappe HR"
 app_email = "hr@example.com"
@@ -32,7 +32,7 @@ add_to_apps_screen = [
 	{
 		"name": "sentra_ats",
 		"logo": "/assets/sentra_ats/images/logo.png",
-		"title": "Sentra ATS",
+		"title": "Sigi ATS",
 		"route": "/desk/rekrutmen",
 	}
 ]

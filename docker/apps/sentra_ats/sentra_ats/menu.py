@@ -13,7 +13,12 @@ from urllib.parse import quote
 import frappe
 
 HIDDEN_APPS = ()  # shortcut: default is rename-only; list apps in `hris_menu_hide_apps` to hide them
-RENAMES = {"erpnext": "Sentra General", "hrms": "Sentra HR"}
+RENAMES = {"erpnext": "Sigi General", "hrms": "Sigi HR"}
+# Same Sigi mark on each app tile, in its own colour (the apps ship their own logos)
+LOGOS = {
+	"erpnext": "/assets/sentra_ats/images/logo-general.png",
+	"hrms": "/assets/sentra_ats/images/logo-hr.png",
+}
 
 # One home per shortcut: an entry that both menus carry stays only in the menu that owns it.
 HR_OWNED = ("Branch", "Department", "Designation", "Holiday List", "Timesheet", "Activity Type")
@@ -26,6 +31,8 @@ def rename_apps(bootinfo, names=RENAMES):
 	for entry in bootinfo.get("app_data") or []:
 		if entry.get("app_name") in names:
 			entry["app_title"] = names[entry["app_name"]]
+		if entry.get("app_name") in LOGOS:
+			entry["app_logo_url"] = LOGOS[entry["app_name"]]
 
 
 def hide_apps(bootinfo, apps=HIDDEN_APPS):
@@ -118,7 +125,7 @@ def dedupe_shortcuts(bootinfo):
 			if sidebar:
 				labels = {i.get("label") for i in sidebar["items"] if i.get("link_to") in owned}
 				sidebar["items"] = filter_items(sidebar["items"], labels)
-	# Sentra People was the prototype's stand-in for HR; Sentra HR replaces it (a migrate does not drop a Dock row once synced).
+	# Sentra People was the prototype's stand-in for HR; Sigi HR replaces it (a migrate does not drop a Dock row once synced).
 	# The desk builds its tiles from app_data[].dock; `dock` only carries the arrangement, so both are filtered.
 	keep = lambda entries: [e for e in entries or [] if e.get("link_to") != "Sentra People"]
 	if "sentra_ats" in (bootinfo.get("dock") or {}):
