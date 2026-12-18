@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "HRIS Mobile",
+    "name": "Sigi",
     "slug": "hris-mobile",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -53,13 +53,13 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "HRIS memakai lokasi untuk memastikan kamu berada di area kerja saat check-in."
+          "locationWhenInUsePermission": "Sigi memakai lokasi untuk memastikan kamu berada di area kerja saat check-in."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "HRIS memakai kamera depan untuk memastikan kamu hadir saat check-in. Foto tidak disimpan.",
+          "cameraPermission": "Sigi memakai kamera depan untuk memastikan kamu hadir saat check-in. Foto tidak disimpan.",
           "recordAudioAndroid": false
         }
       ],
