@@ -18,6 +18,7 @@ import {
   Zap,
 } from "lucide-react";
 
+import "./login.css";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -40,7 +41,7 @@ const ASSETS = "/assets/sentra_ats";
 const LOGO = `${ASSETS}/images/sigi-logo.png`;
 const STORE = "sigi-login";
 const LANG_STORE = "sigi-login-lang";
-const INPUT = "h-[clamp(2.9rem,3.1vw,3.25rem)] rounded-[0.7rem] border-[#d6dce6] text-[clamp(0.95rem,1.05vw,1.08rem)] md:text-[clamp(0.95rem,1.05vw,1.08rem)] placeholder:text-[#7d889b]";
+const INPUT = "lp-input h-12 rounded-[0.625rem] border-[1.5px] border-[#d8dde5] bg-white pl-[3.25rem] text-base md:text-base placeholder:text-[#6b778c]";
 
 type Step = "company" | "login" | "otp" | "forgot";
 type Saved = { tenant: Tenant; email: string };
@@ -208,100 +209,94 @@ export default function LoginPage() {
   const hint = step === "company" ? t.companyHint : step === "otp" ? t.otpHint : step === "forgot" ? t.resetHint : t.signInHint;
 
   return (
-    <main className="relative isolate flex min-h-svh flex-col overflow-hidden bg-[linear-gradient(135deg,#f4f8fe_0%,#e9f2fd_55%,#dfecfc_100%)] text-foreground">
-      {/* Background as in the mockup: pale arc behind the logo, light beam, white rings and a blue curve bottom right,
-          with the office photo fading up from the bottom left. Sizes follow the viewport width like the 1600px design. */}
+    <main className="lp relative isolate flex min-h-svh flex-col overflow-hidden text-foreground">
+      {/* Background measured from the 1600x900 mockup (see login.css): pale arc, light wedge, right rings, the
+          two-tone blue curve and the office photo fading in from the bottom left. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute top-[-52.6vw] left-[-11.4vw] size-[64vw] rounded-full bg-[linear-gradient(180deg,#e2eefc_40%,#c9dffa_100%)]" />
-        <div className="absolute top-[-15vh] left-[38vw] h-[150vh] w-[26vw] rotate-[28deg] bg-white/55 blur-3xl" />
-        <div className="absolute top-[22vw] right-[-14vw] size-[42vw] rounded-full border-[1.6vw] border-white/60" />
-        <div className="absolute top-[33vw] right-[-8vw] size-[30vw] rounded-full border-[0.8vw] border-white/50" />
-        <div className="absolute right-[-37.5vw] bottom-[-46.9vw] size-[62.5vw] rounded-full bg-[linear-gradient(160deg,#5ba6f7_0%,#1f74ea_70%)]" />
+        <div className="lp-beam" />
+        <div className="lp-arc" />
+        <div className="lp-ring-fill" />
+        <div className="lp-ring-line" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`${ASSETS}/login/building.jpg`}
-          alt=""
-          className="absolute bottom-0 left-0 h-[46vh] w-full object-cover object-[70%_75%] opacity-60 [mask-image:linear-gradient(to_top,black_45%,transparent)] lg:h-[35vh] lg:w-[64vw] lg:object-[70%_82%] lg:opacity-90 lg:[mask-image:linear-gradient(to_top,black_40%,transparent),linear-gradient(to_right,black_75%,transparent)] lg:[mask-composite:intersect]"
-        />
+        <img src={`${ASSETS}/login/building.jpg`} alt="" className="lp-photo" />
+        <div className="lp-blob-outer" />
+        <div className="lp-blob-inner" />
       </div>
 
-      <header className="flex items-center justify-between px-5 pt-5 sm:px-10 lg:px-[6.5vw] lg:pt-[2.5vw]">
+      <header className="flex items-center justify-between px-5 pt-5 sm:px-10 sm:pt-8">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={LOGO} alt="Sigi" className="h-10 w-auto sm:h-12 lg:h-[clamp(3rem,4.7vw,4.75rem)]" />
-        <Button
+        <img src={LOGO} alt="Sigi" className="lp-logo h-10 w-auto sm:h-12" />
+        <button
           type="button"
-          variant="ghost"
           onClick={switchLang}
           aria-label={lang === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia"}
-          className="gap-1.5 text-[clamp(0.875rem,1.05vw,1.05rem)] font-semibold hover:bg-white/60"
+          className="lp-lang flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold hover:bg-white/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <Globe className="size-5" />
           {lang.toUpperCase()}
           <ChevronDown className="size-4" />
-        </Button>
+        </button>
       </header>
 
-      <div className="flex w-full flex-1 flex-col items-center justify-center gap-10 px-5 py-8 sm:px-10 lg:flex-row lg:items-start lg:justify-between lg:py-0 lg:pr-[11vw] lg:pl-[6.5vw]">
-        <section className="hidden lg:block lg:pt-[6.6vw]">
-          <h1 className="text-[clamp(2.75rem,5.25vw,5.75rem)] leading-[1.02] font-extrabold tracking-[-0.03em]">
-            {t.tagline1}
-            <br />
-            <span className="text-primary">{t.tagline2}</span>
-          </h1>
-          <p className="mt-[1.6vw] max-w-[33ch] text-[clamp(1.05rem,1.62vw,1.75rem)] leading-snug text-[#3d4b63]">{t.subtitle}</p>
-          <ul className="mt-[2.1vw] flex items-start">
-            {[
-              { icon: <Zap className="size-[55%] fill-primary text-primary" strokeWidth={1.5} />, label: t.feature1 },
-              { icon: <ShieldCheck className="size-[58%] fill-primary text-white" strokeWidth={2} />, label: t.feature2 },
-              { icon: <ChartNoAxesColumnIncreasing className="size-[55%] text-primary" strokeWidth={3.5} />, label: t.feature3 },
-            ].map(({ icon, label }, i) => (
-              <li key={label} className="flex items-start">
-                {i > 0 && <span aria-hidden className="mx-[3.2vw] mt-[0.5vw] h-[2.9vw] w-px bg-[#c5d3e6]" />}
-                <div className="flex w-[clamp(4.5rem,7vw,8rem)] flex-col items-center text-center">
-                  <span className="flex size-[clamp(2.75rem,3.6vw,3.75rem)] items-center justify-center rounded-[0.9rem] bg-[#dcebfd]/90 shadow-[0_1px_2px_rgb(31_116_234/0.08)]">
-                    {icon}
-                  </span>
-                  <span className="mt-[0.9vw] text-[clamp(0.8rem,1.05vw,1.05rem)] leading-snug text-[#44536b]">{label}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <section className="lp-copy hidden">
+        <h1>
+          {t.tagline1}
+          <br />
+          <span className="text-primary">{t.tagline2}</span>
+        </h1>
+        <p className="lp-subtitle">{t.subtitle}</p>
+        <ul className="lp-features">
+          {[
+            { icon: <Zap className="fill-primary text-primary" strokeWidth={1.5} />, label: t.feature1 },
+            { icon: <ShieldCheck className="fill-primary text-white" strokeWidth={2} />, label: t.feature2 },
+            { icon: <ChartNoAxesColumnIncreasing className="text-primary" strokeWidth={3.5} />, label: t.feature3 },
+          ].map(({ icon, label }, i) => (
+            <li key={label}>
+              {i > 0 && <span aria-hidden className="lp-divider" />}
+              <div className="lp-feature">
+                <span className="lp-tile">{icon}</span>
+                <span className="lp-feature-label">{label}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <section className="w-full max-w-[30rem] shrink-0 rounded-[1.5rem] bg-white px-7 py-8 shadow-[0_30px_80px_-30px_rgb(31_80_160/0.35)] sm:px-10 lg:mt-[-1.5vw] lg:w-[clamp(25rem,34.7vw,36rem)] lg:max-w-none lg:px-[2.9vw] lg:py-[2.1vw]">
+      <div className="flex flex-1 items-center justify-center px-4 py-8 sm:px-10">
+        <section className="lp-card w-full max-w-[28rem] rounded-[1.375rem] bg-white px-6 py-8 shadow-[0_24px_60px_-28px_rgb(20_70_150/0.35)] sm:px-10">
           <div className="text-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={LOGO} alt="" className="mx-auto h-14 w-auto lg:h-[clamp(3.5rem,5vw,5.25rem)]" />
-            <h2 className="mt-5 text-[clamp(1.75rem,2.5vw,2.6rem)] leading-tight font-bold tracking-tight">{t.welcome}</h2>
-            <p className="mt-2 text-[clamp(1rem,1.25vw,1.3rem)] text-[#5a6880]">{hint}</p>
+            <img src={LOGO} alt="" className="lp-card-logo mx-auto h-14 w-auto" />
+            <h2 className="lp-welcome mt-5 text-[1.75rem] leading-tight font-bold tracking-tight">{t.welcome}</h2>
+            <p className="lp-hint mt-2 text-base text-[#5b6b84]">{hint}</p>
           </div>
 
           {tenant && step !== "company" && (
-            <div className="mt-6 flex items-center gap-3 rounded-xl border bg-[oklch(0.97_0.02_250)] px-4 py-3">
+            <div className="lp-tenant mt-6 flex items-center gap-3 rounded-xl border border-[#dbe6f5] bg-[#f3f8ff] px-4 py-2.5">
               <Building2 className="size-5 shrink-0 text-primary" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{tenant.nama_company}</p>
-                <p className="text-xs text-muted-foreground">{tenant.kode}</p>
+                <p className="text-xs text-[#5b6b84]">{tenant.kode}</p>
               </div>
-              <Button type="button" variant="link" size="sm" onClick={changeCompany} className="px-0">
+              <button type="button" onClick={changeCompany} className="text-sm font-medium text-primary hover:underline">
                 {t.change}
-              </Button>
+              </button>
             </div>
           )}
 
           {error && (
-            <p role="alert" className="mt-5 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <p role="alert" className="lp-msg mt-5 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {t[error]}
             </p>
           )}
           {notice && (
-            <p role="status" className="mt-5 rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">
+            <p role="status" className="lp-msg mt-5 rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">
               {t[notice]}
             </p>
           )}
 
           {step === "company" && (
-            <form onSubmit={onCompany} className="mt-6 space-y-5">
+            <form onSubmit={onCompany} className="lp-form mt-7 flex flex-col gap-5">
               <Field id="kode" label={t.companyCode} icon={<Building2 />}>
                 <Input
                   id="kode"
@@ -313,7 +308,7 @@ export default function LoginPage() {
                   autoFocus
                   required
                   maxLength={40}
-                  className={`${INPUT} pl-12 uppercase placeholder:normal-case`}
+                  className={`${INPUT} uppercase placeholder:normal-case`}
                 />
               </Field>
               <Submit busy={busy}>{t.next}</Submit>
@@ -321,7 +316,7 @@ export default function LoginPage() {
           )}
 
           {step === "login" && (
-            <form onSubmit={onLogin} className="mt-6 space-y-5">
+            <form onSubmit={onLogin} className="lp-form mt-7 flex flex-col gap-5">
               <Field id="email" label={t.email} icon={<Mail />}>
                 <Input
                   id="email"
@@ -333,7 +328,7 @@ export default function LoginPage() {
                   autoComplete="username"
                   autoFocus={!email}
                   required
-                  className={`${INPUT} pl-12`}
+                  className={INPUT}
                 />
               </Field>
               <Field id="password" label={t.password} icon={<Lock />}>
@@ -346,34 +341,34 @@ export default function LoginPage() {
                   autoComplete="current-password"
                   autoFocus={!!email}
                   required
-                  className={`${INPUT} pr-12 pl-12`}
+                  className={`${INPUT} lp-input-eye pr-12`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? t.hidePassword : t.showPassword}
-                  className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#7d889b] hover:text-foreground"
+                  className="lp-eye absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#7d889b] hover:text-foreground"
                 >
-                  {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                  {showPassword ? <EyeOff /> : <Eye />}
                 </button>
               </Field>
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <Checkbox className="size-5 rounded-[0.35rem]" id="remember" checked={remember} onCheckedChange={(v) => setRemember(v === true)} />
-                  <Label htmlFor="remember" className="text-[clamp(0.875rem,1.03vw,1.05rem)] font-medium text-[#2b3950]">
+              <div className="lp-row flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Checkbox id="remember" className="lp-check size-5 rounded-[0.3rem]" checked={remember} onCheckedChange={(v) => setRemember(v === true)} />
+                  <Label htmlFor="remember" className="lp-remember text-[0.95rem] font-medium text-[#1f2d45]">
                     {t.remember}
                   </Label>
                 </div>
-                <Button type="button" variant="link" size="sm" onClick={() => goTo("forgot")} className="px-0 text-[clamp(0.85rem,0.95vw,0.95rem)]">
+                <button type="button" onClick={() => goTo("forgot")} className="lp-forgot text-sm font-medium text-primary hover:underline">
                   {t.forgot}
-                </Button>
+                </button>
               </div>
               <Submit busy={busy}>{t.signIn}</Submit>
             </form>
           )}
 
           {step === "otp" && (
-            <form onSubmit={onOtp} className="mt-6 space-y-5">
+            <form onSubmit={onOtp} className="lp-form mt-7 flex flex-col gap-5">
               <Field id="otp" label={t.otp} icon={<KeyRound />}>
                 <Input
                   id="otp"
@@ -383,7 +378,7 @@ export default function LoginPage() {
                   autoComplete="one-time-code"
                   autoFocus
                   required
-                  className={`${INPUT} pl-12 tracking-widest`}
+                  className={`${INPUT} tracking-widest`}
                 />
               </Field>
               <Submit busy={busy}>{t.verify}</Submit>
@@ -392,7 +387,7 @@ export default function LoginPage() {
           )}
 
           {step === "forgot" && (
-            <form onSubmit={onForgot} className="mt-6 space-y-5">
+            <form onSubmit={onForgot} className="lp-form mt-7 flex flex-col gap-5">
               <Field id="reset-email" label={t.email} icon={<Mail />}>
                 <Input
                   id="reset-email"
@@ -404,7 +399,7 @@ export default function LoginPage() {
                   autoComplete="username"
                   autoFocus
                   required
-                  className={`${INPUT} pl-12`}
+                  className={INPUT}
                 />
               </Field>
               <Submit busy={busy}>{t.sendReset}</Submit>
@@ -412,8 +407,8 @@ export default function LoginPage() {
             </form>
           )}
 
-          <p className="mt-7 text-center text-[clamp(0.875rem,1vw,1rem)] text-[#44536b]">
-            {t.noAccount} <span className="ml-1 font-medium text-primary underline underline-offset-4">{t.contactAdmin}</span>
+          <p className="lp-footer mt-7 text-center text-[0.95rem] text-[#3c485d]">
+            {t.noAccount} <span className="ml-1 font-medium text-primary underline underline-offset-[3px]">{t.contactAdmin}</span>
           </p>
         </section>
       </div>
@@ -423,15 +418,12 @@ export default function LoginPage() {
 
 function Field({ id, label, icon, children }: { id: string; label: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="space-y-2">
-      <Label htmlFor={id} className="text-[clamp(0.95rem,1.06vw,1.08rem)] font-semibold">
+    <div className="lp-field flex flex-col gap-2">
+      <Label htmlFor={id} className="lp-label text-base font-semibold text-[#0d1b3e]">
         {label}
       </Label>
       <div className="relative">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 flex w-12 items-center justify-center text-[#8a94a6] [&_svg]:size-5"
-        >
+        <span aria-hidden className="lp-icon pointer-events-none absolute inset-y-0 left-0 flex w-12 items-center justify-center text-[#8a94a6] [&_svg]:size-5">
           {icon}
         </span>
         {children}
@@ -442,7 +434,7 @@ function Field({ id, label, icon, children }: { id: string; label: string; icon:
 
 function Submit({ busy, children }: { busy: boolean; children: React.ReactNode }) {
   return (
-    <Button type="submit" disabled={busy} className="h-[clamp(3rem,3.25vw,3.4rem)] w-full rounded-[0.8rem] text-[clamp(1rem,1.2vw,1.2rem)] font-semibold shadow-[0_8px_20px_-8px_rgb(22_119_240/0.6)] hover:bg-primary/90">
+    <Button type="submit" disabled={busy} className="lp-submit h-12 w-full gap-2.5 rounded-xl bg-[#0a80f3] text-[1.05rem] font-semibold hover:bg-[#0a74dc]">
       {busy ? <Loader2 className="size-5 animate-spin" /> : children}
       {!busy && <ArrowRight className="size-5" />}
     </Button>
@@ -451,7 +443,7 @@ function Submit({ busy, children }: { busy: boolean; children: React.ReactNode }
 
 function Back({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <Button type="button" variant="ghost" onClick={onClick} className="w-full">
+    <Button type="button" variant="ghost" onClick={onClick} className="lp-back w-full">
       <ArrowLeft className="size-4" />
       {children}
     </Button>

@@ -137,7 +137,7 @@ services:
       # menuliskan password root database setiap kali.
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-admin}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-admin}
-      GUNICORN_WORKERS: "4"
+      GUNICORN_WORKERS: "${GUNICORN_WORKERS:-4}"
       GUNICORN_THREADS: "4"
       GUNICORN_TIMEOUT: "120"
 

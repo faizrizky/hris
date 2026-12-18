@@ -1,0 +1,306 @@
+/* Login page geometry, measured from the 1600x900 mockup. One design pixel = var(--u).
+   Below 1280px wide the card stands alone (mobile/tablet) and --u only sizes the background. From 1280px the
+   whole composition scales with the viewport (width and height), with shapes anchored to the edges they touch. */
+
+.lp {
+  --u: calc(100vw / 900);
+  --oy: 0px;
+  background: linear-gradient(180deg, #f2f7fe 0%, #edf5ff 100%);
+}
+
+.lp-arc,
+.lp-beam,
+.lp-ring-fill,
+.lp-ring-line,
+.lp-blob-outer,
+.lp-blob-inner {
+  position: absolute;
+  border-radius: 9999px;
+}
+
+/* Header and background stay on the viewport edges; only the headline block and the card use --oy, which
+   centres them vertically on screens taller than 16:9. */
+
+/* Pale blue arc above the headline: circle centre (520,-150), r 330. */
+.lp-arc {
+  left: calc(var(--u) * 190);
+  top: calc(var(--u) * -480);
+  width: calc(var(--u) * 660);
+  height: calc(var(--u) * 660);
+  background: radial-gradient(circle at 50% 46%, #a9d7fd 0 54%, #b5dcfd 72%, #cfe7fd 90%, #e4f1fe 100%);
+}
+
+/* Light blue wedge behind the card: circle centre (1520,980), r 950, fading out towards the top. */
+.lp-beam {
+  right: calc(var(--u) * -870);
+  top: calc(var(--u) * 30);
+  width: calc(var(--u) * 1900);
+  height: calc(var(--u) * 1900);
+  background: linear-gradient(180deg, rgb(222 237 254 / 0) 10%, #d9ebfe 24%, #cde5fe 34%, #d6e9fe 48%);
+}
+
+/* Right edge: pale disc (centre (1800,520), r 330) and a thin white arc (centre (2300,400), r 860). */
+.lp-ring-fill {
+  right: calc(var(--u) * -530);
+  top: calc(var(--u) * 190);
+  width: calc(var(--u) * 660);
+  height: calc(var(--u) * 660);
+  background: #e2effe;
+  box-shadow: 0 0 0 calc(var(--u) * 14) rgb(255 255 255 / 0.55);
+}
+.lp-ring-line {
+  right: calc(var(--u) * -1560);
+  top: calc(var(--u) * -460);
+  width: calc(var(--u) * 1720);
+  height: calc(var(--u) * 1720);
+  border: calc(var(--u) * 3) solid rgb(255 255 255 / 0.85);
+}
+
+/* Bottom right: light band (r 560) around the saturated curve (r 480), both centred at (1700,1200). */
+.lp-blob-outer {
+  right: calc(var(--u) * -660);
+  bottom: calc(var(--u) * -860);
+  width: calc(var(--u) * 1120);
+  height: calc(var(--u) * 1120);
+  background: linear-gradient(55deg, #b4dcfd 30%, #8fcbfe 37%, #62b7fe 44%);
+}
+.lp-blob-inner {
+  right: calc(var(--u) * -580);
+  bottom: calc(var(--u) * -780);
+  width: calc(var(--u) * 960);
+  height: calc(var(--u) * 960);
+  background: radial-gradient(circle, #4ca6fe 0 76%, #2d95fb 87%, #0f82f2 95%, #0577ee 100%);
+}
+
+/* Office photo: tower corner at x 710, roof at y 600; fades into the sky at the top and under the card. */
+.lp-photo {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--u) * -143);
+  width: calc(var(--u) * 960);
+  height: calc(var(--u) * 540);
+  max-width: none;
+  object-fit: cover;
+  opacity: 0.85;
+  filter: saturate(0.7) brightness(1.12) contrast(0.9);
+  -webkit-mask-image: linear-gradient(180deg, transparent 4%, rgb(0 0 0 / 0.55) 18%, #000 34%), linear-gradient(90deg, #000 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 4%, rgb(0 0 0 / 0.55) 18%, #000 34%), linear-gradient(90deg, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.lp-subtitle,
+.lp-feature-label {
+  white-space: pre-line;
+}
+
+/* Phones: the photo would sit under the card; keep it as a faint strip at the bottom. */
+@media (max-width: 1279px) {
+  .lp-photo {
+    width: 100vw;
+    height: 38svh;
+    bottom: 0;
+    opacity: 0.55;
+    object-position: 70% 70%;
+  }
+}
+
+@media (min-width: 1280px) {
+  .lp {
+    --u: min(calc(100vw / 1600), calc(100svh / 900));
+    --oy: max(0px, calc((100svh - var(--u) * 900) / 2));
+    height: 100svh;
+    min-height: calc(var(--u) * 900);
+  }
+  .lp > header,
+  .lp > div:last-child {
+    display: contents;
+  }
+
+  .lp-logo {
+    position: absolute;
+    left: calc(var(--u) * 104);
+    top: calc(var(--u) * 40);
+    height: calc(var(--u) * 75);
+  }
+  .lp-lang {
+    position: absolute;
+    right: calc(var(--u) * 62);
+    top: calc(var(--u) * 42);
+    gap: calc(var(--u) * 7);
+    padding: calc(var(--u) * 4) calc(var(--u) * 8);
+    font-size: calc(var(--u) * 17);
+    color: #0d1b3e;
+  }
+  .lp-lang svg:first-child {
+    width: calc(var(--u) * 22);
+    height: calc(var(--u) * 22);
+  }
+  .lp-lang svg:last-child {
+    width: calc(var(--u) * 15);
+    height: calc(var(--u) * 15);
+  }
+
+  .lp-copy {
+    display: block;
+    position: absolute;
+    left: calc(var(--u) * 104);
+    top: calc(var(--oy) + var(--u) * 218);
+  }
+  .lp-copy h1 {
+    font-size: calc(var(--u) * 78);
+    line-height: calc(var(--u) * 80);
+    font-weight: 800;
+    letter-spacing: -0.028em;
+    color: #051c3b;
+  }
+  .lp-subtitle {
+    margin-top: calc(var(--u) * 20);
+    font-size: calc(var(--u) * 25);
+    line-height: calc(var(--u) * 31);
+    color: #3c485d;
+  }
+  .lp-features {
+    display: flex;
+    margin-top: calc(var(--u) * 37);
+  }
+  .lp-features li {
+    display: flex;
+    align-items: flex-start;
+  }
+  .lp-divider {
+    display: block;
+    width: 1.5px;
+    height: calc(var(--u) * 45);
+    margin: calc(var(--u) * 10) calc(var(--u) * 53) 0;
+    background: #c3cbd4;
+  }
+  .lp-feature {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: calc(var(--u) * 64);
+  }
+  .lp-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--u) * 57);
+    height: calc(var(--u) * 57);
+    border-radius: calc(var(--u) * 12);
+    background: #d4e8fc;
+  }
+  .lp-tile svg {
+    width: calc(var(--u) * 30);
+    height: calc(var(--u) * 30);
+  }
+  .lp-feature-label {
+    margin-top: calc(var(--u) * 9);
+    font-size: calc(var(--u) * 16);
+    line-height: calc(var(--u) * 21);
+    text-align: center;
+    white-space: pre;
+    color: #4a5568;
+  }
+
+  .lp-card {
+    position: absolute;
+    right: calc(var(--u) * 175);
+    top: calc(var(--oy) + var(--u) * 117);
+    width: calc(var(--u) * 555);
+    max-width: none;
+    padding: calc(var(--u) * 31) calc(var(--u) * 46) calc(var(--u) * 32);
+    border-radius: calc(var(--u) * 22);
+    box-shadow: 0 calc(var(--u) * 24) calc(var(--u) * 60) calc(var(--u) * -28) rgb(20 70 150 / 0.3);
+  }
+  .lp-card-logo {
+    height: calc(var(--u) * 80);
+  }
+  .lp-welcome {
+    margin-top: calc(var(--u) * 20);
+    font-size: calc(var(--u) * 40);
+    line-height: calc(var(--u) * 48);
+    color: #051c3b;
+  }
+  .lp-hint {
+    margin-top: calc(var(--u) * 9);
+    font-size: calc(var(--u) * 20);
+    line-height: calc(var(--u) * 28);
+  }
+  .lp-tenant {
+    margin-top: calc(var(--u) * 22);
+    padding: calc(var(--u) * 10) calc(var(--u) * 16);
+    border-radius: calc(var(--u) * 12);
+    gap: calc(var(--u) * 12);
+  }
+  .lp-tenant p:first-child {
+    font-size: calc(var(--u) * 15);
+  }
+  .lp-tenant p:last-child,
+  .lp-tenant button {
+    font-size: calc(var(--u) * 13);
+  }
+  .lp-msg {
+    margin-top: calc(var(--u) * 18);
+    font-size: calc(var(--u) * 14);
+  }
+  .lp-form {
+    margin-top: calc(var(--u) * 29);
+    gap: calc(var(--u) * 20);
+  }
+  .lp-field {
+    gap: calc(var(--u) * 7);
+  }
+  .lp-label {
+    font-size: calc(var(--u) * 17);
+    line-height: calc(var(--u) * 24);
+  }
+  .lp-input {
+    height: calc(var(--u) * 48);
+    border-radius: calc(var(--u) * 10);
+    padding-left: calc(var(--u) * 60);
+    font-size: calc(var(--u) * 17);
+  }
+  .lp-input-eye {
+    padding-right: calc(var(--u) * 56);
+  }
+  .lp-icon,
+  .lp-eye {
+    width: calc(var(--u) * 54);
+  }
+  .lp-icon svg,
+  .lp-eye svg {
+    width: calc(var(--u) * 22);
+    height: calc(var(--u) * 22);
+  }
+  .lp-row {
+    margin-top: calc(var(--u) * -4);
+  }
+  .lp-check {
+    width: calc(var(--u) * 21);
+    height: calc(var(--u) * 21);
+  }
+  .lp-remember {
+    font-size: calc(var(--u) * 16.5);
+  }
+  .lp-forgot {
+    font-size: calc(var(--u) * 15);
+  }
+  .lp-submit {
+    height: calc(var(--u) * 51);
+    border-radius: calc(var(--u) * 12);
+    font-size: calc(var(--u) * 19);
+  }
+  .lp-submit svg {
+    width: calc(var(--u) * 21);
+    height: calc(var(--u) * 21);
+  }
+  .lp-back {
+    height: calc(var(--u) * 40);
+    font-size: calc(var(--u) * 15);
+  }
+  .lp-footer {
+    margin-top: calc(var(--u) * 28);
+    font-size: calc(var(--u) * 16);
+  }
+}
