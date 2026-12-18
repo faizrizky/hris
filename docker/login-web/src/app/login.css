@@ -148,7 +148,7 @@
     height: calc(var(--u) * 76);
   }
   .lp-logo span {
-    font-size: calc(var(--u) * 46);
+    font-size: calc(var(--u) * 50);
   }
   .lp-lang {
     position: absolute;
@@ -247,7 +247,7 @@
     height: calc(var(--u) * 80);
   }
   .lp-card-logo span {
-    font-size: calc(var(--u) * 54);
+    font-size: calc(var(--u) * 60);
   }
   .lp-welcome {
     margin-top: calc(var(--u) * 20);

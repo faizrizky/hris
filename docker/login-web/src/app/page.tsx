@@ -421,7 +421,7 @@ function Brand({ className }: { className: string }) {
     <div className={`flex items-center ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={MARK} alt="" className="w-auto" />
-      <span className="font-brand leading-none font-bold tracking-[-0.01em] text-[#13234a]">Sigi</span>
+      <span className="font-brand leading-none font-extrabold tracking-[-0.005em] text-[#13234a]">Sigi</span>
     </div>
   );
 }
