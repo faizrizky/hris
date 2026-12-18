@@ -38,7 +38,7 @@ import {
 import { browserLang, TEXT, type Lang, type Text } from "@/lib/i18n";
 
 const ASSETS = "/assets/sentra_ats";
-const LOGO = `${ASSETS}/images/sigi-logo.png`;
+const MARK = `${ASSETS}/images/sigi-mark.png`;
 const STORE = "sigi-login";
 const LANG_STORE = "sigi-login-lang";
 const INPUT = "lp-input h-12 rounded-[0.625rem] border-[1.5px] border-[#d8dde5] bg-white pl-[3.25rem] text-base md:text-base placeholder:text-[#6b778c]";
@@ -214,18 +214,19 @@ export default function LoginPage() {
           two-tone blue curve and the office photo fading in from the bottom left. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="lp-beam" />
+        <div className="lp-arc-outer" />
         <div className="lp-arc" />
         <div className="lp-ring-fill" />
         <div className="lp-ring-line" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`${ASSETS}/login/building.jpg`} alt="" className="lp-photo" />
+        <div className="lp-blob-light" />
         <div className="lp-blob-outer" />
         <div className="lp-blob-inner" />
       </div>
 
       <header className="flex items-center justify-between px-5 pt-5 sm:px-10 sm:pt-8">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={LOGO} alt="Sigi" className="lp-logo h-10 w-auto sm:h-12" />
+        <Brand className="lp-logo gap-2.5 [&_img]:h-10 [&_span]:text-[1.75rem] sm:[&_img]:h-12 sm:[&_span]:text-[2.1rem]" />
         <button
           type="button"
           onClick={switchLang}
@@ -265,24 +266,22 @@ export default function LoginPage() {
       <div className="flex flex-1 items-center justify-center px-4 py-8 sm:px-10">
         <section className="lp-card w-full max-w-[28rem] rounded-[1.375rem] bg-white px-6 py-8 shadow-[0_24px_60px_-28px_rgb(20_70_150/0.35)] sm:px-10">
           <div className="text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={LOGO} alt="" className="lp-card-logo mx-auto h-14 w-auto" />
+            <Brand className="lp-card-logo justify-center gap-3 [&_img]:h-14 [&_span]:text-[2.4rem]" />
             <h2 className="lp-welcome mt-5 text-[1.75rem] leading-tight font-bold tracking-tight">{t.welcome}</h2>
-            <p className="lp-hint mt-2 text-base text-[#5b6b84]">{hint}</p>
+            <p className="lp-hint mt-2 text-base text-balance text-[#5b6b84]">
+              {tenant && step !== "company" ? (
+                <>
+                  {t.signInTo} <span className="font-semibold text-[#1f2d45]">{tenant.nama_company}</span>
+                  {" · "}
+                  <button type="button" onClick={changeCompany} className="font-medium text-primary hover:underline">
+                    {t.change}
+                  </button>
+                </>
+              ) : (
+                hint
+              )}
+            </p>
           </div>
-
-          {tenant && step !== "company" && (
-            <div className="lp-tenant mt-6 flex items-center gap-3 rounded-xl border border-[#dbe6f5] bg-[#f3f8ff] px-4 py-2.5">
-              <Building2 className="size-5 shrink-0 text-primary" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{tenant.nama_company}</p>
-                <p className="text-xs text-[#5b6b84]">{tenant.kode}</p>
-              </div>
-              <button type="button" onClick={changeCompany} className="text-sm font-medium text-primary hover:underline">
-                {t.change}
-              </button>
-            </div>
-          )}
 
           {error && (
             <p role="alert" className="lp-msg mt-5 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -413,6 +412,17 @@ export default function LoginPage() {
         </section>
       </div>
     </main>
+  );
+}
+
+/** Sigi logo: the S mark plus the name set in the rounded geometric brand font. */
+function Brand({ className }: { className: string }) {
+  return (
+    <div className={`flex items-center ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={MARK} alt="" className="w-auto" />
+      <span className="font-brand leading-none font-bold tracking-[-0.01em] text-[#13234a]">Sigi</span>
+    </div>
   );
 }
 

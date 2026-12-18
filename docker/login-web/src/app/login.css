@@ -9,6 +9,8 @@
 }
 
 .lp-arc,
+.lp-arc-outer,
+.lp-blob-light,
 .lp-beam,
 .lp-ring-fill,
 .lp-ring-line,
@@ -21,13 +23,21 @@
 /* Header and background stay on the viewport edges; only the headline block and the card use --oy, which
    centres them vertically on screens taller than 16:9. */
 
-/* Pale blue arc above the headline: circle centre (520,-150), r 330. */
+/* Arc above the headline, two layers measured from the mockup: a pale outer band (centre (330,-300), r 485) and
+   the light blue inner circle (centre (200,-250), r 450). Both fade out to the left so the logo sits on light. */
+.lp-arc-outer {
+  left: calc(var(--u) * -155);
+  top: calc(var(--u) * -785);
+  width: calc(var(--u) * 970);
+  height: calc(var(--u) * 970);
+  background: linear-gradient(90deg, rgb(219 236 253 / 0) 45%, #dcedfd 62%, #d5e9fd 100%);
+}
 .lp-arc {
-  left: calc(var(--u) * 190);
-  top: calc(var(--u) * -480);
-  width: calc(var(--u) * 660);
-  height: calc(var(--u) * 660);
-  background: radial-gradient(circle at 50% 46%, #a9d7fd 0 54%, #b5dcfd 72%, #cfe7fd 90%, #e4f1fe 100%);
+  left: calc(var(--u) * -250);
+  top: calc(var(--u) * -700);
+  width: calc(var(--u) * 900);
+  height: calc(var(--u) * 900);
+  background: linear-gradient(90deg, rgb(179 217 252 / 0) 52%, #d6eafe 62%, #c3e0fe 72%, #b0d8fd 80%, #b3d9fc 100%);
 }
 
 /* Light blue wedge behind the card: circle centre (1520,980), r 950, fading out towards the top. */
@@ -36,7 +46,7 @@
   top: calc(var(--u) * 30);
   width: calc(var(--u) * 1900);
   height: calc(var(--u) * 1900);
-  background: linear-gradient(180deg, rgb(222 237 254 / 0) 10%, #d9ebfe 24%, #cde5fe 34%, #d6e9fe 48%);
+  background: linear-gradient(180deg, rgb(207 230 254 / 0) 10%, #cfe6fe 19%, #bfdffd 28%, #c3e1fd 48%);
 }
 
 /* Right edge: pale disc (centre (1800,520), r 330) and a thin white arc (centre (2300,400), r 860). */
@@ -45,31 +55,42 @@
   top: calc(var(--u) * 190);
   width: calc(var(--u) * 660);
   height: calc(var(--u) * 660);
-  background: #e2effe;
-  box-shadow: 0 0 0 calc(var(--u) * 14) rgb(255 255 255 / 0.55);
+  background: #d8eafd;
+  box-shadow: 0 0 0 calc(var(--u) * 14) rgb(255 255 255 / 0.3);
 }
 .lp-ring-line {
   right: calc(var(--u) * -1560);
   top: calc(var(--u) * -460);
   width: calc(var(--u) * 1720);
   height: calc(var(--u) * 1720);
-  border: calc(var(--u) * 3) solid rgb(255 255 255 / 0.85);
+  border: calc(var(--u) * 3) solid rgb(255 255 255 / 0.45);
 }
 
-/* Bottom right: light band (r 560) around the saturated curve (r 480), both centred at (1700,1200). */
+/* Bottom right: a soft pale sweep (centre (1900,1250), r 790) behind the two blue layers. */
+.lp-blob-light {
+  right: calc(var(--u) * -1090);
+  bottom: calc(var(--u) * -1140);
+  width: calc(var(--u) * 1580);
+  height: calc(var(--u) * 1580);
+  background: radial-gradient(circle closest-side, #b9dbfa 0 88%, #cce5fc 95%, #dcedfd 100%);
+}
+
+/* Bottom right, measured: mid blue band and the deep blue curve. */
 .lp-blob-outer {
-  right: calc(var(--u) * -660);
-  bottom: calc(var(--u) * -860);
-  width: calc(var(--u) * 1120);
-  height: calc(var(--u) * 1120);
-  background: linear-gradient(55deg, #b4dcfd 30%, #8fcbfe 37%, #62b7fe 44%);
+  /* centre (1780,1200), r 610: lighter at the bottom left, deeper towards the top right */
+  right: calc(var(--u) * -790);
+  bottom: calc(var(--u) * -910);
+  width: calc(var(--u) * 1220);
+  height: calc(var(--u) * 1220);
+  background: linear-gradient(60deg, #a4d4fd 30%, #9bcffd 35%, #4eaffc 45%, #5ab7fe 55%);
 }
 .lp-blob-inner {
-  right: calc(var(--u) * -580);
-  bottom: calc(var(--u) * -780);
-  width: calc(var(--u) * 960);
-  height: calc(var(--u) * 960);
-  background: radial-gradient(circle, #4ca6fe 0 76%, #2d95fb 87%, #0f82f2 95%, #0577ee 100%);
+  /* centre (1800,1150), r 510: deep blue rim, lighter inside */
+  right: calc(var(--u) * -710);
+  bottom: calc(var(--u) * -760);
+  width: calc(var(--u) * 1020);
+  height: calc(var(--u) * 1020);
+  background: radial-gradient(circle closest-side, #4ea6fe 0 70%, #43a1fe 77%, #2d98fd 84%, #1c8bf7 90%, #087eef 97%, #047cf0 100%);
 }
 
 /* Office photo: tower corner at x 710, roof at y 600; fades into the sky at the top and under the card. */
@@ -121,7 +142,13 @@
     position: absolute;
     left: calc(var(--u) * 104);
     top: calc(var(--u) * 40);
-    height: calc(var(--u) * 75);
+    gap: calc(var(--u) * 17);
+  }
+  .lp-logo img {
+    height: calc(var(--u) * 76);
+  }
+  .lp-logo span {
+    font-size: calc(var(--u) * 46);
   }
   .lp-lang {
     position: absolute;
@@ -148,10 +175,10 @@
     top: calc(var(--oy) + var(--u) * 218);
   }
   .lp-copy h1 {
-    font-size: calc(var(--u) * 78);
+    font-size: calc(var(--u) * 79);
     line-height: calc(var(--u) * 80);
-    font-weight: 800;
-    letter-spacing: -0.028em;
+    font-weight: 750;
+    letter-spacing: -0.022em;
     color: #051c3b;
   }
   .lp-subtitle {
@@ -214,7 +241,13 @@
     box-shadow: 0 calc(var(--u) * 24) calc(var(--u) * 60) calc(var(--u) * -28) rgb(20 70 150 / 0.3);
   }
   .lp-card-logo {
+    gap: calc(var(--u) * 18);
+  }
+  .lp-card-logo img {
     height: calc(var(--u) * 80);
+  }
+  .lp-card-logo span {
+    font-size: calc(var(--u) * 54);
   }
   .lp-welcome {
     margin-top: calc(var(--u) * 20);
