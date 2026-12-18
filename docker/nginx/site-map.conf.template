@@ -1,16 +1,24 @@
 # Pemilihan site Frappe per request untuk bench multi-site (satu site per company klien).
-# Urutan: header X-Frappe-Site-Name (dikirim aplikasi mobile) > Host > site default.
+# Urutan: header X-Frappe-Site-Name (dikirim aplikasi mobile) > Host nama site/klien > cookie hris_site > site default.
 # Disisipkan ke blok http nginx sebelum frappe.conf; FRAPPE_SITE_NAME_HEADER di compose diisi $hris_site.
 
-# IP dan localhost tidak pernah menjadi nama site (HP di LAN membuka lewat IP Mac), jadi diarahkan ke site default.
+# Halaman /login (sentra_ats/www/login.html) menyimpan cookie hris_site setelah kode perusahaan dicek ke registry,
+# sehingga banyak site bisa dibuka lewat satu alamat bersama (IP, localhost, domain publik seperti sigihr.tech).
+# Cookie hanya memilih site; sesi login tetap milik site itu. Hanya nama site *.localhost yang diterima.
+map $cookie_hris_site $hris_site_by_cookie {
+	~^[a-z0-9-]+\.localhost$ $cookie_hris_site;
+	default ${DEFAULT_SITE};
+}
+
 map $host $hris_site_by_host {
-	default $host;
 	# Akses dari jaringan kantor tanpa domain: <klien>.<IP>.nip.io (DNS wildcard publik, tanpa pengaturan di
 	# komputer pengguna) atau <klien>.hris.lan (isi file hosts) membuka site <klien>.localhost.
 	~^([a-z0-9-]+)\.[0-9.]+\.nip\.io$ $1.localhost;
 	~^([a-z0-9-]+)\.hris\.lan$ $1.localhost;
-	~^[0-9.]+$ ${DEFAULT_SITE};
-	localhost ${DEFAULT_SITE};
+	# Nama site langsung (mis. lewat terowongan SSH ke sentra.localhost).
+	~^[a-z0-9-]+\.localhost$ $host;
+	# Alamat bersama: IP, localhost, domain publik. Site dipilih oleh cookie, lalu site default.
+	default $hris_site_by_cookie;
 }
 
 # Nilai header dipakai di try_files, jadi hanya nama host yang sah yang diterima (menolak "..", "/", dsb.).
@@ -21,6 +29,6 @@ map $http_x_frappe_site_name $hris_site {
 	# Nama LAN yang dikirim peramban sebagai hostname-nya bukan nama site; dipilih lewat Host.
 	~^[a-z0-9-]+\.[0-9.]+\.nip\.io$ $hris_site_by_host;
 	~^[a-z0-9-]+\.hris\.lan$ $hris_site_by_host;
-	~^[a-z0-9-]+(\.[a-z0-9-]+)+$ $http_x_frappe_site_name;
+	~^[a-z0-9-]+\.localhost$ $http_x_frappe_site_name;
 	default $hris_site_by_host;
 }
