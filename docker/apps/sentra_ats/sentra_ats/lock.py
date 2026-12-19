@@ -17,7 +17,9 @@ HR_ADMIN = "HR Manager"
 FULL_ROLES = {ADMIN, HR_ADMIN}
 # Where "full rights" reaches: these modules, plus the records their menus link to from other modules.
 HR_MODULES = ("HR", "Payroll", "Sigi ATS")
-HR_EXTRA = ("Employee", "Department", "Designation", "Branch", "Holiday List", "Activity Type", "Timesheet", "Asset")
+HR_EXTRA = (
+	"Employee", "Department", "Designation", "Branch", "Holiday List", "Activity Type", "Timesheet", "Asset", "Vehicle", "Driver",
+)
 PLATFORM_ONLY = ("HRIS Subscription",)  # belongs to the platform vendor, not to a client's HR
 
 # Doctypes only the Expenses sidebar owns, plus the payroll settings screen. Shared ones (Payment Entry, Journal Entry,
