@@ -230,7 +230,7 @@ export default function LoginPage() {
         <button
           type="button"
           onClick={switchLang}
-          aria-label={lang === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia"}
+          aria-label={lang === "id" ? "ID, switch to English" : "EN, ganti ke Bahasa Indonesia"}
           className="lp-lang flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold hover:bg-white/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <Globe className="size-5" />

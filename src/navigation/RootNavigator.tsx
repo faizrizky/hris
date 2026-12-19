@@ -265,7 +265,8 @@ function MainTabs() {
         <Tab.Screen
           name="Beranda"
           component={HomeStack}
-          options={{ headerShown: false }}
+          // Kembali ke tab Beranda selalu mendarat di akarnya, bukan di halaman yang tertinggal.
+          options={{ headerShown: false, popToTopOnBlur: true }}
         />
         <Tab.Screen
           name="Absensi"

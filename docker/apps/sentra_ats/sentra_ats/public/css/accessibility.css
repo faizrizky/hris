@@ -9,3 +9,13 @@
 .tooltip-content, .tooltip-inner { background-color: #1f2937; color: #fff; }
 .placeholder, ::placeholder { color: #6b7280; opacity: 1; }
 .form-control::placeholder { color: #6b7280; opacity: 1; }
+/* portal /jobs: Frappe's #7c7c7c secondary text is below 4.5:1 */
+.text-secondary, .footer-powered, .breadcrumb [itemprop="name"] { color: #5f6368 !important; }
+.footer-powered a { color: #5f6368 !important; text-decoration: underline; }
+/* desk: breadcrumbs, amber badges and links inside timeline sentences */
+.es-breadcrumbs__label { color: #5f6368; }
+.es-badge[data-theme="amber"][data-variant="subtle"], [data-theme="amber"] .es-badge__label { color: #8a5108; }
+.es-pill[data-state="inactive"] { color: #5f6368; }
+.help-box.text-extra-muted { color: #5f6368 !important; }
+[data-fieldname="review_html"] [style*="--green-600"] { color: #1d7a4c !important; }
+.timeline-content a { text-decoration: underline; }

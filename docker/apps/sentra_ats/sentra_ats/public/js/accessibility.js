@@ -6,16 +6,17 @@
 	const named = (el) =>
 		el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.getAttribute("title") ||
 		(el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`)) || el.closest("label");
-	const BUTTONS = [["#sort", "Sort"], ["#filter", "Filter"], [".drop-icon", "Menu"], [".sidebar-toggle-btn", "Toggle sidebar"]];
+	const BUTTONS = [["#sort", "Sort"], [".match-type-dropdown-btn", "Match type"], ["#filter", "Filter"], [".drop-icon", "Menu"], [".sidebar-toggle-btn", "Toggle sidebar"]];
 
 	const control_name = (el) => {
 		if (el.classList.contains("grid-row-check")) return el.closest(".grid-heading-row") ? label("Select all rows") : label("Select row");
 		if (el.classList.contains("disabled-selected")) return label("Selected");
 		if (el.classList.contains("disabled-deselected")) return label("Not selected");
+		if (el.classList.contains("list-row-checkbox")) return `${label("Select row")} ${el.getAttribute("data-name") || ""}`.trim();
 		const control = el.closest(".frappe-control");
 		const text = control && control.querySelector(".control-label, label");
 		if (text && text.textContent.trim()) return text.textContent.trim();
-		return el.placeholder || el.getAttribute("data-fieldname") || "";
+		return el.placeholder || el.getAttribute("data-fieldname") || el.name || "";
 	};
 
 	const fix = () => {
@@ -28,6 +29,20 @@
 			const name = control_name(el);
 			if (name) el.setAttribute("aria-label", name);
 		}
+		// Icon buttons whose only name is Frappe's tooltip attribute, which screen readers ignore.
+		for (const button of document.querySelectorAll("button[data-original-title], a.icon-btn[data-original-title]")) {
+			if (!button.textContent.trim() && !named(button)) button.setAttribute("aria-label", button.getAttribute("data-original-title"));
+		}
+		// Frappe puts aria-expanded on plain containers, where ARIA does not allow it.
+		for (const el of document.querySelectorAll(".dock-user[aria-expanded], .sidebar-header[aria-expanded]")) {
+			el.removeAttribute("aria-expanded");
+		}
+		for (const image of document.querySelectorAll(".frappe-control img:not([alt])")) {
+			image.alt = control_name(image);
+		}
+		// Form tabs: the <a role="tab"> items need a tablist parent and presentational <li>.
+		for (const item of document.querySelectorAll("#form-tabs:not([role])")) item.setAttribute("role", "tablist");
+		for (const item of document.querySelectorAll("#form-tabs > li:not([role])")) item.setAttribute("role", "presentation");
 		for (const [selector, text] of BUTTONS) {
 			for (const button of document.querySelectorAll(selector)) {
 				if (!button.textContent.trim() && !named(button)) button.setAttribute("aria-label", label(text));
