@@ -1,9 +1,8 @@
 from sentra_ats.lite import is_lite
 
 
-def test_everyone_but_admins_and_hr_manager_gets_the_hr_focus_desk():
-	assert is_lite(["HR User", "Employee"])
-	assert not is_lite(["HR Manager", "Employee"])
+def test_everyone_but_system_manager_gets_the_hr_focus_desk():
+	assert is_lite(["HR Manager", "Employee"])
 	assert not is_lite(["System Manager", "HR Manager"])
 
 

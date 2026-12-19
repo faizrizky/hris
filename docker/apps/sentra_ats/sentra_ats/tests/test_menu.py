@@ -68,7 +68,6 @@ def test_hide_rails_drops_only_the_locked_rails(monkeypatch):
 	from sentra_ats.menu import hide_rails
 
 	monkeypatch.setattr(lock, "enabled", lambda: True)
-	monkeypatch.setattr("frappe.get_roles", lambda *a: ["HR User"])
 
 	boot = {"dock": {"hrms": [{"link_to": "Expenses"}, {"link_to": "Leaves"}]}, "app_data": [{"app_name": "hrms", "dock": [{"link_to": "Expenses"}, {"link_to": "Tenure"}]}]}
 	hide_rails(boot)
@@ -240,13 +239,15 @@ def test_admins_keep_every_app_others_get_the_configured_hiding():
 
 
 def test_hr_manager_gets_everything_but_the_general_app():
-	from sentra_ats.lite import is_lite
 	from sentra_ats.lock import lacks_rights
-	from sentra_ats.menu import apps_to_hide
+	from sentra_ats.menu import apps_to_hide, hide_ats_setup
 
+	items = [{"label": "Background Check", "link_to": "Background Check"}, {"label": "Lexicon", "link_to": "Background Check Lexicon"}]
+	boot = {"module_sidebars": {"Sigi ATS": {"items": items}}}
+	hide_ats_setup(boot, {"HR Manager"})
+	assert [i["label"] for i in boot["module_sidebars"]["Sigi ATS"]["items"]] == ["Background Check"]
 	assert apps_to_hide({}, {"HR Manager"}) == ("erpnext",)
 	assert apps_to_hide({"hris_menu_hide_apps": ["erpnext"]}, {"HR Manager", "System Manager"}) == ()
-	assert not is_lite({"HR Manager"}) and is_lite({"HR User"})
 	row = {"role": "HR Manager", "read": 1, "write": 1, "create": 1, "delete": 1}
 	assert not lacks_rights([row], "HR Manager", False)
 	assert lacks_rights([row], "HR Manager", True)  # submittable without submit

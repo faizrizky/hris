@@ -48,9 +48,9 @@ def hide_apps(bootinfo, apps=HIDDEN_APPS):
 
 def hide_rails(bootinfo):
 	"""Drop locked rails from the HR menu; their doctypes are also locked by permission (sentra_ats.lock)."""
-	from sentra_ats.lock import FULL_ROLES, HIDDEN_RAILS, enabled
+	from sentra_ats.lock import HIDDEN_RAILS, enabled
 
-	if not enabled() or FULL_ROLES & set(frappe.get_roles()):
+	if not enabled():
 		return
 	keep = lambda entries: [e for e in entries or [] if e.get("link_to") not in HIDDEN_RAILS]
 	if "hrms" in (bootinfo.get("dock") or {}):
@@ -244,10 +244,20 @@ def apps_to_hide(conf, roles):
 	return hidden
 
 
+def hide_ats_setup(bootinfo, roles):
+	"""The Sigi ATS menu stays at its four working screens for everyone but admins, whatever rights they hold."""
+	from sentra_ats.lite.profile import filter_items
+	from sentra_ats.lock import ADMIN_ONLY
+
+	sidebar = (bootinfo.get("module_sidebars") or {}).get("Sigi ATS")
+	if sidebar and "System Manager" not in roles:
+		sidebar["items"] = filter_items(sidebar["items"], {i.get("label") for i in sidebar["items"] if i.get("link_to") in ADMIN_ONLY})
+
+
 def menu_limit(conf):
-	"""Site config `hris_menu_only` (HR roles) or `hris_menu_only_staff` (everyone else); admins and HR Managers always see everything."""
+	"""Site config `hris_menu_only` (HR roles) or `hris_menu_only_staff` (everyone else); admins always see everything."""
 	roles = set(frappe.get_roles())
-	if roles & {"System Manager", "HR Manager"}:
+	if "System Manager" in roles:
 		return None
 	return conf.get("hris_menu_only" if roles & {"HR User", "HR Manager"} else "hris_menu_only_staff")
 
@@ -262,6 +272,7 @@ def extend_bootinfo(bootinfo):
 		hide_rails(bootinfo)
 		hide_home(bootinfo)
 		dedupe_shortcuts(bootinfo)
+		hide_ats_setup(bootinfo, set(frappe.get_roles()))
 		prune_menus(bootinfo)  # after the Roster link is added, before the landing pages are chosen
 		if limit := menu_limit(conf):
 			keep_only(bootinfo, limit)
