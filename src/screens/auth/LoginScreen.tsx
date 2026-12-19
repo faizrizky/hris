@@ -1,21 +1,11 @@
 import { useMemo } from "react";
-import {
-  KeyboardAvoidingView,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "@/components/Text";
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
-import { Palette, primaryButtonStyle } from "@/theme/colors";
+import { Palette } from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeContext";
-import { RadialGlow } from "@/components/RadialGlow";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useT } from "@/i18n";
-import { LanguagePicker } from "@/components/LanguagePicker";
-import { LogoHris } from "@/components/LogoHris";
+import { AuthShell } from "@/components/AuthShell";
 import { useLogin } from "@/hooks/useLogin";
 import { useTenant } from "@/services/tenant";
 
@@ -36,226 +26,155 @@ export function LoginScreen() {
     handleLogin,
   } = useLogin();
   const { tenant, gantiCompany } = useTenant();
-  const insets = useSafeAreaInsets();
   const t = useT();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
   // Dikeluarkan dari luar (sesi berakhir / login di perangkat lain / dikeluarkan lewat Keamanan): beri tahu sekali.
   return (
-    <View style={styles.container}>
-      {/* Pengisi warna kartu di bagian bawah: saat papan ketik naik/turun, area di bawah kartu tidak tampak hitam. */}
-      <View style={styles.bottomFiller} />
-      <RadialGlow size={340} color={c.glowTop} top={-120} right={-90} />
-      <RadialGlow size={320} color={c.glowBottom} bottom={-140} left={-110} />
+    <AuthShell>
+      <Text style={styles.sheetTitle}>{t("login.selamat")}</Text>
+      <Text style={styles.sheetSubtitle}>
+        {t("login.masukKe", { nama: tenant?.nama ?? "Sigi" })}
+      </Text>
 
-      {/* Ikut alur layout (bukan absolute): saat keyboard muncul hero mengecil
-          dan terpotong di bawah pemilih bahasa, bukan menimpanya. */}
-      <View
-        style={{
-          paddingTop: insets.top + 12,
-          paddingHorizontal: 20,
-          alignItems: "flex-start",
-          zIndex: 2,
-        }}
-      >
-        <LanguagePicker />
+      <Text style={styles.fieldLabel}>{t("login.email")}</Text>
+      <View style={styles.fieldBox}>
+        <Ionicons name="person-outline" size={18} color={c.mutedLabel} />
+        <TextInput
+          style={styles.fieldInput}
+          accessibilityLabel={t("login.email")}
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoCorrect={false}
+          placeholder={t("login.usernameIsi")}
+          placeholderTextColor={c.mutedLabel}
+        />
       </View>
 
-      {/* Hero — logo, headline, subtext, nempel ke bawah area gelap */}
-      <View style={styles.hero}>
-        <View style={styles.iconBadge}>
-          <LogoHris size={52} />
-        </View>
-
-        <Text style={styles.headline}>
-          {t("login.judul1")}
-          {"\n"}
-          <Text style={styles.headlineAccent}>{t("login.judul2")}</Text>
-        </Text>
-        <Text style={styles.subtext}>{t("login.sub")}</Text>
+      <Text style={styles.fieldLabel}>{t("login.password")}</Text>
+      <View style={styles.fieldBox}>
+        <Ionicons name="lock-closed-outline" size={18} color={c.mutedLabel} />
+        <TextInput
+          style={styles.fieldInput}
+          accessibilityLabel={t("login.password")}
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry={!isShowPassword}
+          placeholder={t("login.passwordIsi")}
+          placeholderTextColor={c.mutedLabel}
+        />
+        <Pressable
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel={
+            isShowPassword ? t("login.sembunyikan") : t("login.lihat")
+          }
+          onPress={() => setIsShowPassword((v) => !v)}
+        >
+          <Ionicons
+            name={isShowPassword ? "eye-off-outline" : "eye-outline"}
+            size={19}
+            color={c.muted}
+          />
+        </Pressable>
       </View>
 
-      {/* Sheet putih melengkung di bawah — form login beneran */}
-      <KeyboardAvoidingView behavior="padding">
-        <View style={[styles.sheet, { paddingBottom: 10 + insets.bottom }]}>
-          <Text style={styles.sheetTitle}>{t("login.masukAkun")}</Text>
-          <Text style={styles.sheetSubtitle}>{t("login.gunakanEmail")}</Text>
-
-          <View style={styles.fieldsWrapper}>
-            <View style={styles.fieldBox}>
-              <Text style={styles.fieldLabel}>{t("login.email")}</Text>
-              <TextInput
-                style={styles.fieldInput}
-                value={email}
-                onChangeText={setEmail}
-                autoCapitalize="none"
-                autoCorrect={false}
-                placeholder={t("login.usernameIsi")}
-                placeholderTextColor={c.mutedLabel}
-              />
-            </View>
-
-            <View style={styles.fieldBox}>
-              <View style={styles.passwordRow}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.fieldLabel}>{t("login.password")}</Text>
-                  <TextInput
-                    style={styles.fieldInput}
-                    value={password}
-                    onChangeText={setPassword}
-                    secureTextEntry={!isShowPassword}
-                    placeholder={t("login.passwordIsi")}
-                    placeholderTextColor={c.mutedLabel}
-                  />
-                </View>
-                <Pressable onPress={() => setIsShowPassword((v) => !v)}>
-                  <Text style={styles.showToggle}>
-                    {isShowPassword ? t("login.sembunyikan") : t("login.lihat")}
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
+      <View style={styles.rowBetween}>
+        <Pressable
+          style={styles.rememberRow}
+          onPress={() => setIsRememberMe((v) => !v)}
+        >
+          <View style={[styles.checkbox, isRememberMe && styles.checkboxOn]}>
+            {isRememberMe && (
+              <Ionicons name="checkmark" size={11} color="#fff" />
+            )}
           </View>
+          <Text style={styles.rememberLabel}>{t("login.ingat")}</Text>
+        </Pressable>
+        <Text style={styles.forgotLabel}>{t("login.lupa")}</Text>
+      </View>
 
-          <Pressable onPress={gantiCompany} disabled={isLoading}>
-            <Text style={styles.serverToggle}>
-              {t("kode.company", { nama: tenant?.nama ?? "—" })}
-              {"  ·  "}
-              {t("kode.ganti")}
-            </Text>
-          </Pressable>
+      <Text style={styles.hint}>
+        {error && <Text style={styles.errorText}>{error}</Text>}
+      </Text>
 
-          <View style={styles.rowBetween}>
-            <Pressable
-              style={styles.rememberRow}
-              onPress={() => setIsRememberMe((v) => !v)}
-            >
-              <View
-                style={[styles.checkbox, isRememberMe && styles.checkboxOn]}
-              >
-                {isRememberMe && (
-                  <Ionicons name="checkmark" size={11} color="#fff" />
-                )}
-              </View>
-              <Text style={styles.rememberLabel}>{t("login.ingat")}</Text>
-            </Pressable>
-            <Text style={styles.forgotLabel}>{t("login.lupa")}</Text>
-          </View>
-
-          <Text style={styles.hint}>
-            {error && <Text style={styles.errorText}>{error}</Text>}
+      <Pressable onPress={handleLogin} disabled={isLoading}>
+        <View style={styles.submitButton}>
+          <Text style={styles.submitLabel}>
+            {isLoading ? t("login.memproses") : t("login.masuk")}
           </Text>
-
-          <Pressable onPress={handleLogin} disabled={isLoading}>
-            <LinearGradient
-              colors={[c.accent, c.accent2]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.submitButton}
-            >
-              <Text style={styles.submitLabel}>
-                {isLoading ? t("login.memproses") : t("login.masuk")}
-              </Text>
-            </LinearGradient>
-          </Pressable>
-
-          <View style={styles.dividerRow}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerLabel}>{t("login.atau")}</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          <Pressable
-            style={styles.faceIdButton}
-            onPress={signInWithBiometric}
-            disabled={isLoading}
-          >
-            <View style={styles.faceIdIcon}>
-              <View style={styles.faceIdIconInner} />
-            </View>
-            <Text style={styles.faceIdLabel}>
-              {t("login.faceId", { nama: biometricName })}
-            </Text>
-          </Pressable>
+          <Ionicons name="arrow-forward" size={17} color="#fff" />
         </View>
-      </KeyboardAvoidingView>
-    </View>
+      </Pressable>
+
+      <View style={styles.dividerRow}>
+        <View style={styles.dividerLine} />
+        <Text style={styles.dividerLabel}>{t("login.atau")}</Text>
+        <View style={styles.dividerLine} />
+      </View>
+
+      <Pressable
+        style={styles.faceIdButton}
+        onPress={signInWithBiometric}
+        disabled={isLoading}
+      >
+        <View style={styles.faceIdIcon}>
+          <View style={styles.faceIdIconInner} />
+        </View>
+        <Text style={styles.faceIdLabel}>
+          {t("login.faceId", { nama: biometricName })}
+        </Text>
+      </Pressable>
+
+      <Pressable onPress={gantiCompany} disabled={isLoading}>
+        <Text style={styles.serverToggle}>
+          {tenant?.nama ?? "—"}
+          {"  ·  "}
+          <Text style={styles.serverLink}>{t("kode.ganti")}</Text>
+        </Text>
+      </Pressable>
+    </AuthShell>
   );
 }
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    container: { flex: 1, backgroundColor: c.headerBg },
-    bottomFiller: {
-      position: "absolute",
-      left: 0,
-      right: 0,
-      bottom: 0,
-      height: "38%",
-      backgroundColor: c.card,
-    },
-    hero: {
-      flex: 1,
-      overflow: "hidden",
-      justifyContent: "flex-end",
-      paddingHorizontal: 28,
-      paddingBottom: 26,
-    },
-    iconBadge: {
-      width: 52,
-      height: 52,
-      borderRadius: 16,
-      alignItems: "center",
-      justifyContent: "center",
-      marginBottom: 22,
-    },
-    headline: {
-      fontSize: 33,
-      lineHeight: 38,
+    sheetTitle: {
+      fontSize: 25,
       fontWeight: "800",
-      color: "#fff",
+      color: c.ink,
+      textAlign: "center",
     },
-    headlineAccent: { color: c.accentLight },
-    subtext: {
+    sheetSubtitle: {
       fontSize: 13.5,
-      lineHeight: 22,
-      color: c.onDark.muted,
-      marginTop: 12,
-      maxWidth: 290,
-    },
-
-    sheet: {
-      backgroundColor: c.card,
-      borderTopLeftRadius: 30,
-      borderTopRightRadius: 30,
-      paddingHorizontal: 24,
-      paddingTop: 26,
-      paddingBottom: 44,
-    },
-    sheetTitle: { fontSize: 16, fontWeight: "700", color: c.ink },
-    sheetSubtitle: { fontSize: 12, color: c.muted, marginTop: 5 },
-
-    fieldsWrapper: { marginTop: 18, gap: 10 },
-    fieldBox: {
-      borderWidth: 1,
-      borderColor: c.fieldBorder,
-      borderRadius: 14,
-      paddingHorizontal: 14,
-      paddingVertical: 11,
+      color: c.muted,
+      marginTop: 6,
+      marginBottom: 18,
+      textAlign: "center",
     },
     fieldLabel: {
-      fontSize: 10,
+      fontSize: 13,
       fontWeight: "600",
-      letterSpacing: 0.6,
-      textTransform: "uppercase",
-      color: c.mutedLabel,
+      color: c.ink,
+      marginBottom: 6,
+    },
+    fieldBox: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      borderWidth: 1,
+      borderColor: c.fieldBorder,
+      borderRadius: 12,
+      paddingHorizontal: 13,
+      marginBottom: 12,
     },
     fieldInput: {
+      flex: 1,
       fontSize: 14,
-      fontWeight: "500",
       color: c.ink,
-      marginTop: 3,
-      padding: 0,
+      paddingVertical: 12,
+      paddingHorizontal: 0,
     },
 
     rowBetween: {
@@ -281,18 +200,16 @@ const makeStyles = (c: Palette) =>
     hint: { fontSize: 11, color: c.muted, marginTop: 10, lineHeight: 15 },
 
     submitButton: {
-      ...primaryButtonStyle(c),
-      marginTop: 18,
+      marginTop: 6,
       paddingVertical: 15,
-      borderRadius: 16,
+      borderRadius: 12,
+      backgroundColor: c.accent,
+      flexDirection: "row",
+      gap: 8,
       alignItems: "center",
-      shadowColor: c.accent,
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.35,
-      shadowRadius: 20,
-      elevation: 6,
+      justifyContent: "center",
     },
-    submitLabel: { color: "#fff", fontSize: 14.5, fontWeight: "700" },
+    submitLabel: { color: "#fff", fontSize: 15, fontWeight: "700" },
 
     dividerRow: {
       flexDirection: "row",
@@ -311,7 +228,7 @@ const makeStyles = (c: Palette) =>
       gap: 9,
       borderWidth: 1,
       borderColor: c.fieldBorder,
-      borderRadius: 16,
+      borderRadius: 12,
       paddingVertical: 13,
     },
     faceIdIcon: {
@@ -333,17 +250,12 @@ const makeStyles = (c: Palette) =>
       backgroundColor: c.info.bg,
     },
     faceIdLabel: { fontSize: 13.5, fontWeight: "600", color: c.ink },
-    passwordRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "flex-end",
-    },
-    showToggle: { fontSize: 11.5, fontWeight: "600", color: c.accent2 },
     serverToggle: {
-      fontSize: 11,
-      fontWeight: "600",
-      color: c.accent2,
-      marginTop: 12,
+      fontSize: 12,
+      color: c.muted,
+      marginTop: 16,
+      textAlign: "center",
     },
+    serverLink: { fontWeight: "700", color: c.accent },
     errorText: { color: c.bad.ink, fontSize: 13, marginBottom: 10 },
   });

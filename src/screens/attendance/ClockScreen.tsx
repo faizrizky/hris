@@ -1,10 +1,12 @@
+import { Arcs } from "@/components/Arcs";
 import { useCheckinRequirement } from "@/hooks/useCheckinRequirement";
 import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { TourTarget } from "@/components/TourTarget";
 import { useMemo } from "react";
 import type { ScreenProps } from "@/navigation/types";
 import { formatDuration, getAttendanceStatus } from "@/utils/attendanceStatus";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -82,6 +84,7 @@ export function ClockScreen({ navigation }: ScreenProps) {
   if (!state) {
     return (
       <View style={styles.container}>
+        <Arcs />
         <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
           <Pressable
             style={styles.backBtn}
@@ -232,6 +235,7 @@ export function ClockScreen({ navigation }: ScreenProps) {
 
   return (
     <View style={styles.container}>
+      <Arcs />
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Pressable
           style={styles.backBtn}
@@ -527,7 +531,7 @@ const makeStyles = (c: Palette) =>
     },
     faceBannerButton: {
       minHeight: 46,
-      borderRadius: 23,
+      borderRadius: 12,
       paddingHorizontal: 20,
       backgroundColor: c.accent,
       alignItems: "center",
@@ -554,7 +558,7 @@ const makeStyles = (c: Palette) =>
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -689,7 +693,7 @@ const makeStyles = (c: Palette) =>
       borderWidth: 1,
       borderColor: "rgba(255,255,255,0.3)",
       paddingVertical: 15,
-      borderRadius: 16,
+      borderRadius: 12,
       alignItems: "center",
       shadowColor: c.accent,
       shadowOffset: { width: 0, height: 8 },

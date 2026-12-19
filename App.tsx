@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useFonts } from "expo-font";
+import { FONTS } from "@/theme/font";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -15,6 +17,9 @@ import { AnimatedSplash } from "@/components/AnimatedSplash";
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function App() {
+  // Gagal memuat font tidak boleh menahan aplikasi: tampil dengan font bawaan.
+  const [isFontReady, fontError] = useFonts(FONTS);
+  if (!isFontReady && !fontError) return null;
   return (
     <SafeAreaProvider>
       <ThemeProvider>

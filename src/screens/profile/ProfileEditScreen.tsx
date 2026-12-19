@@ -1,3 +1,4 @@
+import { Arcs } from "@/components/Arcs";
 import { TourTarget } from "@/components/TourTarget";
 import { useMemo } from "react";
 import type { ScreenProps } from "@/navigation/types";
@@ -7,10 +8,9 @@ import {
   Pressable,
   StyleSheet,
   Switch,
-  Text,
-  TextInput,
   View,
 } from "react-native";
+import { Text, TextInput } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -108,6 +108,7 @@ export function ProfileEditScreen({ navigation }: ScreenProps) {
   if (!draft && loadError) {
     return (
       <View style={styles.container}>
+        <Arcs />
         {head}
         <View style={styles.content}>
           <ErrorState
@@ -125,6 +126,7 @@ export function ProfileEditScreen({ navigation }: ScreenProps) {
   if (!draft) {
     return (
       <View style={styles.container}>
+        <Arcs />
         {head}
         <View style={styles.content}>
           <View style={styles.card}>
@@ -161,6 +163,7 @@ export function ProfileEditScreen({ navigation }: ScreenProps) {
 
   return (
     <View style={styles.container}>
+      <Arcs />
       {head}
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
@@ -478,7 +481,7 @@ export function ProfileEditScreen({ navigation }: ScreenProps) {
             colors={
               hasInvalidEmail || isSending
                 ? [c.track, c.track]
-                : [c.accent, c.accent2]
+                : [c.accent, c.accent]
             }
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
@@ -526,15 +529,12 @@ const makeStyles = (c: Palette) =>
       gap: 12,
       paddingHorizontal: 20,
       paddingBottom: 16,
-      backgroundColor: c.card,
-      borderBottomWidth: 1,
-      borderBottomColor: c.hair,
     },
     backBtn: {
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -548,7 +548,7 @@ const makeStyles = (c: Palette) =>
       borderColor: c.cardBorder,
       borderRadius: 22,
       padding: 16,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,
@@ -613,7 +613,7 @@ const makeStyles = (c: Palette) =>
     input: {
       borderWidth: 1,
       borderColor: c.fieldBorder,
-      borderRadius: 14,
+      borderRadius: 12,
       paddingHorizontal: 13,
       paddingVertical: 12,
       fontSize: 13.5,
@@ -691,7 +691,7 @@ const makeStyles = (c: Palette) =>
       backgroundColor: c.accent,
       paddingHorizontal: 22,
       paddingVertical: 14,
-      borderRadius: 16,
+      borderRadius: 12,
     },
     saveText: { fontSize: 13.5, fontWeight: "700", color: c.mutedLabel },
   });

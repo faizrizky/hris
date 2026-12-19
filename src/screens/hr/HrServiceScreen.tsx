@@ -1,13 +1,13 @@
+import { Arcs } from "@/components/Arcs";
 import { TourTarget } from "@/components/TourTarget";
 import { useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from "react-native";
+import { Text, TextInput } from "@/components/Text";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DateSheet } from "@/components/DateSheet";
@@ -70,6 +70,7 @@ function ServiceView({
 
   return (
     <View style={styles.container}>
+      <Arcs />
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Pressable
           style={styles.backBtn}
@@ -273,15 +274,12 @@ const makeStyles = (c: Palette) =>
       gap: 12,
       paddingHorizontal: 20,
       paddingBottom: 16,
-      backgroundColor: c.card,
-      borderBottomWidth: 1,
-      borderBottomColor: c.hair,
     },
     backBtn: {
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -309,7 +307,7 @@ const makeStyles = (c: Palette) =>
     input: {
       borderWidth: 1,
       borderColor: c.fieldBorder,
-      borderRadius: 14,
+      borderRadius: 12,
       minHeight: 48,
       paddingHorizontal: 14,
       paddingVertical: 12,
@@ -326,7 +324,7 @@ const makeStyles = (c: Palette) =>
     submit: {
       ...primaryButtonStyle(c),
       backgroundColor: c.accent,
-      borderRadius: 16,
+      borderRadius: 12,
       paddingVertical: 14,
       alignItems: "center",
     },

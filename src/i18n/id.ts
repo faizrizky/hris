@@ -72,12 +72,8 @@ export const id = {
   "err.cobaLagi": "Coba lagi",
 
   // Login
-  "login.judul1": "Kelola HR Anda",
-  "login.judul2": "dari satu aplikasi",
-  "login.sub":
-    "Presensi, cuti, payroll, dan approval — tersinkron langsung dalam satu aplikasi.",
-  "login.masukAkun": "Masuk ke akun",
-  "login.gunakanEmail": "Gunakan username Anda",
+  "login.selamat": "Selamat Datang",
+  "login.masukKe": "Masuk ke akun {nama} Anda",
   "login.email": "Username",
   "login.password": "Password",
   "login.passwordIsi": "Masukkan password",
@@ -138,7 +134,6 @@ export const id = {
   "cl.terpakai": "Terpakai",
   "cl.sisaSakit": "Sisa cuti sakit",
   "cl.ajukanCuti": "Ajukan cuti",
-  "cl.ajukanCutiSub": "Tahunan, sakit, melahirkan",
   "cl.dinasLuar": "Dinas luar",
   "cl.dinasLuarSub": "Perjalanan kerja / kunjungan",
   "cl.pengajuanSaya": "Pengajuan saya",

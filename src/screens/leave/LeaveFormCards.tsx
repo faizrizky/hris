@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { ColleagueSheet } from "@/components/ColleagueSheet";
 import { Colleague } from "@/services/types";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "@/components/Text";
 import { LineIcon } from "@/components/LineIcon";
 import { PickerSheet } from "@/components/PickerSheet";
 import { ICON } from "@/constants/icons";
@@ -296,7 +297,7 @@ const makeStyles = (c: Palette) =>
       borderColor: c.cardBorder,
       borderRadius: 22,
       padding: 16,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,

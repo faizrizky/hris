@@ -1,7 +1,8 @@
 import React, { useMemo } from "react";
 import type { PagedState } from "@/hooks/usePagedList";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { Palette } from "@/theme/colors";
@@ -313,7 +314,7 @@ const makeStyles = (c: Palette) =>
       borderColor: c.cardBorder,
       borderRadius: 22,
       padding: 16,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,

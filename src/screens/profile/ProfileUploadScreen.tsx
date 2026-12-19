@@ -1,3 +1,4 @@
+import { Arcs } from "@/components/Arcs";
 import type { ScreenProps } from "@/navigation/types";
 import { useMemo } from "react";
 import {
@@ -5,10 +6,9 @@ import {
   KeyboardAvoidingView,
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from "react-native";
+import { Text, TextInput } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -69,6 +69,7 @@ export function ProfileUploadScreen({ navigation, route }: ScreenProps) {
   // otomatis tidak ditulis dua kali.
   return (
     <View style={styles.container}>
+      <Arcs />
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Pressable
           style={styles.backBtn}
@@ -264,15 +265,12 @@ const makeStyles = (c: Palette) =>
       gap: 12,
       paddingHorizontal: 20,
       paddingBottom: 16,
-      backgroundColor: c.card,
-      borderBottomWidth: 1,
-      borderBottomColor: c.hair,
     },
     backBtn: {
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -286,7 +284,7 @@ const makeStyles = (c: Palette) =>
       borderColor: c.cardBorder,
       borderRadius: 22,
       padding: 16,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,
@@ -346,7 +344,7 @@ const makeStyles = (c: Palette) =>
       ...primaryButtonStyle(c),
       flex: 1,
       paddingVertical: 11,
-      borderRadius: 13,
+      borderRadius: 12,
       backgroundColor: c.accent,
       alignItems: "center",
     },
@@ -409,7 +407,7 @@ const makeStyles = (c: Palette) =>
     input: {
       borderWidth: 1,
       borderColor: c.fieldBorder,
-      borderRadius: 14,
+      borderRadius: 12,
       paddingHorizontal: 13,
       paddingVertical: 12,
       fontSize: 13.5,
@@ -423,7 +421,7 @@ const makeStyles = (c: Palette) =>
       gap: 10,
       borderWidth: 1,
       borderColor: c.fieldBorder,
-      borderRadius: 14,
+      borderRadius: 12,
       paddingHorizontal: 13,
       paddingVertical: 13,
     },
@@ -468,7 +466,7 @@ const makeStyles = (c: Palette) =>
     uploadBtn: {
       paddingHorizontal: 22,
       paddingVertical: 14,
-      borderRadius: 16,
+      borderRadius: 12,
     },
     uploadText: { fontSize: 13.5, fontWeight: "700", color: c.mutedLabel },
   });

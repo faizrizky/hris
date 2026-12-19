@@ -1,7 +1,8 @@
 import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { type ScreenProps } from "@/navigation/types";
-import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,7 +13,7 @@ import {
 } from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeContext";
 import { ErrorState } from "@/components/ErrorState";
-import { RadialGlow } from "@/components/RadialGlow";
+import { Arcs } from "@/components/Arcs";
 import { Skeleton } from "@/components/Skeleton";
 import {
   ATTENDANCE_STATUS_LABEL,
@@ -46,14 +47,14 @@ export function StaffDetailScreen({ navigation, route }: ScreenProps) {
   const refreshControl = usePullRefresh(reload);
   const header = (
     <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-      <RadialGlow size={250} color={c.glowHeader} top={-80} right={-50} />
+      <Arcs />
 
       <View style={styles.headerRow}>
         <Pressable
           style={styles.backBtn}
           onPress={() => goBackAnimated(navigation)}
         >
-          <Ionicons name="chevron-back" size={18} color="#fff" />
+          <Ionicons name="chevron-back" size={18} color={c.ink} />
         </Pressable>
         <Text style={styles.headerTitle}>{t("stf.detail")}</Text>
       </View>
@@ -61,24 +62,19 @@ export function StaffDetailScreen({ navigation, route }: ScreenProps) {
       <View style={styles.identity}>
         {isLoading ? (
           <>
-            <Skeleton
-              width={96}
-              height={96}
-              radius={48}
-              color={c.onDark.track}
-            />
+            <Skeleton width={96} height={96} radius={48} color={c.track} />
             <Skeleton
               width={150}
               height={19}
               radius={6}
-              color={c.onDark.track}
+              color={c.track}
               style={{ marginTop: 15 }}
             />
             <Skeleton
               width={190}
               height={12}
               radius={4}
-              color={c.onDark.track}
+              color={c.track}
               style={{ marginTop: 9 }}
             />
           </>
@@ -296,11 +292,11 @@ const makeStyles = (c: Palette) =>
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.onDark.surface,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
-    headerTitle: { flex: 1, fontSize: 14, fontWeight: "700", color: "#fff" },
+    headerTitle: { flex: 1, fontSize: 14, fontWeight: "700", color: c.ink },
 
     identity: { alignItems: "center", marginTop: 16 },
     avatar: {
@@ -309,7 +305,7 @@ const makeStyles = (c: Palette) =>
       borderRadius: 48,
       backgroundColor: c.info.bg,
       borderWidth: 4,
-      borderColor: c.onDark.track,
+      borderColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -318,19 +314,19 @@ const makeStyles = (c: Palette) =>
       fontSize: 19,
       lineHeight: 23,
       fontWeight: "800",
-      color: "#fff",
+      color: c.ink,
       marginTop: 13,
     },
     role: {
       fontSize: 12.5,
       fontWeight: "500",
-      color: c.onDark.muted,
+      color: c.muted,
       marginTop: 5,
     },
     code: {
       fontSize: 10.5,
       fontWeight: "600",
-      color: c.accentLight,
+      color: c.accent,
       marginTop: 7,
     },
 
@@ -347,7 +343,7 @@ const makeStyles = (c: Palette) =>
       borderColor: c.cardBorder,
       borderRadius: 22,
       padding: 14,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,
@@ -368,7 +364,7 @@ const makeStyles = (c: Palette) =>
       borderColor: c.cardBorder,
       borderRadius: 22,
       padding: 16,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,
@@ -434,7 +430,7 @@ const makeStyles = (c: Palette) =>
     secondaryBtn: {
       flex: 1,
       paddingVertical: 14,
-      borderRadius: 22,
+      borderRadius: 12,
       ...secondaryButtonStyle(c),
       alignItems: "center",
     },
@@ -443,7 +439,7 @@ const makeStyles = (c: Palette) =>
       ...primaryButtonStyle(c),
       flex: 1,
       paddingVertical: 14,
-      borderRadius: 22,
+      borderRadius: 12,
       backgroundColor: c.accent,
       alignItems: "center",
     },

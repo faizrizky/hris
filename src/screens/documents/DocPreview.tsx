@@ -4,9 +4,9 @@ import {
   Image,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "@/components/Text";
 import { LineIcon } from "@/components/LineIcon";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { ICON } from "@/constants/icons";
@@ -136,7 +136,7 @@ const makeStyles = (c: Palette) =>
     openBtn: {
       marginTop: 12,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: 12,
       backgroundColor: c.info.bg,
       alignItems: "center",
     },

@@ -1,3 +1,4 @@
+import { Arcs } from "@/components/Arcs";
 import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { TourTarget } from "@/components/TourTarget";
 import { useMemo } from "react";
@@ -9,10 +10,9 @@ import {
   Pressable,
   StyleSheet,
   Switch,
-  Text,
-  TextInput,
   View,
 } from "react-native";
+import { Text, TextInput } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -87,6 +87,7 @@ export function ProfileSecurityScreen({ navigation }: ScreenProps) {
     if (errorMessage) {
       return (
         <View style={styles.container}>
+          <Arcs />
           {header}
           <View style={styles.content}>
             <ErrorState message={errorMessage} onRetry={load} />
@@ -96,6 +97,7 @@ export function ProfileSecurityScreen({ navigation }: ScreenProps) {
     }
     return (
       <View style={styles.container}>
+        <Arcs />
         {header}
         <View style={styles.content}>
           <Skeleton width="100%" height={160} radius={22} />
@@ -112,6 +114,7 @@ export function ProfileSecurityScreen({ navigation }: ScreenProps) {
 
   return (
     <View style={styles.container}>
+      <Arcs />
       {header}
 
       <ScrollView
@@ -462,15 +465,12 @@ const makeStyles = (c: Palette) =>
       gap: 12,
       paddingHorizontal: 20,
       paddingBottom: 16,
-      backgroundColor: c.card,
-      borderBottomWidth: 1,
-      borderBottomColor: c.hair,
     },
     backBtn: {
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -568,7 +568,7 @@ const makeStyles = (c: Palette) =>
       marginTop: 12,
       borderWidth: 1,
       borderColor: c.fieldBorder,
-      borderRadius: 14,
+      borderRadius: 12,
       paddingHorizontal: 14,
       paddingVertical: 12,
       fontSize: 14,
@@ -578,7 +578,7 @@ const makeStyles = (c: Palette) =>
       flex: 1,
       alignItems: "center",
       justifyContent: "center",
-      borderRadius: 14,
+      borderRadius: 12,
       paddingVertical: 13,
     },
     card: {
@@ -588,7 +588,7 @@ const makeStyles = (c: Palette) =>
       borderRadius: 22,
       padding: 16,
       marginTop: 12,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,
@@ -619,7 +619,7 @@ const makeStyles = (c: Palette) =>
     dangerBtn: {
       marginTop: 12,
       paddingVertical: 14,
-      borderRadius: 22,
+      borderRadius: 12,
       backgroundColor: c.bad.bg,
       alignItems: "center",
     },

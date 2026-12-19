@@ -1,7 +1,8 @@
 import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { useProfilePhoto } from "@/hooks/useProfilePhoto";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { TourStarter } from "@/components/Tour";
 import { tourTarget } from "@/components/TourTarget";
 import { Reveal, RevealScrollView as ScrollView } from "@/components/Reveal";
@@ -9,9 +10,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Card } from "@/components/Card";
 import { StatusBadge } from "@/components/StatusBadge";
-import { RadialGlow } from "@/components/RadialGlow";
-import { Palette, secondaryButtonStyle } from "@/theme/colors";
-import { useTheme } from "@/theme/ThemeContext";
+import { Arcs } from "@/components/Arcs";
+import { Palette } from "@/theme/colors";
+import { useTheme, useThemeMode } from "@/theme/ThemeContext";
 import { useSession } from "@/services/session";
 import { useTenant, type Fitur } from "@/services/tenant";
 import { LinearGradient } from "expo-linear-gradient";
@@ -105,6 +106,7 @@ export function HomeScreen() {
   const { punyaFitur } = useTenant();
   const { employee } = useSession();
   const insets = useSafeAreaInsets();
+  const isDark = useThemeMode().mode === "dark";
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
   const refreshControl = usePullRefresh(load);
@@ -383,7 +385,7 @@ export function HomeScreen() {
     <View style={styles.container}>
       {canStartTour && !isLoading ? <TourStarter /> : null}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <RadialGlow size={200} color={c.glowHeader} top={-60} right={-40} />
+        <Arcs />
 
         <View style={styles.identityRow}>
           <View style={styles.avatar}>
@@ -403,6 +405,15 @@ export function HomeScreen() {
               {employee.jobTitle} · {employee.department}
             </Text>
           </View>
+          <Image
+            source={
+              isDark
+                ? require("../../../assets/sigi-logo-white.png")
+                : require("../../../assets/sigi-logo.png")
+            }
+            resizeMode="contain"
+            style={styles.brand}
+          />
         </View>
         <Text style={styles.greeting}>{greeting}</Text>
         <Text style={styles.greetingSub}>{greetingSub}</Text>
@@ -623,6 +634,7 @@ export function HomeScreen() {
 }
 
 function StatCard({
+  iconBg,
   ink,
   icon,
   label,
@@ -644,20 +656,24 @@ function StatCard({
     // ukurannya dipegang pembungkus Reveal.
     <Reveal style={styles.statCell}>
       <View style={styles.statCard}>
-        <View style={[styles.statIcon, { backgroundColor: "transparent" }]}>
-          <Ionicons name={icon} size={24} color={ink} />
+        <View style={[styles.statIcon, { backgroundColor: iconBg }]}>
+          <Ionicons name={icon} size={19} color={ink} />
         </View>
-        <Text style={styles.statLabel}>{label}</Text>
-        {isLoading ? (
-          <Skeleton
-            width={76}
-            height={17}
-            radius={5}
-            style={{ marginTop: 7 }}
-          />
-        ) : (
-          <Text style={styles.statValue}>{value}</Text>
-        )}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={styles.statLabel} numberOfLines={2}>
+            {label}
+          </Text>
+          {isLoading ? (
+            <Skeleton
+              width={60}
+              height={15}
+              radius={5}
+              style={{ marginTop: 4 }}
+            />
+          ) : (
+            <Text style={styles.statValue}>{value}</Text>
+          )}
+        </View>
       </View>
     </Reveal>
   );
@@ -665,7 +681,6 @@ function StatCard({
 
 function QuickAction({
   iconBg,
-  ink,
   icon,
   label,
   onPress,
@@ -683,7 +698,7 @@ function QuickAction({
     <Reveal style={styles.quickCell}>
       <Pressable style={styles.quickCard} onPress={onPress}>
         <View style={styles.quickIcon}>
-          <Ionicons name={icon} size={26} color={ink} />
+          <Ionicons name={icon} size={24} color={c.accent} />
         </View>
         <Text style={styles.quickLabel} numberOfLines={2}>
           {label}
@@ -760,7 +775,7 @@ const makeStyles = (c: Palette) =>
       width: 42,
       height: 42,
       borderRadius: 14,
-      backgroundColor: c.info.bg,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
       overflow: "hidden",
@@ -768,25 +783,26 @@ const makeStyles = (c: Palette) =>
 
     avatarImage: { width: "100%", height: "100%" },
     avatarText: { fontSize: 14, fontWeight: "700", color: c.info.ink },
-    name: { fontSize: 14.5, fontWeight: "700", color: "#fff" },
+    name: { fontSize: 14.5, fontWeight: "700", color: c.ink },
+    brand: { width: 62, height: 26 },
     role: {
       fontSize: 11.5,
       fontWeight: "500",
-      color: c.onDark.muted,
+      color: c.muted,
       marginTop: 2,
     },
     greeting: {
       fontSize: 17,
       lineHeight: 22,
-      fontWeight: "700",
-      color: "#fff",
+      fontWeight: "800",
+      color: c.ink,
       marginTop: 16,
     },
     greetingSub: {
       fontSize: 12,
       lineHeight: 18,
       fontWeight: "500",
-      color: c.onDark.faint,
+      color: c.muted,
       marginTop: 4,
     },
 
@@ -916,7 +932,7 @@ const makeStyles = (c: Palette) =>
     heroCta: {
       marginTop: 12,
       paddingVertical: 13,
-      borderRadius: 14,
+      borderRadius: 12,
       backgroundColor: "#fff",
       alignItems: "center",
     },
@@ -931,37 +947,33 @@ const makeStyles = (c: Palette) =>
     statCell: { flexBasis: "48%", flexGrow: 1 },
     statCard: {
       flexGrow: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
       backgroundColor: c.card,
       borderWidth: 1,
       borderColor: c.cardBorder,
-      borderRadius: 22,
-      padding: 14,
-      shadowColor: "#0F1720",
+      borderRadius: 18,
+      padding: 11,
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,
       elevation: 3,
     },
     statIcon: {
-      width: 30,
-      height: 30,
-      borderRadius: 10,
+      width: 36,
+      height: 36,
+      borderRadius: 11,
       alignItems: "center",
       justifyContent: "center",
     },
-    statLabel: {
-      fontSize: 11.5,
-      fontWeight: "500",
-      color: c.muted,
-      marginTop: 10,
-    },
+    statLabel: { fontSize: 11, fontWeight: "500", color: c.muted },
     statValue: {
-      fontSize: 24,
-      lineHeight: 26,
+      fontSize: 16,
       fontWeight: "800",
-      letterSpacing: -0.5,
       color: c.ink,
-      marginTop: 4,
+      marginTop: 2,
     },
 
     heroCtaDone: {
@@ -972,15 +984,22 @@ const makeStyles = (c: Palette) =>
       backgroundColor: "rgba(255,255,255,0.22)",
     },
     heroCtaTextDone: { color: "#FFFFFF" },
-    quickGrid: { flexDirection: "row", flexWrap: "wrap", marginBottom: 6 },
-    quickCell: { width: "25%", alignItems: "center", marginBottom: 14 },
-    quickCard: { alignItems: "center", gap: 7, width: "100%" },
-    // Kotak putih berbingkai tipis + bayangan lembut, supaya tidak menyatu dengan latar halaman.
+    quickGrid: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      backgroundColor: c.card,
+      borderWidth: 1,
+      borderColor: c.cardBorder,
+      borderRadius: 20,
+      paddingTop: 14,
+    },
+    quickCell: { width: "25%", alignItems: "center", marginBottom: 12 },
+    quickCard: { alignItems: "center", gap: 6, width: "100%" },
     quickIcon: {
-      ...secondaryButtonStyle(c),
-      width: 62,
-      height: 62,
-      borderRadius: 18,
+      width: 48,
+      height: 48,
+      borderRadius: 15,
+      backgroundColor: c.chip,
       alignItems: "center",
       justifyContent: "center",
     },

@@ -1,3 +1,4 @@
+import { Arcs } from "@/components/Arcs";
 import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useEffect, useMemo, useState } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
@@ -11,10 +12,9 @@ import {
   Modal,
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from "react-native";
+import { Text, TextInput } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -53,6 +53,7 @@ export function FaceReviewScreen({ navigation }: ScreenProps) {
   const paged = usePagedList(items, searchableText);
   return (
     <View style={styles.container}>
+      <Arcs />
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Pressable
           style={styles.backBtn}
@@ -324,7 +325,7 @@ const makeStyles = (c: Palette) =>
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -369,7 +370,7 @@ const makeStyles = (c: Palette) =>
       flex: 1,
       alignItems: "center",
       justifyContent: "center",
-      borderRadius: 14,
+      borderRadius: 12,
       paddingVertical: 13,
     },
     buttonText: { fontSize: 13, fontWeight: "700" },
@@ -393,7 +394,7 @@ const makeStyles = (c: Palette) =>
       minHeight: 80,
       borderWidth: 1,
       borderColor: c.fieldBorder,
-      borderRadius: 14,
+      borderRadius: 12,
       paddingHorizontal: 14,
       paddingVertical: 12,
       fontSize: 14,

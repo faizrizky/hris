@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { LineIcon } from "@/components/LineIcon";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { ICON } from "@/constants/icons";

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
+import { Text } from "@/components/Text";
 import { Ionicons } from "@expo/vector-icons";
 import { Palette } from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeContext";
@@ -36,7 +37,7 @@ const makeStyles = (c: Palette) =>
       height: 44,
       marginTop: 4,
       marginBottom: 10,
-      borderRadius: 14,
+      borderRadius: 12,
       backgroundColor: c.card,
       borderWidth: 1,
       borderColor: c.panelBorder,

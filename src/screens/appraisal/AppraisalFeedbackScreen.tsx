@@ -1,13 +1,13 @@
+import { Arcs } from "@/components/Arcs";
 import { useMemo } from "react";
 import { type ScreenProps } from "@/navigation/types";
 import {
   KeyboardAvoidingView,
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from "react-native";
+import { Text, TextInput } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -75,6 +75,7 @@ export function AppraisalFeedbackScreen({ navigation, route }: ScreenProps) {
   if (!form) {
     return (
       <View style={styles.container}>
+        <Arcs />
         {header}
         <View style={styles.content}>
           {loadError ? (
@@ -103,6 +104,7 @@ export function AppraisalFeedbackScreen({ navigation, route }: ScreenProps) {
 
   return (
     <View style={styles.container}>
+      <Arcs />
       {header}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView
@@ -231,7 +233,7 @@ export function AppraisalFeedbackScreen({ navigation, route }: ScreenProps) {
             onPress={() => save(!isSelf)}
           >
             <LinearGradient
-              colors={[c.accent, c.accent2]}
+              colors={[c.accent, c.accent]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.sendBtn}
@@ -263,7 +265,7 @@ const makeStyles = (c: Palette) =>
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -369,7 +371,7 @@ const makeStyles = (c: Palette) =>
     draftBtn: {
       flex: 1,
       paddingVertical: 14,
-      borderRadius: 14,
+      borderRadius: 12,
       ...secondaryButtonStyle(c),
       alignItems: "center",
     },
@@ -377,7 +379,7 @@ const makeStyles = (c: Palette) =>
     sendBtn: {
       ...primaryButtonStyle(c),
       paddingVertical: 14,
-      borderRadius: 14,
+      borderRadius: 12,
       alignItems: "center",
     },
     sendText: { fontSize: 13, fontWeight: "700", color: "#fff" },

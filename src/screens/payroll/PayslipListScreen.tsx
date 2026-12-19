@@ -1,8 +1,10 @@
+import { Arcs } from "@/components/Arcs";
 import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import type { ScreenProps } from "@/navigation/types";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -34,6 +36,7 @@ export function PayslipListScreen({ navigation }: ScreenProps) {
   const paged = usePagedList(previous, String);
   return (
     <View style={styles.container}>
+      <Arcs />
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Pressable
           style={styles.backBtn}
@@ -141,15 +144,12 @@ const makeStyles = (c: Palette) =>
       gap: 12,
       paddingHorizontal: 20,
       paddingBottom: 16,
-      backgroundColor: c.card,
-      borderBottomWidth: 1,
-      borderBottomColor: c.hair,
     },
     backBtn: {
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },

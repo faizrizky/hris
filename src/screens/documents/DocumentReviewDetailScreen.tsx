@@ -1,13 +1,13 @@
+import { Arcs } from "@/components/Arcs";
 import { useMemo } from "react";
 import { type ScreenProps } from "@/navigation/types";
 import {
   KeyboardAvoidingView,
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from "react-native";
+import { Text, TextInput } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -47,6 +47,7 @@ export function DocumentReviewDetailScreen({ navigation, route }: ScreenProps) {
   // Dialog konfirmasi tumbuh dari tombol ini, seperti dialog Keluar.
   return (
     <View style={styles.container}>
+      <Arcs />
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Pressable
           style={styles.backBtn}
@@ -165,7 +166,7 @@ export function DocumentReviewDetailScreen({ navigation, route }: ScreenProps) {
                       colors={
                         isPending && !doc.fileUrl
                           ? [c.track, c.track]
-                          : [c.accent, c.accent2]
+                          : [c.accent, c.accent]
                       }
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 1 }}
@@ -204,7 +205,7 @@ const makeStyles = (c: Palette) =>
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -247,7 +248,7 @@ const makeStyles = (c: Palette) =>
     openBtn: {
       marginTop: 12,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: 12,
       backgroundColor: c.info.bg,
       alignItems: "center",
     },
@@ -311,7 +312,7 @@ const makeStyles = (c: Palette) =>
     secondaryBtn: {
       flex: 1,
       paddingVertical: 14,
-      borderRadius: 14,
+      borderRadius: 12,
       ...secondaryButtonStyle(c),
       alignItems: "center",
     },
@@ -319,7 +320,7 @@ const makeStyles = (c: Palette) =>
     rejectBtn: {
       flex: 1,
       paddingVertical: 14,
-      borderRadius: 14,
+      borderRadius: 12,
       backgroundColor: c.bad.bg,
       alignItems: "center",
     },
@@ -328,7 +329,7 @@ const makeStyles = (c: Palette) =>
       ...primaryButtonStyle(c),
       backgroundColor: c.accent,
       paddingVertical: 14,
-      borderRadius: 14,
+      borderRadius: 12,
       alignItems: "center",
     },
     approveText: { fontSize: 13, fontWeight: "700", color: "#fff" },

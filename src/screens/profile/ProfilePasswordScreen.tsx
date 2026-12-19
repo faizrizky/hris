@@ -1,13 +1,13 @@
+import { Arcs } from "@/components/Arcs";
 import { useMemo } from "react";
 import type { ScreenProps } from "@/navigation/types";
 import {
   KeyboardAvoidingView,
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from "react-native";
+import { Text, TextInput } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -62,6 +62,7 @@ export function ProfilePasswordScreen({ navigation }: ScreenProps) {
   if (isFinished) {
     return (
       <View style={styles.container}>
+        <Arcs />
         {header}
         <ScrollView contentContainerStyle={styles.content}>
           <LinearGradient
@@ -90,6 +91,7 @@ export function ProfilePasswordScreen({ navigation }: ScreenProps) {
 
   return (
     <View style={styles.container}>
+      <Arcs />
       {header}
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
@@ -217,7 +219,7 @@ export function ProfilePasswordScreen({ navigation }: ScreenProps) {
         </View>
         <Pressable onPress={save} disabled={!canSave}>
           <LinearGradient
-            colors={canSave ? [c.accent, c.accent2] : [c.track, c.track]}
+            colors={canSave ? [c.accent, c.accent] : [c.track, c.track]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.saveBtn}
@@ -242,15 +244,12 @@ const makeStyles = (c: Palette) =>
       gap: 12,
       paddingHorizontal: 20,
       paddingBottom: 16,
-      backgroundColor: c.card,
-      borderBottomWidth: 1,
-      borderBottomColor: c.hair,
     },
     backBtn: {
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -264,7 +263,7 @@ const makeStyles = (c: Palette) =>
       borderColor: c.cardBorder,
       borderRadius: 22,
       padding: 16,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,
@@ -290,7 +289,7 @@ const makeStyles = (c: Palette) =>
     input: {
       borderWidth: 1,
       borderColor: c.fieldBorder,
-      borderRadius: 14,
+      borderRadius: 12,
       paddingHorizontal: 13,
       paddingVertical: 12,
       fontSize: 13.5,
@@ -356,7 +355,7 @@ const makeStyles = (c: Palette) =>
       ...primaryButtonStyle(c),
       marginTop: 12,
       paddingVertical: 14,
-      borderRadius: 22,
+      borderRadius: 12,
       backgroundColor: c.accent,
       alignItems: "center",
     },
@@ -377,7 +376,7 @@ const makeStyles = (c: Palette) =>
       ...primaryButtonStyle(c),
       paddingHorizontal: 22,
       paddingVertical: 14,
-      borderRadius: 16,
+      borderRadius: 12,
     },
     saveText: { fontSize: 13.5, fontWeight: "700", color: c.mutedLabel },
   });

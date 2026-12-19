@@ -1,7 +1,9 @@
+import { Arcs } from "@/components/Arcs";
 import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import type { ScreenProps } from "@/navigation/types";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -53,6 +55,7 @@ export function TaxScreen({ navigation }: ScreenProps) {
     if (summary.error) {
       return (
         <View style={styles.container}>
+          <Arcs />
           {head}
           <ScrollView
             refreshControl={refreshControl}
@@ -65,6 +68,7 @@ export function TaxScreen({ navigation }: ScreenProps) {
     }
     return (
       <View style={styles.container}>
+        <Arcs />
         {head}
         <ScrollView
           refreshControl={refreshControl}
@@ -150,6 +154,7 @@ export function TaxScreen({ navigation }: ScreenProps) {
 
   return (
     <View style={styles.container}>
+      <Arcs />
       {head}
 
       <ScrollView
@@ -294,15 +299,12 @@ const makeStyles = (c: Palette) =>
       gap: 12,
       paddingHorizontal: 20,
       paddingBottom: 16,
-      backgroundColor: c.card,
-      borderBottomWidth: 1,
-      borderBottomColor: c.hair,
     },
     backBtn: {
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -364,7 +366,7 @@ const makeStyles = (c: Palette) =>
       borderRadius: 22,
       padding: 16,
       marginTop: 12,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,

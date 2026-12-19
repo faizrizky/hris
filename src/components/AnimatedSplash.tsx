@@ -5,14 +5,8 @@ import {
   useMemo,
   useState,
 } from "react";
-import {
-  Animated,
-  Easing,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Animated, Easing, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { LinearGradient } from "expo-linear-gradient";
 import * as SplashScreen from "expo-splash-screen";
 import { RadialGlow } from "@/components/RadialGlow";
@@ -28,6 +22,8 @@ import {
 } from "@/services/appUpdate";
 import { useT } from "@/i18n";
 import { useTenant } from "@/services/tenant";
+
+const AnimatedText = Animated.createAnimatedComponent(Text);
 
 const EASE = Easing.bezier(0.25, 0.1, 0.25, 1);
 const NAMA = "HRIS".split("");
@@ -262,7 +258,7 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
 
         <View style={styles.namaRow}>
           {NAMA.map((h, i) => (
-            <Animated.Text
+            <AnimatedText
               key={i}
               style={[
                 styles.nama,
@@ -280,7 +276,7 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
               ]}
             >
               {h}
-            </Animated.Text>
+            </AnimatedText>
           ))}
         </View>
 
@@ -300,7 +296,7 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
           />
         </Animated.View>
 
-        <Animated.Text
+        <AnimatedText
           style={[
             styles.tagline,
             {
@@ -317,7 +313,7 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
           ]}
         >
           Human Resource Information System
-        </Animated.Text>
+        </AnimatedText>
       </View>
 
       {shouldShowStatus ? (

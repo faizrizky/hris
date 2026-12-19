@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import {
@@ -118,7 +119,7 @@ const makeStyles = (c: Palette) =>
       borderColor: c.cardBorder,
       borderRadius: 22,
       padding: 16,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,
@@ -206,7 +207,7 @@ const makeStyles = (c: Palette) =>
     secondaryBtn: {
       flex: 1,
       paddingVertical: 14,
-      borderRadius: 22,
+      borderRadius: 12,
       ...secondaryButtonStyle(c),
       alignItems: "center",
     },
@@ -215,7 +216,7 @@ const makeStyles = (c: Palette) =>
       ...primaryButtonStyle(c),
       flex: 1,
       paddingVertical: 14,
-      borderRadius: 22,
+      borderRadius: 12,
       backgroundColor: c.accent,
       alignItems: "center",
     },

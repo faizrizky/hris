@@ -1,5 +1,6 @@
 import React from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet } from "react-native";
+import { Text } from "@/components/Text";
 import { useTheme } from "@/theme/ThemeContext";
 import { secondaryButtonStyle, primaryButtonStyle } from "@/theme/colors";
 

@@ -2,19 +2,14 @@ import { usePullRefresh } from "@/hooks/usePullRefresh";
 import React, { useMemo } from "react";
 import { IconBox } from "@/components/IconBox";
 import type { ScreenProps } from "@/navigation/types";
-import {
-  Animated,
-  Pressable,
-  StyleSheet,
-  Switch,
-  Text,
-  View,
-} from "react-native";
+import { Animated, Pressable, StyleSheet, Switch, View } from "react-native";
+import { Text } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { RadialGlow } from "@/components/RadialGlow";
+import { Arcs } from "@/components/Arcs";
 import { useTenant } from "@/services/tenant";
 import { Skeleton } from "@/components/Skeleton";
 import { Palette } from "@/theme/colors";
@@ -76,7 +71,7 @@ export function ProfileScreen({ navigation }: ScreenProps) {
             ]}
           />
           <LinearGradient
-            colors={["transparent", c.headerBg]}
+            colors={["transparent", c.statBg]}
             locations={[0.35, 0.95]}
             style={StyleSheet.absoluteFill}
           />
@@ -92,7 +87,7 @@ export function ProfileScreen({ navigation }: ScreenProps) {
                 {employee.fullName}
               </Text>
               <View style={styles.photoMeta}>
-                <Text style={styles.role} numberOfLines={1}>
+                <Text style={styles.photoRole} numberOfLines={1}>
                   {employee.jobTitle} · {employee.department}
                 </Text>
               </View>
@@ -111,7 +106,7 @@ export function ProfileScreen({ navigation }: ScreenProps) {
         </View>
       ) : (
         <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-          <RadialGlow size={240} color={c.glowHeader} top={-70} left={-30} />
+          <Arcs />
 
           <View style={styles.identityRow}>
             <LinearGradient
@@ -371,7 +366,7 @@ const makeStyles = (c: Palette) =>
       overflow: "hidden",
     },
     photoHero: {
-      backgroundColor: c.headerBg,
+      backgroundColor: c.statBg,
       borderBottomLeftRadius: 28,
       borderBottomRightRadius: 28,
       overflow: "hidden",
@@ -420,17 +415,18 @@ const makeStyles = (c: Palette) =>
       justifyContent: "center",
     },
     avatarText: { fontSize: 22, fontWeight: "800", color: "#fff" },
-    name: { fontSize: 18, lineHeight: 22, fontWeight: "800", color: "#fff" },
+    name: { fontSize: 18, lineHeight: 22, fontWeight: "800", color: c.ink },
+    photoRole: { fontSize: 12, color: c.onDark.ink, marginTop: 4 },
     role: {
       fontSize: 12,
       fontWeight: "500",
-      color: c.onDark.muted,
+      color: c.muted,
       marginTop: 4,
     },
     empId: {
       fontSize: 10.5,
       fontWeight: "600",
-      color: c.accentLight,
+      color: c.accent,
       marginTop: 6,
     },
 
@@ -444,7 +440,7 @@ const makeStyles = (c: Palette) =>
       borderColor: c.cardBorder,
       borderRadius: 22,
       padding: 14,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,

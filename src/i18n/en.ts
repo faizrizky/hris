@@ -66,12 +66,8 @@ export const en: Record<TranslationKey, string> = {
   "err.gagalMemuat": "Failed to load",
   "err.cobaLagi": "Try again",
 
-  "login.judul1": "Manage your HR",
-  "login.judul2": "from one app",
-  "login.sub":
-    "Attendance, leave, payroll, and approvals — synced directly in one app.",
-  "login.masukAkun": "Sign in to your account",
-  "login.gunakanEmail": "Use your username",
+  "login.selamat": "Welcome Back",
+  "login.masukKe": "Sign in to your {nama} account",
   "login.email": "Username",
   "login.password": "Password",
   "login.passwordIsi": "Enter your password",
@@ -131,7 +127,6 @@ export const en: Record<TranslationKey, string> = {
   "cl.terpakai": "Used",
   "cl.sisaSakit": "Sick leave left",
   "cl.ajukanCuti": "Request leave",
-  "cl.ajukanCutiSub": "Annual, sick, maternity",
   "cl.dinasLuar": "Business trip",
   "cl.dinasLuarSub": "Work travel / visits",
   "cl.pengajuanSaya": "My requests",

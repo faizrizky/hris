@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
-import { Animated, Easing, StyleSheet, Text, View } from "react-native";
+import { Animated, Easing, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import Svg, { Line, Rect } from "react-native-svg";
 import { Palette } from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeContext";

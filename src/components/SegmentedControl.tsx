@@ -5,10 +5,10 @@ import {
   Pressable,
   StyleProp,
   StyleSheet,
-  Text,
   View,
   ViewStyle,
 } from "react-native";
+import { Text } from "@/components/Text";
 import { Palette } from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeContext";
 
@@ -101,7 +101,7 @@ const makeStyles = (c: Palette) =>
       left: 4,
       borderRadius: 11,
       backgroundColor: c.card,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.14,
       shadowRadius: 4,

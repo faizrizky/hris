@@ -1,31 +1,32 @@
 export const lightColors = {
-  accent: "#2490EF",
-  accent2: "#1B6FC9",
-  accentLight: "#7FBCF7",
+  accent: "#1677F0",
+  accent2: "#1262D6",
+  accentLight: "#8EC0FA",
 
-  bg: "#F4F7FB",
+  bg: "#EEF4FD",
   card: "#FFFFFF",
-  cardBorder: "rgba(15,23,32,0.05)",
-  fieldBorder: "rgba(15,23,32,0.12)",
-  panelBorder: "rgba(15,23,32,0.07)",
-  hair: "rgba(15,23,32,0.06)",
+  cardBorder: "rgba(33,79,150,0.06)",
+  fieldBorder: "#D8E2F1",
+  panelBorder: "rgba(33,79,150,0.09)",
+  hair: "rgba(33,79,150,0.08)",
 
-  ink: "#0F1720",
-  muted: "#64748B",
-  mutedLabel: "#94A3B8",
+  ink: "#0D1B3E",
+  muted: "#64708A",
+  mutedLabel: "#8A95AC",
 
-  chip: "#F1F5F9",
+  chip: "#EDF4FE",
   // Tinta tombol sekunder (gayanya: lihat tombolSekunder di bawah).
-  btnSoftInk: "#0F1720",
-  track: "#E2E8F0",
+  btnSoftInk: "#0D1B3E",
+  track: "#DFE8F6",
   unread: "#F2F8FF",
 
   // Permukaan gelap yang dipakai DI DALAM mode terang: header Beranda/Profil
   // dan kartu statistik PPh 21. Di mode gelap nilainya bergeser sedikit
   // supaya tidak menyatu rata dengan latar halaman.
-  headerBg: "#0F1720",
-  statBg: "#0F1720",
+  headerBg: "#E2EDFD",
+  statBg: "#0F4FB0",
 
+  arc: "rgba(120,170,245,0.22)", // lengkungan latar (Arcs)
   glowTop: "rgba(36,144,239,0.55)",
   glowBottom: "rgba(27,111,201,0.45)",
   glowHeader: "rgba(36,144,239,0.4)",
@@ -33,7 +34,7 @@ export const lightColors = {
   purple: { bg: "#EDE9FE", ink: "#7C3AED" },
   ok: { bg: "#DCFCE7", ink: "#16A34A" },
   warn: { bg: "#FEF3C7", ink: "#FBBF24" },
-  info: { bg: "#DCEBFC", ink: "#1B6FC9" },
+  info: { bg: "#E6F0FE", ink: "#1262D6" },
   bad: { bg: "#FEE2E2", ink: "#DC2626" },
 
   map: {
@@ -68,8 +69,8 @@ export const lightColors = {
 
 // Nilai diambil dari DARK_SURFACE + DARK_LIST di mockup.
 export const darkColors: Palette = {
-  accent: "#2490EF",
-  accent2: "#1B6FC9",
+  accent: "#1677F0",
+  accent2: "#1262D6",
   accentLight: "#7FBCF7",
 
   bg: "#0B1118",
@@ -91,6 +92,7 @@ export const darkColors: Palette = {
   headerBg: "#131D27",
   statBg: "#1D2936",
 
+  arc: "rgba(36,144,239,0.12)",
   glowTop: "rgba(36,144,239,0.55)",
   glowBottom: "rgba(27,111,201,0.45)",
   glowHeader: "rgba(36,144,239,0.4)",
@@ -135,22 +137,14 @@ export const secondaryButtonStyle = (c: Palette) =>
     backgroundColor: c.card,
     borderWidth: 1,
     borderColor: c.fieldBorder,
-    shadowColor: "#0F1720",
+    shadowColor: "#214F96",
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.07,
     shadowRadius: 8,
     elevation: 2,
   }) as const;
 
-// Gaya tombol utama (berlatar warna): garis tepi terang tipis + bayangan
-// berwarna aksen. Latar tombolnya tetap diatur di tempat masing-masing.
-export const primaryButtonStyle = (c: Palette) =>
-  ({
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.3)",
-    shadowColor: c.accent,
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.28,
-    shadowRadius: 10,
-    elevation: 4,
-  }) as const;
+// Gaya tombol utama (berlatar warna): rata tanpa bingkai dan bayangan, sama dengan halaman login web.
+// Latar tombolnya tetap diatur di tempat masing-masing.
+export const primaryButtonStyle = (_c: Palette) =>
+  ({ borderWidth: 0 }) as const;

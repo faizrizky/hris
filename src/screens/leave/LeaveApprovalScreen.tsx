@@ -1,3 +1,4 @@
+import { Arcs } from "@/components/Arcs";
 import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
@@ -5,7 +6,8 @@ import { searchableText } from "@/utils/searchText";
 import { ListSearchBar } from "@/components/ListSearchBar";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import type { ScreenProps } from "@/navigation/types";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { RevealFlatList as FlatList } from "@/components/Reveal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -52,6 +54,7 @@ export function LeaveApprovalScreen({ navigation }: ScreenProps) {
 
   return (
     <View style={styles.container}>
+      <Arcs />
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Pressable
           style={styles.backBtn}
@@ -320,7 +323,7 @@ const makeStyles = (c: Palette) =>
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -335,7 +338,7 @@ const makeStyles = (c: Palette) =>
       ...primaryButtonStyle(c),
       paddingHorizontal: 14,
       paddingVertical: 9,
-      borderRadius: 999,
+      borderRadius: 12,
       backgroundColor: c.accent,
     },
     approveAllText: { fontSize: 11.5, fontWeight: "600", color: "#fff" },
@@ -396,7 +399,7 @@ const makeStyles = (c: Palette) =>
     rejectBtn: {
       flex: 1,
       paddingVertical: 12,
-      borderRadius: 13,
+      borderRadius: 12,
       backgroundColor: c.bad.bg,
       alignItems: "center",
     },
@@ -405,7 +408,7 @@ const makeStyles = (c: Palette) =>
       ...primaryButtonStyle(c),
       flex: 2,
       paddingVertical: 12,
-      borderRadius: 13,
+      borderRadius: 12,
       backgroundColor: c.accent,
       alignItems: "center",
     },

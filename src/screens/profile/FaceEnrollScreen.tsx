@@ -1,3 +1,4 @@
+import { Arcs } from "@/components/Arcs";
 import { TourTarget } from "@/components/TourTarget";
 import { useMemo } from "react";
 import type { ScreenProps } from "@/navigation/types";
@@ -6,10 +7,10 @@ import {
   Animated,
   Pressable,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from "react-native";
+import { Text } from "@/components/Text";
 import { CameraView } from "expo-camera";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
@@ -89,6 +90,7 @@ export function FaceEnrollScreen({ navigation }: ScreenProps) {
   if (!isFaceSupported()) {
     return (
       <View style={styles.container}>
+        <Arcs />
         {lightHeader}
         <EmptyState
           title={t("fe.tidakDidukung")}
@@ -108,6 +110,7 @@ export function FaceEnrollScreen({ navigation }: ScreenProps) {
     const isIdCardMissing = !status.ktpUrl;
     return (
       <View style={styles.container}>
+        <Arcs />
         {lightHeader}
         <TourTarget id="p.wajahMulai">
           <EmptyState
@@ -135,6 +138,7 @@ export function FaceEnrollScreen({ navigation }: ScreenProps) {
   if (phase === "selesai" || status?.state === "pending") {
     return (
       <View style={styles.container}>
+        <Arcs />
         {lightHeader}
         <TourTarget id="p.wajahMulai">
           <EmptyState
@@ -343,15 +347,12 @@ const makeStyles = (c: Palette) =>
       gap: 12,
       paddingHorizontal: 20,
       paddingBottom: 16,
-      backgroundColor: c.card,
-      borderBottomWidth: 1,
-      borderBottomColor: c.hair,
     },
     backBtn: {
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -360,7 +361,7 @@ const makeStyles = (c: Palette) =>
       marginTop: 16,
       paddingHorizontal: 22,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: 12,
       backgroundColor: c.accent,
     },
     lightButtonText: { fontSize: 13, fontWeight: "700", color: "#fff" },
@@ -416,7 +417,7 @@ const makeStyles = (c: Palette) =>
       ...primaryButtonStyle(c),
       alignSelf: "stretch",
       height: 52,
-      borderRadius: 14,
+      borderRadius: 12,
       backgroundColor: BLUE,
       alignItems: "center",
       justifyContent: "center",

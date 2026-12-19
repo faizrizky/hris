@@ -1,3 +1,4 @@
+import { Arcs } from "@/components/Arcs";
 import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
@@ -5,7 +6,8 @@ import { searchableText } from "@/utils/searchText";
 import { ListSearchBar } from "@/components/ListSearchBar";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import type { ScreenProps } from "@/navigation/types";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { RevealFlatList as FlatList } from "@/components/Reveal";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -49,6 +51,7 @@ export function LeaveListScreen({ navigation }: ScreenProps) {
 
   return (
     <View style={styles.container}>
+      <Arcs />
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Pressable
           style={styles.backBtn}
@@ -170,20 +173,8 @@ export function LeaveListScreen({ navigation }: ScreenProps) {
                     })
                   }
                 >
-                  <View
-                    style={[
-                      styles.actionIcon,
-                      { backgroundColor: "transparent" },
-                    ]}
-                  >
-                    <Ionicons
-                      name="add-circle-outline"
-                      size={26}
-                      color={c.info.ink}
-                    />
-                  </View>
+                  <Ionicons name="add-circle-outline" size={20} color="#fff" />
                   <Text style={styles.actionTitle}>{t("cl.ajukanCuti")}</Text>
-                  <Text style={styles.actionSub}>{t("cl.ajukanCutiSub")}</Text>
                 </Pressable>
               </View>
 
@@ -283,16 +274,13 @@ const makeStyles = (c: Palette) =>
       alignItems: "center",
       gap: 12,
       paddingHorizontal: 20,
-      paddingBottom: 16,
-      backgroundColor: c.card,
-      borderBottomWidth: 1,
-      borderBottomColor: c.hair,
+      paddingBottom: 6,
     },
     backBtn: {
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -370,34 +358,18 @@ const makeStyles = (c: Palette) =>
       marginTop: 3,
     },
 
-    actionGrid: { flexDirection: "row", gap: 10, marginTop: 12 },
     actionCard: {
       flex: 1,
-      backgroundColor: c.card,
-      borderWidth: 1,
-      borderColor: c.cardBorder,
-      borderRadius: 22,
-      padding: 14,
-    },
-    actionIcon: {
-      width: 30,
-      height: 30,
-      borderRadius: 10,
+      flexDirection: "row",
+      gap: 8,
       alignItems: "center",
       justifyContent: "center",
+      height: 48,
+      borderRadius: 12,
+      backgroundColor: c.accent,
     },
-    actionTitle: {
-      fontSize: 13,
-      fontWeight: "700",
-      color: c.ink,
-      marginTop: 10,
-    },
-    actionSub: {
-      fontSize: 10.5,
-      fontWeight: "500",
-      color: c.muted,
-      marginTop: 3,
-    },
+    actionTitle: { fontSize: 14.5, fontWeight: "700", color: "#fff" },
+    actionGrid: { flexDirection: "row", gap: 10, marginTop: 12 },
 
     sectionTitle: {
       fontSize: 14,
@@ -416,7 +388,7 @@ const makeStyles = (c: Palette) =>
       borderRadius: 22,
       padding: 15,
       marginBottom: 10,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,

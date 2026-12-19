@@ -1,3 +1,4 @@
+import { Arcs } from "@/components/Arcs";
 import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { useMemo } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
@@ -5,7 +6,8 @@ import { searchableText } from "@/utils/searchText";
 import { ListSearchBar } from "@/components/ListSearchBar";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import type { ScreenProps } from "@/navigation/types";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { RevealFlatList as FlatList } from "@/components/Reveal";
 import { Ionicons } from "@expo/vector-icons";
 import { ErrorState } from "@/components/ErrorState";
@@ -68,6 +70,7 @@ export function AttendanceCorrectionHistoryScreen({ navigation }: ScreenProps) {
   const paged = usePagedList(filtered, searchableText);
   return (
     <View style={styles.container}>
+      <Arcs />
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Pressable
           style={styles.backBtn}
@@ -323,7 +326,7 @@ const makeStyles = (c: Palette) =>
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -335,7 +338,7 @@ const makeStyles = (c: Palette) =>
       gap: 6,
       paddingHorizontal: 14,
       paddingVertical: 8,
-      borderRadius: 999,
+      borderRadius: 12,
       backgroundColor: c.accent,
     },
     addText: { fontSize: 11.5, fontWeight: "600", color: c.card },
@@ -490,7 +493,7 @@ const makeStyles = (c: Palette) =>
       ...primaryButtonStyle(c),
       paddingHorizontal: 20,
       paddingVertical: 11,
-      borderRadius: 14,
+      borderRadius: 12,
       backgroundColor: c.accent,
       marginTop: 16,
     },

@@ -13,15 +13,17 @@ import {
   Modal,
   Pressable,
   StyleSheet,
-  Text,
   View,
   useWindowDimensions,
 } from "react-native";
+import { Text } from "@/components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Palette, SemanticTone, secondaryButtonStyle } from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeContext";
 import { translate } from "@/i18n";
+
+const AnimatedText = Animated.createAnimatedComponent(Text);
 
 // Ukuran dan waktu diukur frame per frame dari video referensi.
 const MARGIN = 14; // jarak kartu ke tepi layar
@@ -306,7 +308,7 @@ function ConfirmDialog({
         >
           <Pressable style={styles.buttonContent} onPress={() => close(true)}>
             {hasLabelChange && (
-              <Animated.Text
+              <AnimatedText
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 style={[
@@ -323,9 +325,9 @@ function ConfirmDialog({
                 ]}
               >
                 {fromLabelText}
-              </Animated.Text>
+              </AnimatedText>
             )}
-            <Animated.Text
+            <AnimatedText
               numberOfLines={1}
               adjustsFontSizeToFit
               style={[
@@ -343,7 +345,7 @@ function ConfirmDialog({
               ]}
             >
               {confirmText}
-            </Animated.Text>
+            </AnimatedText>
           </Pressable>
         </Animated.View>
       </Animated.View>

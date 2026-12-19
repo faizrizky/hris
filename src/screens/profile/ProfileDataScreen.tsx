@@ -1,16 +1,11 @@
+import { Arcs } from "@/components/Arcs";
 import { usePullRefresh } from "@/hooks/usePullRefresh";
 import { TourTarget } from "@/components/TourTarget";
 import { useMemo } from "react";
 import { IconBox } from "@/components/IconBox";
 import type { ScreenProps } from "@/navigation/types";
-import {
-  Image,
-  Linking,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Image, Linking, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -72,6 +67,7 @@ export function ProfileDataScreen({ navigation }: ScreenProps) {
     if (errorMessage) {
       return (
         <View style={styles.container}>
+          <Arcs />
           {header}
           <View style={styles.content}>
             <ErrorState message={errorMessage} onRetry={load} />
@@ -81,6 +77,7 @@ export function ProfileDataScreen({ navigation }: ScreenProps) {
     }
     return (
       <View style={styles.container}>
+        <Arcs />
         {header}
         <View style={styles.content}>
           <Skeleton width="100%" height={150} radius={22} />
@@ -145,6 +142,7 @@ export function ProfileDataScreen({ navigation }: ScreenProps) {
 
   return (
     <View style={styles.container}>
+      <Arcs />
       {header}
 
       <ScrollView
@@ -412,15 +410,12 @@ const makeStyles = (c: Palette) =>
       gap: 12,
       paddingHorizontal: 20,
       paddingBottom: 16,
-      backgroundColor: c.card,
-      borderBottomWidth: 1,
-      borderBottomColor: c.hair,
     },
     backBtn: {
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -514,7 +509,7 @@ const makeStyles = (c: Palette) =>
       borderRadius: 22,
       padding: 16,
       marginTop: 12,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,
@@ -667,7 +662,7 @@ const makeStyles = (c: Palette) =>
     addBtn: {
       marginTop: 12,
       paddingVertical: 11,
-      borderRadius: 13,
+      borderRadius: 12,
       backgroundColor: c.chip,
       alignItems: "center",
     },

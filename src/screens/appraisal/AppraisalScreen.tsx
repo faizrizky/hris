@@ -1,10 +1,12 @@
+import { Arcs } from "@/components/Arcs";
 import { usePullRefresh } from "@/hooks/usePullRefresh";
 import React, { useMemo, useState } from "react";
 import type { ScreenProps } from "@/navigation/types";
 import { TimAppraisal } from "./TimAppraisal";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { EmptyState } from "@/components/EmptyState";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import Svg, { Circle, G } from "react-native-svg";
 import { Ionicons } from "@expo/vector-icons";
@@ -40,6 +42,7 @@ export function AppraisalScreen({ navigation }: ScreenProps) {
 
   return (
     <View style={styles.container}>
+      <Arcs />
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.headerRow}>
           <Pressable
@@ -335,7 +338,7 @@ export const makeStyles = (c: Palette) =>
     },
     segBtnOn: {
       backgroundColor: c.card,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.14,
       shadowRadius: 4,
@@ -378,7 +381,7 @@ export const makeStyles = (c: Palette) =>
     selfButton: {
       ...primaryButtonStyle(c),
       backgroundColor: c.accent,
-      borderRadius: 16,
+      borderRadius: 12,
       paddingVertical: 14,
       alignItems: "center",
       marginTop: 12,
@@ -388,16 +391,13 @@ export const makeStyles = (c: Palette) =>
     header: {
       paddingHorizontal: 20,
       paddingBottom: 16,
-      backgroundColor: c.card,
-      borderBottomWidth: 1,
-      borderBottomColor: c.hair,
     },
     headerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
     backBtn: {
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -414,7 +414,7 @@ export const makeStyles = (c: Palette) =>
       borderColor: c.cardBorder,
       borderRadius: 22,
       padding: 18,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,
@@ -471,7 +471,7 @@ export const makeStyles = (c: Palette) =>
       borderRadius: 22,
       padding: 16,
       marginTop: 12,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,

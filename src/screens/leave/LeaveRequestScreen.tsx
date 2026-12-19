@@ -1,3 +1,4 @@
+import { Arcs } from "@/components/Arcs";
 import { TourTarget } from "@/components/TourTarget";
 import { useMemo } from "react";
 import { getRouteParams, type ScreenProps } from "@/navigation/types";
@@ -6,9 +7,9 @@ import {
   KeyboardAvoidingView,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { LeaveTypeCard, LeaveDetailCard } from "./LeaveFormCards";
 import { ApprovalFlowCard, FormDoneView } from "./FormFlowCards";
@@ -134,6 +135,7 @@ function LeaveRequestForm({ navigation, route }: ScreenProps) {
   // toDate terkirim null dan server menolaknya.
   return (
     <View style={styles.container}>
+      <Arcs />
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.headerRow}>
           <Pressable
@@ -423,9 +425,7 @@ function LeaveRequestForm({ navigation, route }: ScreenProps) {
             {canSubmit || isSending ? (
               <Pressable onPress={handleSubmit} disabled={!canSubmit}>
                 <LinearGradient
-                  colors={
-                    canSubmit ? [c.accent, c.accent2] : [c.track, c.track]
-                  }
+                  colors={canSubmit ? [c.accent, c.accent] : [c.track, c.track]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.submitBtn}
@@ -454,16 +454,13 @@ const makeStyles = (c: Palette) =>
     header: {
       paddingHorizontal: 20,
       paddingBottom: 14,
-      backgroundColor: c.card,
-      borderBottomWidth: 1,
-      borderBottomColor: c.hair,
     },
     headerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
     backBtn: {
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -498,7 +495,7 @@ const makeStyles = (c: Palette) =>
       left: 4,
       borderRadius: 11,
       backgroundColor: c.card,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.14,
       shadowRadius: 4,
@@ -539,7 +536,7 @@ const makeStyles = (c: Palette) =>
       backgroundColor: c.accent,
       paddingHorizontal: 22,
       paddingVertical: 14,
-      borderRadius: 16,
+      borderRadius: 12,
     },
     submitText: { fontSize: 13.5, fontWeight: "700", color: c.mutedLabel },
   });

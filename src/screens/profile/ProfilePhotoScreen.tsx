@@ -1,3 +1,4 @@
+import { Arcs } from "@/components/Arcs";
 import type { ScreenProps } from "@/navigation/types";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -7,10 +8,10 @@ import {
   Pressable,
   ScrollView as RNScrollView,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from "react-native";
+import { Text } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -30,6 +31,8 @@ import { initialsOf } from "@/utils/ProfileCompleteness";
 import { isFaceSupported } from "@/services/faceCheck";
 import { Head, type HeadVariant } from "./HeadIllustration";
 import { useProfilePhotoScreen } from "@/hooks/useProfilePhotoScreen";
+
+const AnimatedText = Animated.createAnimatedComponent(Text);
 
 const SLIDES: { title: string; content: string; headVariant: HeadVariant }[] = [
   { title: "pf.t1", content: "pf.t1Isi", headVariant: "gelap" },
@@ -76,6 +79,7 @@ export function ProfilePhotoScreen({ navigation }: ScreenProps) {
   );
   return (
     <View style={styles.container}>
+      <Arcs />
       {header}
       <Animated.View style={styleVariant}>
         {stage === "panduan" ? (
@@ -318,12 +322,12 @@ function Guide({
                   <Mark c={c} />
                 </View>
               </Animated.View>
-              <Animated.Text style={[styles.slideTitle, { opacity: masuk }]}>
+              <AnimatedText style={[styles.slideTitle, { opacity: masuk }]}>
                 {t(s.title as never)}
-              </Animated.Text>
-              <Animated.Text style={[styles.slideText, { opacity: masuk }]}>
+              </AnimatedText>
+              <AnimatedText style={[styles.slideText, { opacity: masuk }]}>
                 {t(s.content as never)}
-              </Animated.Text>
+              </AnimatedText>
             </View>
           );
         })}
@@ -423,7 +427,7 @@ function Button({
   return (
     <Pressable onPress={onPress} disabled={disabled} style={{ marginTop: 16 }}>
       <LinearGradient
-        colors={disabled ? [c.track, c.track] : [c.accent, c.accent2]}
+        colors={disabled ? [c.track, c.track] : [c.accent, c.accent]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.primary}
@@ -444,15 +448,12 @@ const makeStyles = (c: Palette) =>
       gap: 12,
       paddingHorizontal: 20,
       paddingBottom: 16,
-      backgroundColor: c.card,
-      borderBottomWidth: 1,
-      borderBottomColor: c.hair,
     },
     backBtn: {
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -510,7 +511,7 @@ const makeStyles = (c: Palette) =>
       borderRadius: 22,
       padding: 18,
       marginBottom: 12,
-      shadowColor: "#0F1720",
+      shadowColor: "#214F96",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 16,
@@ -617,7 +618,7 @@ const makeStyles = (c: Palette) =>
       flexDirection: "row",
       gap: 8,
       paddingVertical: 15,
-      borderRadius: 16,
+      borderRadius: 12,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -638,7 +639,7 @@ const makeStyles = (c: Palette) =>
       marginTop: 16,
       paddingHorizontal: 22,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: 12,
       backgroundColor: c.accent,
     },
     goBackText: { fontSize: 13, fontWeight: "700", color: "#fff" },
