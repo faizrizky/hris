@@ -68,6 +68,7 @@ def test_hide_rails_drops_only_the_locked_rails(monkeypatch):
 	from sentra_ats.menu import hide_rails
 
 	monkeypatch.setattr(lock, "enabled", lambda: True)
+	monkeypatch.setattr("frappe.get_roles", lambda *a: ["HR User"])
 
 	boot = {"dock": {"hrms": [{"link_to": "Expenses"}, {"link_to": "Leaves"}]}, "app_data": [{"app_name": "hrms", "dock": [{"link_to": "Expenses"}, {"link_to": "Tenure"}]}]}
 	hide_rails(boot)
@@ -167,10 +168,10 @@ def test_prune_menus_keeps_partial_menus_and_drops_empty_ones(monkeypatch):
 def test_sentra_people_is_dropped_from_the_dock_and_the_app_tile():
 	from sentra_ats.menu import dedupe_shortcuts
 
-	tiles = [{"link_to": "Sentra People"}, {"link_to": "Sentra ATS"}]
+	tiles = [{"link_to": "Sigi People"}, {"link_to": "Sigi ATS"}]
 	boot = {"dock": {"sentra_ats": list(tiles)}, "app_data": [{"app_name": "sentra_ats", "dock": list(tiles)}]}
 	dedupe_shortcuts(boot)
-	assert boot["dock"]["sentra_ats"] == boot["app_data"][0]["dock"] == [{"link_to": "Sentra ATS"}]
+	assert boot["dock"]["sentra_ats"] == boot["app_data"][0]["dock"] == [{"link_to": "Sigi ATS"}]
 
 
 def test_labels_are_matched_in_the_users_language_too(monkeypatch):
@@ -236,3 +237,17 @@ def test_admins_keep_every_app_others_get_the_configured_hiding():
 	conf = {"hris_menu_hide_apps": ["erpnext"]}
 	assert apps_to_hide(conf, {"System Manager", "HR Manager"}) == ()
 	assert apps_to_hide(conf, {"HR Manager"}) == ("erpnext",)
+
+
+def test_hr_manager_gets_everything_but_the_general_app():
+	from sentra_ats.lite import is_lite
+	from sentra_ats.lock import lacks_rights
+	from sentra_ats.menu import apps_to_hide
+
+	assert apps_to_hide({}, {"HR Manager"}) == ("erpnext",)
+	assert apps_to_hide({"hris_menu_hide_apps": ["erpnext"]}, {"HR Manager", "System Manager"}) == ()
+	assert not is_lite({"HR Manager"}) and is_lite({"HR User"})
+	row = {"role": "HR Manager", "read": 1, "write": 1, "create": 1, "delete": 1}
+	assert not lacks_rights([row], "HR Manager", False)
+	assert lacks_rights([row], "HR Manager", True)  # submittable without submit
+	assert lacks_rights([{**row, "if_owner": 1}], "HR Manager", False)

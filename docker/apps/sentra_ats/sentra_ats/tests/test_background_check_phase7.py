@@ -168,7 +168,7 @@ class TestBackgroundCheckPhase7(FrappeTestCase):
 
 	def test_update_finding_verdict_recalculates_risk_with_politeness_score(self):
 		"""Pengujian update_finding_verdict memperhitungkan politeness_score kandidat saat hitung risiko."""
-		from sentra_ats.sentra_ats.doctype.background_check.background_check import update_finding_verdict
+		from sentra_ats.sigi_ats.doctype.background_check.background_check import update_finding_verdict
 
 		init_res = initiate_background_check(self.applicant.name)
 		bgc = frappe.get_doc("Background Check", init_res["name"])

@@ -391,7 +391,7 @@ def _header(text: str, col: int = 12) -> dict:
 
 
 def setup_rekrutmen_workspace():
-	"""Workspace 'Rekrutmen' (modul Sentra ATS): kartu angka, grafik, pintasan, dan kartu tautan.
+	"""Workspace 'Rekrutmen' (modul Sigi ATS): kartu angka, grafik, pintasan, dan kartu tautan.
 
 	Hanya menyentuh workspace milik app ini; workspace 'Recruitment' bawaan HRMS tidak diubah.
 	"""
@@ -403,7 +403,7 @@ def setup_rekrutmen_workspace():
 		ws.name = ws_name
 	ws.label = ws_name
 	ws.title = ws_name
-	ws.module = "Sentra ATS"
+	ws.module = "Sigi ATS"
 	ws.icon = "users"
 	ws.public = 1
 	ws.is_hidden = 0
@@ -518,7 +518,7 @@ SCREENING_PRESETS = [
 
 def fill_default_tier_descriptions():
 	"""Tier labels created before they had a description get the default one (never overwrites text)."""
-	from sentra_ats.sentra_ats.doctype.resume_screening_template.resume_screening_template import DEFAULT_TIERS
+	from sentra_ats.sigi_ats.doctype.resume_screening_template.resume_screening_template import DEFAULT_TIERS
 
 	for _from, _to, label, _indicator, description in DEFAULT_TIERS:
 		frappe.db.sql(
@@ -530,7 +530,7 @@ def fill_default_tier_descriptions():
 
 def setup_screening_presets():
 	"""Ship one ready-to-use template per candidate level (created once; HR edits or clones them)."""
-	from sentra_ats.sentra_ats.doctype.resume_screening_template.resume_screening_template import (
+	from sentra_ats.sigi_ats.doctype.resume_screening_template.resume_screening_template import (
 		ALL_METRICS,
 		DEFAULT_PENALTY_RULES,
 	)
@@ -785,6 +785,12 @@ def setup_job_applicant_source():
 		doc.insert(ignore_permissions=True)
 
 
+def open_all_for_hr_managers():
+	from sentra_ats.employee_account import open_all_for_hr_managers as run
+
+	run()
+
+
 def setup_branding():
 	"""Sigi logo, favicon and name wherever the site still shows the stock Frappe or ERPNext ones; a client's own stay."""
 	logo, favicon = "/assets/sentra_ats/images/logo.png", "/assets/sentra_ats/images/favicon.png"
@@ -793,6 +799,7 @@ def setup_branding():
 	for field, stock, value in (
 		("app_name", ("", "Frappe", "ERPNext", None), "Sigi"),
 		("app_logo", ("", None), logo),
+		("splash_image", ("", None), logo),  # the desk loading screen, else the Frappe mark
 		("favicon", ("", None), favicon),
 	):
 		if website.get(field) in stock and website.get(field) != value:
@@ -843,6 +850,7 @@ def after_migrate():
 	remove_legacy_langganan()
 	setup_site_wide_rules()
 	setup_branding()
+	open_all_for_hr_managers()
 	apply_module_lock()  # last: it must see the permissions set up above
 
 
@@ -891,7 +899,7 @@ def setup_site_wide_rules():
 
 
 def lock_companies():
-	"""A client site's companies are set up by the platform: nobody there edits, adds or deletes one. Sentra keeps them."""
+	"""A client site's companies are set up by the platform: nobody there edits, adds or deletes one. Sigi keeps them."""
 	from frappe.permissions import update_permission_property
 
 	if frappe.conf.get("hris_control_plane"):

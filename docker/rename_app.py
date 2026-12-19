@@ -1,8 +1,8 @@
-"""One-off rename of the custom app in a site database: hris_ats ("HRIS ATS") -> sentra_ats ("Sentra ATS").
+"""One-off rename of the module "Sentra ATS" -> "Sigi ATS" (and sidebar "Sentra People") in a site database.
 
-Frappe has no command to rename an installed app, so every stored text that mentions the old name is rewritten: installed
-apps, Module Def, the `module` columns, patch log, scheduled job methods, menus, workspaces, server scripts, and the
-site_config. Run by release.sh before `bench migrate` with the new image; `--reverse` undoes it (rollback).
+The app package stays sentra_ats. Frappe has no command for this, so every stored text with the old name is rewritten:
+Module Def, the `module` columns, sidebars, dock, routes. Run by release.sh before `bench migrate` with the new image;
+`--reverse` undoes it (rollback).
 
     ../env/bin/python - <site> [--reverse] < rename_app.py     (working directory: frappe-bench/sites)
 
@@ -14,7 +14,13 @@ import sys
 
 import frappe
 
-PAIRS = [("hris_ats", "sentra_ats"), ("HRIS ATS", "Sentra ATS"), ("HRIS_ATS", "SENTRA_ATS"), ("hris-ats", "sentra-ats")]
+PAIRS = [
+	("Sentra ATS", "Sigi ATS"),
+	("Sentra People", "Sigi People"),
+	("sentra-ats", "sigi-ats"),
+	("sentra-people", "sigi-people"),
+	("sentra_ats.sentra_ats.", "sentra_ats.sigi_ats."),
+]
 TEXT_TYPES = ("char", "varchar", "tinytext", "text", "mediumtext", "longtext")
 
 
@@ -23,8 +29,7 @@ def main(site, reverse=False):
 	source = pairs[0][0]
 	frappe.init(site=site, sites_path=".")
 	frappe.connect()
-	installed = frappe.db.sql("select defvalue from `tabDefaultValue` where defkey = 'installed_apps'")
-	if not installed or source not in json.loads(installed[0][0]):
+	if not frappe.db.sql("select name from `tabModule Def` where name = %s", (source,)):
 		print("SKIP", site)
 		return
 	columns = frappe.db.sql(

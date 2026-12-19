@@ -241,7 +241,7 @@ def setup():
 
 		add_site_sidebar_item("HR Setup", {"label": "Asset", "type": "Link", "link_type": "DocType", "link_to": "Asset",
 			"icon": "package", "collapsible": 1})
-	values = {"doc_type": "Employee", "module": "Sentra ATS", "custom_format": 1, "print_format_type": "Jinja", "standard": "No",
+	values = {"doc_type": "Employee", "module": "Sigi ATS", "custom_format": 1, "print_format_type": "Jinja", "standard": "No",
 		"html": HTML, "disabled": 0}
 	if frappe.db.exists("Print Format", LETTER):
 		pf = frappe.get_doc("Print Format", LETTER)

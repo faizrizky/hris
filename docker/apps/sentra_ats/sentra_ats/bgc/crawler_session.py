@@ -41,7 +41,7 @@ def get_redis_client():
 
 def assert_crawler_admin():
 	"""Ensures caller has System Manager role and permission on crawler accounts."""
-	if "System Manager" not in frappe.get_roles() or not frappe.has_permission("Background Check Crawler Account", "write"):
+	if not {"System Manager", "HR Manager"} & set(frappe.get_roles()) or not frappe.has_permission("Background Check Crawler Account", "write"):
 		frappe.throw(_("Only System Manager can manage crawler accounts and sessions."), frappe.PermissionError)
 
 
@@ -53,7 +53,7 @@ def start_login_session(account_name: str) -> dict:
 	"""
 	assert_crawler_admin()
 
-	from sentra_ats.sentra_ats.doctype.background_check_settings.background_check_settings import (
+	from sentra_ats.sigi_ats.doctype.background_check_settings.background_check_settings import (
 		get_scrapling_browser_status,
 	)
 
@@ -837,7 +837,7 @@ def get_eligible_crawler_account_for_url(url: str) -> dict | None:
 	Requires System Manager (or the background-check runner, which may be started by the
 	candidate's consent submission as Guest), platform match via session_domains, and risk_acknowledged.
 	"""
-	if not frappe.flags.in_bgc_runner and "System Manager" not in frappe.get_roles():
+	if not frappe.flags.in_bgc_runner and not {"System Manager", "HR Manager"} & set(frappe.get_roles()):
 		return None
 
 	from sentra_ats.bgc.fetch import get_domain
@@ -1075,7 +1075,7 @@ def mark_crawler_account_challenge(account_name: str, reason: str, status: str =
 
 def extract_profile_data_summary(html: str) -> dict:
 	"""Ekstrak ringkasan profil untuk perbandingan mode Session vs non-session."""
-	from sentra_ats.sentra_ats.doctype.background_check_settings.background_check_settings import (
+	from sentra_ats.sigi_ats.doctype.background_check_settings.background_check_settings import (
 		extract_page_signals,
 	)
 

@@ -36,7 +36,7 @@ def check(doc):
 from frappe.core.doctype.file.file import File
 
 
-class SentraFile(File):
+class SigiFile(File):
 	def before_insert(self):
 		# Frappe's own before_insert parses the PDF; hooks run after it, so check here first.
 		check(self)

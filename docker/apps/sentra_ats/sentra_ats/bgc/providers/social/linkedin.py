@@ -10,7 +10,7 @@ from typing import Any
 
 from sentra_ats.bgc.adaptive import create_adaptive_adaptor
 from sentra_ats.bgc.providers.social.base import BaseSocialAdapter, clean_snippet
-from sentra_ats.sentra_ats.doctype.background_check_settings.background_check_settings import (
+from sentra_ats.sigi_ats.doctype.background_check_settings.background_check_settings import (
 	detect_login_page,
 	extract_page_signals,
 )

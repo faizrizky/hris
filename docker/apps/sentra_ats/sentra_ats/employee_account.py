@@ -45,6 +45,24 @@ def default_user_permission(doc):
 	doc.create_user_permission = 1
 
 
+def open_all_employees(user):
+	"""An HR Manager sees every employee of the company, so an "only my own record" permission left from before goes."""
+	for name in frappe.get_all("User Permission", filters={"user": user, "allow": "Employee"}, pluck="name"):
+		frappe.delete_doc("User Permission", name, ignore_permissions=True)
+	for name in frappe.get_all("Employee", filters={"user_id": user, "create_user_permission": 1}, pluck="name"):
+		frappe.db.set_value("Employee", name, "create_user_permission", 0, update_modified=False)
+
+
+def on_user_update(doc, method=None):
+	if any(r.role == "HR Manager" for r in doc.get("roles") or []):
+		open_all_employees(doc.name)
+
+
+def open_all_for_hr_managers():
+	for user in set(frappe.get_all("Has Role", filters={"parenttype": "User", "role": "HR Manager"}, pluck="parent")):
+		open_all_employees(user)
+
+
 def moved_company(before, doc):
 	"""(old, new) company when an employee with an "only my own record" permission moved to another company."""
 	if not (before and doc.get("user_id") and doc.get("create_user_permission")):

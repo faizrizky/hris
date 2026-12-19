@@ -192,7 +192,7 @@ def test_guard_c_doctype_schemas_english_and_covered_in_id_csv():
 	translations = load_translations()
 	id_word_pattern = re.compile(r"\b(" + "|".join(COMMON_ID_WORDS) + r")\b", re.IGNORECASE)
 
-	doctype_dir = os.path.join(BASE_APP_DIR, "sentra_ats", "doctype")
+	doctype_dir = os.path.join(BASE_APP_DIR, "sigi_ats", "doctype")
 	json_files = glob.glob(os.path.join(doctype_dir, "*", "*.json"))
 	assert len(json_files) >= 10, "Expected at least 10 DocType schema JSON files"
 
@@ -444,7 +444,7 @@ def test_guard_g_metric_templates_translated_and_render_bilingual():
 def test_guard_h_consent_text_version_auto_increment():
 	from unittest.mock import MagicMock
 
-	from sentra_ats.sentra_ats.doctype.background_check_settings.background_check_settings import (
+	from sentra_ats.sigi_ats.doctype.background_check_settings.background_check_settings import (
 		validate_consent_text_version,
 	)
 

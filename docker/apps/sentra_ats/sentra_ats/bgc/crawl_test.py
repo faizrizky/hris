@@ -71,7 +71,7 @@ def _load(test_id: str) -> dict[str, Any] | None:
 
 
 def _assert_admin() -> None:
-	if "System Manager" not in frappe.get_roles():
+	if not {"System Manager", "HR Manager"} & set(frappe.get_roles()):
 		frappe.throw(_("Only System Manager can run a crawl test."), frappe.PermissionError)
 
 

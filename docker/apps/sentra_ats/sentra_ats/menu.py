@@ -48,9 +48,9 @@ def hide_apps(bootinfo, apps=HIDDEN_APPS):
 
 def hide_rails(bootinfo):
 	"""Drop locked rails from the HR menu; their doctypes are also locked by permission (sentra_ats.lock)."""
-	from sentra_ats.lock import HIDDEN_RAILS, enabled
+	from sentra_ats.lock import FULL_ROLES, HIDDEN_RAILS, enabled
 
-	if not enabled():
+	if not enabled() or FULL_ROLES & set(frappe.get_roles()):
 		return
 	keep = lambda entries: [e for e in entries or [] if e.get("link_to") not in HIDDEN_RAILS]
 	if "hrms" in (bootinfo.get("dock") or {}):
@@ -125,9 +125,9 @@ def dedupe_shortcuts(bootinfo):
 			if sidebar:
 				labels = {i.get("label") for i in sidebar["items"] if i.get("link_to") in owned}
 				sidebar["items"] = filter_items(sidebar["items"], labels)
-	# Sentra People was the prototype's stand-in for HR; Sigi HR replaces it (a migrate does not drop a Dock row once synced).
+	# Sigi People was the prototype's stand-in for HR; Sigi HR replaces it (a migrate does not drop a Dock row once synced).
 	# The desk builds its tiles from app_data[].dock; `dock` only carries the arrangement, so both are filtered.
-	keep = lambda entries: [e for e in entries or [] if e.get("link_to") != "Sentra People"]
+	keep = lambda entries: [e for e in entries or [] if e.get("link_to") != "Sigi People"]
 	if "sentra_ats" in (bootinfo.get("dock") or {}):
 		bootinfo["dock"]["sentra_ats"] = keep(bootinfo["dock"]["sentra_ats"])
 	for entry in bootinfo.get("app_data") or []:
@@ -234,16 +234,20 @@ def keep_only(bootinfo, allowed, app="hrms"):
 
 
 def apps_to_hide(conf, roles):
-	"""Site config `hris_menu_hide_apps` hides apps for everyone except admins, who keep the full desk."""
+	"""Site config `hris_menu_hide_apps` hides apps for everyone except admins, who keep the full desk. The HR Manager
+	never gets the general (ERPNext) app: HR and ATS are theirs, the rest of the business is not."""
 	if "System Manager" in roles:
 		return ()
-	return tuple(conf.get("hris_menu_hide_apps") or HIDDEN_APPS)
+	hidden = tuple(conf.get("hris_menu_hide_apps") or HIDDEN_APPS)
+	if "HR Manager" in roles and "erpnext" not in hidden:
+		hidden += ("erpnext",)
+	return hidden
 
 
 def menu_limit(conf):
-	"""Site config `hris_menu_only` (HR roles) or `hris_menu_only_staff` (everyone else); admins always see everything."""
+	"""Site config `hris_menu_only` (HR roles) or `hris_menu_only_staff` (everyone else); admins and HR Managers always see everything."""
 	roles = set(frappe.get_roles())
-	if "System Manager" in roles:
+	if roles & {"System Manager", "HR Manager"}:
 		return None
 	return conf.get("hris_menu_only" if roles & {"HR User", "HR Manager"} else "hris_menu_only_staff")
 
@@ -278,7 +282,7 @@ def check_links() -> list[str]:
 	"""Every entry of our own docks and sidebars must still open something. Run after each upstream update."""
 	broken = []
 	exists = frappe.db.exists
-	for path in list(_app_files("dock")) + list(_app_files("sentra_ats", "sidebar")):
+	for path in list(_app_files("dock")) + list(_app_files("sigi_ats", "sidebar")):
 		doc = json.load(open(path))
 		for item in doc.get("items", []):
 			link_type, link_to = item.get("link_type"), item.get("link_to")

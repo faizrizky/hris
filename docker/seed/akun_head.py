@@ -1,4 +1,4 @@
-"""Akun uji kepala departemen Sentra General (Role Profile dari sentra_ats.heads). Idempoten, aman untuk data klien.
+"""Akun uji kepala departemen Sigi General (Role Profile dari sentra_ats.heads). Idempoten, aman untuk data klien.
 Pakai: ./seed/akun_head.sh <site>   (password dibaca dari .credentials.local)"""
 import os
 

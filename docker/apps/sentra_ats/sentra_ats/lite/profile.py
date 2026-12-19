@@ -10,7 +10,7 @@ import frappe
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 from frappe.permissions import add_permission, rights, update_permission_property
 
-from sentra_ats.lock import strip
+from sentra_ats.lock import FULL_ROLES, HR_ADMIN, strip
 
 ADMIN = "System Manager"
 # Dedicated level so a future ERPNext/HRMS grant at level 1 can never expose these fields.
@@ -73,9 +73,12 @@ READABLE_SETTINGS = {"Face Settings": ("HR Manager", "HR User"), "HR Settings": 
 WRITE_PTYPES = ("write", "create", "delete", "submit", "cancel", "amend", "import")
 
 # Roles that lose every right on the doctype.
-NO_ACCESS = {"Travel Request": ["Employee Self Service", "Employee", "HR User", "HR Manager"]}
+NO_ACCESS = {"Travel Request": ["Employee Self Service", "Employee", "HR User"]}
 
-# Reports limited to System Manager.
+# Settings the HR Manager runs as well; the rest belong to the general menus.
+HR_SETTINGS = {"HR Settings", "Face Settings", "Geofence Settings", "Resume Screening Settings", "Background Check Settings"}
+
+# Reports limited to System Manager; the HR ones (HR_REPORTS) are open to the HR Manager too.
 REPORTS = [
 	"Monthly Attendance Sheet", "Shift Attendance", "Employee Hours Utilization Based On Timesheet",
 	"Project Profitability", "Employee Leave Balance", "Employee Leave Balance Summary",
@@ -95,6 +98,8 @@ REPORTS = [
 	"Prospects Engaged But Not Converted", "First Response Time for Opportunity", "Campaign Efficiency",
 	"Lead Owner Efficiency", "First Response Time for Issues",
 ]
+
+HR_REPORTS = set(REPORTS[:REPORTS.index("Recruitment Analytics") + 1])
 
 # Desk sidebar entries removed for non-admins; "Reports" removes the whole section.
 SIDEBAR_HIDE = {
@@ -227,7 +232,7 @@ def apply():
 
 	for dt in SETTINGS_LOCKED:
 		if frappe.db.exists("DocType", dt):
-			strip(dt)
+			strip(dt, FULL_ROLES if dt in HR_SETTINGS else (ADMIN,))
 			for role in READABLE_SETTINGS.get(dt, ()):
 				add_permission(dt, role, 0)
 				update_permission_property(dt, role, 0, "read", 1)
@@ -238,7 +243,7 @@ def apply():
 				make_property_setter(dt, fn, "hidden", 1, "Check")
 
 	for r in snap["reports"]:
-		_set_report_roles(r, [ADMIN])
+		_set_report_roles(r, [ADMIN, HR_ADMIN] if r in HR_REPORTS else [ADMIN])
 	frappe.clear_cache()
 
 

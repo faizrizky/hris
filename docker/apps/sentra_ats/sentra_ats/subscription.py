@@ -1,6 +1,6 @@
 """Client subscriptions, managed from the control-plane site (sentra) and enforced on every client site.
 
-Sentra keeps one `HRIS Subscription` row per client. Saving a row writes the plan, expiry and on/off state into the
+Sigi keeps one `HRIS Subscription` row per client. Saving a row writes the plan, expiry and on/off state into the
 client site's own site_config (the keys below) and into the mobile registry. Each client site then checks its own
 config on every request, so it locks itself on the expiry date even when sentra is down.
 

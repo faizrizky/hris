@@ -16,7 +16,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, get_url, now_datetime
 
-from sentra_ats.sentra_ats.doctype.background_check_platform.background_check_platform import preset
+from sentra_ats.sigi_ats.doctype.background_check_platform.background_check_platform import preset
 
 
 @frappe.whitelist()

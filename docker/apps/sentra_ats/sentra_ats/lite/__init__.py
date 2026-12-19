@@ -7,8 +7,10 @@ LEGACY_ON_CONTROL_PLANE = {"Langganan HRIS"}
 
 
 def is_lite(roles) -> bool:
-	"""The HR-focus Desk is core, on every site: everyone but System Manager gets it."""
-	return "System Manager" not in roles
+	"""The HR-focus Desk is core, on every site: everyone but System Manager and HR Manager gets it."""
+	from sentra_ats.lock import FULL_ROLES
+
+	return not FULL_ROLES & set(roles)
 
 
 def extend_bootinfo(bootinfo):

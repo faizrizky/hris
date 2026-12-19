@@ -287,7 +287,7 @@ def test_dynamic_blocked_domains_and_subdomains():
 
 def test_login_page_detection_and_title_extraction():
 	"""Pengujian 3c: deteksi halaman login dan ekstraksi title serta 300 char display text."""
-	from sentra_ats.sentra_ats.doctype.background_check_settings.background_check_settings import (
+	from sentra_ats.sigi_ats.doctype.background_check_settings.background_check_settings import (
 		detect_login_page,
 		extract_title_and_text,
 	)
@@ -373,7 +373,7 @@ def test_instagram_and_social_login_detection_signals():
 	"""Pengujian deteksi login bertingkat: fixture profil bergaya Instagram dengan form login tersembunyi,
 	halaman login sungguhan, LinkedIn authwall, Facebook checkpoint, dan decoding entitas HTML.
 	"""
-	from sentra_ats.sentra_ats.doctype.background_check_settings.background_check_settings import (
+	from sentra_ats.sigi_ats.doctype.background_check_settings.background_check_settings import (
 		detect_login_page,
 		extract_page_signals,
 	)
@@ -707,7 +707,7 @@ def test_extract_page_signals_is_linear_on_large_meta_heavy_pages():
 	"""Halaman besar dengan ratusan tag <meta> tidak boleh membuat parser macet (regresi backtracking)."""
 	import time
 
-	from sentra_ats.sentra_ats.doctype.background_check_settings.background_check_settings import (
+	from sentra_ats.sigi_ats.doctype.background_check_settings.background_check_settings import (
 		extract_page_signals,
 	)
 

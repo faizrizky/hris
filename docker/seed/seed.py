@@ -1881,7 +1881,7 @@ for _sl in frappe.get_all("Shift Location", filters={"geolocation": ["is", "not 
     log(f"Shift Location {_sl}: peta diisi dari koordinat")
 
 # 11. ATS Resume Screening & Background Check Seed -------------------------
-log("memulai seed Sentra ATS & Background Check...")
+log("memulai seed Sigi ATS & Background Check...")
 
 if not exists("Designation", "Senior Product Designer"):
     make(dict(doctype="Designation", designation_name="Senior Product Designer"))
@@ -2037,5 +2037,5 @@ if ronald_app:
             )
 
 frappe.db.commit()
-log("seed Sentra ATS & Background Check selesai")
+log("seed Sigi ATS & Background Check selesai")
 log("selesai")

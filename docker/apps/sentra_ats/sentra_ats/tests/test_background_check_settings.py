@@ -6,7 +6,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from sentra_ats.bgc.fetch import DEFAULT_BLOCKED_DOMAINS
-from sentra_ats.sentra_ats.doctype.background_check_settings.background_check_settings import (
+from sentra_ats.sigi_ats.doctype.background_check_settings.background_check_settings import (
 	get_scrapling_browser_status,
 )
 
@@ -179,7 +179,7 @@ class TestBackgroundCheckSettings(FrappeTestCase):
 
 	def test_test_fetch_permissions_and_validation(self):
 		"""3c: Uji tombol Test Fetch - hak akses dan validasi input."""
-		from sentra_ats.sentra_ats.doctype.background_check_settings.background_check_settings import test_fetch
+		from sentra_ats.sigi_ats.doctype.background_check_settings.background_check_settings import test_fetch
 
 		# 1. Non-System Manager ditolak
 		frappe.set_user("hr.test@example.com")
@@ -204,7 +204,7 @@ class TestBackgroundCheckSettings(FrappeTestCase):
 		from unittest.mock import patch
 
 		from sentra_ats.bgc.fetch import FetchResult
-		from sentra_ats.sentra_ats.doctype.background_check_settings.background_check_settings import test_fetch
+		from sentra_ats.sigi_ats.doctype.background_check_settings.background_check_settings import test_fetch
 
 		fake_html = "<html><title>Sample Profile (@user)</title><body><h1>Sample User</h1><p>Public profile description.</p></body></html>"
 
@@ -311,7 +311,7 @@ class TestBackgroundCheckSettings(FrappeTestCase):
 		"""Mode Session muncul hanya bila ada akun crawler Connected + risk acknowledged, membandingkan data dengan Browser mode, dan tidak membocorkan cookie."""
 		from sentra_ats.bgc.crawler_session import save_crawler_storage_state
 		from sentra_ats.bgc.fetch import FetchResult
-		from sentra_ats.sentra_ats.doctype.background_check_settings.background_check_settings import test_fetch
+		from sentra_ats.sigi_ats.doctype.background_check_settings.background_check_settings import test_fetch
 
 		# Pastikan platform Instagram ada
 		if not frappe.db.exists("Background Check Platform", "Instagram"):
@@ -394,7 +394,7 @@ class TestBackgroundCheckSettings(FrappeTestCase):
 		"""Mode Session yang menemui checkpoint/challenge mengubah status akun ke Challenge."""
 		from sentra_ats.bgc.crawler_session import save_crawler_storage_state
 		from sentra_ats.bgc.fetch import FetchResult
-		from sentra_ats.sentra_ats.doctype.background_check_settings.background_check_settings import test_fetch
+		from sentra_ats.sigi_ats.doctype.background_check_settings.background_check_settings import test_fetch
 
 		self.settings.reload()
 		self.settings.fetch_blocked_domains = ""

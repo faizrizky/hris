@@ -232,7 +232,7 @@ class TestBackgroundCheckExport(FrappeTestCase):
 	def test_revoke_and_findings_require_permission(self):
 		"""Pengguna tanpa hak akses tidak boleh menarik persetujuan atau membaca temuan."""
 		from sentra_ats.bgc.consent import revoke_consent as _revoke
-		from sentra_ats.sentra_ats.doctype.background_check.background_check import get_findings_data
+		from sentra_ats.sigi_ats.doctype.background_check.background_check import get_findings_data
 
 		bgc_name = initiate_background_check(self.applicant.name)["name"]
 		frappe.set_user("Guest")

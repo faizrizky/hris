@@ -1,12 +1,12 @@
 import json
 import os
 
-from sentra_ats.sentra_ats.doctype.background_check_platform.background_check_platform import preset
+from sentra_ats.sigi_ats.doctype.background_check_platform.background_check_platform import preset
 from sentra_ats.setup import DEFAULT_PLATFORMS
 
 DOCTYPE = os.path.join(
 	os.path.dirname(os.path.dirname(__file__)),
-	"sentra_ats/doctype/background_check_platform/background_check_platform.json",
+	"sigi_ats/doctype/background_check_platform/background_check_platform.json",
 )
 
 

@@ -500,7 +500,7 @@ def is_response_blocked(
 		return True, "blocked"
 
 	try:
-		from sentra_ats.sentra_ats.doctype.background_check_settings.background_check_settings import (
+		from sentra_ats.sigi_ats.doctype.background_check_settings.background_check_settings import (
 			detect_login_page,
 		)
 		if detect_login_page(url, body or "", preview):

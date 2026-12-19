@@ -9,7 +9,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from sentra_ats.bgc.providers.social.base import BaseSocialAdapter
-from sentra_ats.sentra_ats.doctype.background_check_settings.background_check_settings import (
+from sentra_ats.sigi_ats.doctype.background_check_settings.background_check_settings import (
 	detect_login_page,
 	extract_page_signals,
 )

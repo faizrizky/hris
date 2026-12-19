@@ -12,6 +12,13 @@ from frappe.core.doctype.custom_docperm.custom_docperm import update_custom_docp
 from frappe.permissions import add_permission, reset_perms, rights, setup_custom_perms
 
 ADMIN = "System Manager"
+# The HR Manager runs Sigi HR and Sigi ATS with the administrator's rights; the general (ERPNext) menus stay closed.
+HR_ADMIN = "HR Manager"
+FULL_ROLES = {ADMIN, HR_ADMIN}
+# Where "full rights" reaches: these modules, plus the records their menus link to from other modules.
+HR_MODULES = ("HR", "Payroll", "Sigi ATS")
+HR_EXTRA = ("Employee", "Department", "Designation", "Branch", "Holiday List", "Activity Type", "Timesheet", "Asset")
+PLATFORM_ONLY = ("HRIS Subscription",)  # belongs to the platform vendor, not to a client's HR
 
 # Doctypes only the Expenses sidebar owns, plus the payroll settings screen. Shared ones (Payment Entry, Journal Entry,
 # HR Settings, Company) stay open.
@@ -58,18 +65,44 @@ def enabled() -> bool:
 	return bool(live_conf().get("hris_lock_modules", 1))
 
 
-def strip(dt):
-	"""Take every right on a doctype away from every role but System Manager, which keeps a full row."""
+def strip(dt, full=(ADMIN,)):
+	"""Take every right on a doctype away from every role outside `full`, whose roles keep a full row."""
 	setup_custom_perms(dt)  # copies the standard rows into Custom DocPerm the first time, as the Role Permissions Manager does
 	# System Manager needs a full row of its own: if no role may read the doctype, Frappe also refuses field access to
 	# Administrator ("You do not have permission to access field: ..."), and HR forms query these doctypes.
-	add_permission(dt, ADMIN, 0)
-	admin_row = frappe.db.get_value("Custom DocPerm", {"parent": dt, "role": ADMIN, "permlevel": 0, "if_owner": 0})
-	if admin_row:
-		update_custom_docperm(admin_row, {p: 1 for p in rights})
-	for row in frappe.get_all("Custom DocPerm", filters={"parent": dt, "role": ("!=", ADMIN)}, fields=["name", *rights]):
+	for role in full:
+		give_all(dt, role)
+	for row in frappe.get_all("Custom DocPerm", filters={"parent": dt, "role": ("not in", list(full))}, fields=["name", *rights]):
 		if any(row[p] for p in rights):
 			update_custom_docperm(row.name, {p: 0 for p in rights})
+
+
+def give_all(dt, role):
+	add_permission(dt, role, 0)
+	row = frappe.db.get_value("Custom DocPerm", {"parent": dt, "role": role, "permlevel": 0, "if_owner": 0})
+	if row:
+		update_custom_docperm(row, {p: 1 for p in rights})
+
+
+def lacks_rights(permissions, role, submittable) -> bool:
+	need = ("read", "write", "create", "delete") + (("submit", "cancel", "amend") if submittable else ())
+	return not any(
+		p.get("role") == role and not p.get("permlevel") and not p.get("if_owner") and all(p.get(t) for t in need)
+		for p in permissions
+	)
+
+
+def grant_hr_admin():
+	"""Only doctypes where the HR Manager is still short of a right are touched, so upstream permissions keep applying
+	everywhere else."""
+	names = set(frappe.get_all("DocType", filters={"module": ("in", HR_MODULES), "istable": 0}, pluck="name"))
+	for dt in (names | set(HR_EXTRA)) - set(PLATFORM_ONLY):
+		if not frappe.db.exists("DocType", dt):
+			continue
+		meta = frappe.get_meta(dt)
+		if lacks_rights(meta.permissions, HR_ADMIN, meta.is_submittable):
+			setup_custom_perms(dt)
+			give_all(dt, HR_ADMIN)
 
 
 def revoke_generic(dt):
@@ -84,7 +117,8 @@ def apply():
 	"""One save per permission row that still grants something, so a repeat run (every migrate) is nearly free."""
 	for dt in LOCKED_DOCTYPES + ADMIN_ONLY:
 		if frappe.db.exists("DocType", dt):
-			strip(dt)
+			strip(dt, FULL_ROLES)
+	grant_hr_admin()
 	for dt in NOT_FOR_EVERYONE:
 		if frappe.db.exists("DocType", dt):
 			revoke_generic(dt)
@@ -94,7 +128,7 @@ def apply():
 		name = frappe.db.exists("Custom Role", {"report": report})
 		doc = frappe.get_doc("Custom Role", name) if name else frappe.new_doc("Custom Role")
 		doc.report = report
-		doc.set("roles", [{"role": ADMIN}])
+		doc.set("roles", [{"role": ADMIN}, {"role": HR_ADMIN}])
 		doc.save(ignore_permissions=True)
 	frappe.clear_cache()
 
