@@ -29,6 +29,7 @@ import {
 import type { Palette } from "@/theme/colors";
 
 interface LockContextValue {
+  isLocked: boolean;
   settings: LockSettings;
   update: (p: LockSettings) => void;
   /** Dipanggil sebelum aksi yang membuka prompt sistem (mis. kamera/biometrik) supaya tidak dianggap ke latar belakang. */
@@ -108,8 +109,8 @@ export function AppLockProvider({ children }: { children: React.ReactNode }) {
   }, [settings, employee]);
 
   const contextValue = useMemo(
-    () => ({ settings, update, ignoreBackground }),
-    [settings, update, ignoreBackground],
+    () => ({ isLocked, settings, update, ignoreBackground }),
+    [isLocked, settings, update, ignoreBackground],
   );
 
   return (

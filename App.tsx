@@ -11,7 +11,7 @@ import { RootNavigator } from "@/navigation/RootNavigator";
 import { ThemeProvider } from "@/theme/ThemeContext";
 import { ConfirmProvider } from "@/components/ConfirmDialog";
 import { LanguageProvider } from "@/i18n";
-import { AnimatedSplash } from "@/components/AnimatedSplash";
+import { AnimatedSplash, SplashDoneContext } from "@/components/AnimatedSplash";
 
 // Layar pembuka native ditahan sampai layar pembuka beranimasi siap.
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -46,10 +46,12 @@ function AppShell() {
     splashDoneFor !== undefined && (kode === null || kode === splashDoneFor);
   return (
     <>
-      <AppLockProvider>
-        <RootNavigator />
-        <StatusBar style="auto" />
-      </AppLockProvider>
+      <SplashDoneContext.Provider value={isSplashDone}>
+        <AppLockProvider>
+          <RootNavigator />
+          <StatusBar style="auto" />
+        </AppLockProvider>
+      </SplashDoneContext.Provider>
       {isSplashDone ? null : (
         <AnimatedSplash onDone={() => setSplashDoneFor(kode)} />
       )}

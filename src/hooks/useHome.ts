@@ -1,4 +1,6 @@
-import { useCallback, useState } from "react";
+import { useCallback, useContext, useState } from "react";
+import { SplashDoneContext } from "@/components/AnimatedSplash";
+import { useAppLock } from "@/services/appLock";
 import type { AppNavigation } from "@/navigation/types";
 import { useActivePolling } from "@/hooks/useActivePolling";
 import { hrisApi } from "@/services/api";
@@ -31,6 +33,8 @@ const FACE_REMINDERS = {
 export function useHome() {
   const t = useT();
   const confirm = useConfirm();
+  const isSplashDone = useContext(SplashDoneContext);
+  const { isLocked } = useAppLock();
   const { employee } = useSession();
   const [now, setNow] = useState(() => new Date());
   const navigation = useNavigation<AppNavigation>();
@@ -112,9 +116,15 @@ export function useHome() {
         },
       )
       .catch((e) => setErrorMessage(describeError(e)));
-    if (remindedEmployeeId !== employee.id) void remind(employee.id);
-  }, [employee, remind]);
+  }, [employee]);
   useFocusEffect(load);
+  // Beranda sudah terpasang di balik layar pembuka/kunci: pengingat baru muncul setelah Beranda benar-benar terlihat.
+  useFocusEffect(
+    useCallback(() => {
+      if (!employee || !isSplashDone || isLocked) return;
+      if (remindedEmployeeId !== employee.id) void remind(employee.id);
+    }, [employee, isSplashDone, isLocked, remind]),
+  );
   const refreshClock = useCallback(() => {
     if (!employee) return;
     setNow(new Date());

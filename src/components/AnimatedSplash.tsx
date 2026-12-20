@@ -1,8 +1,8 @@
 import {
+  createContext,
   useCallback,
   useEffect,
   useEffectEvent,
-  useMemo,
   useState,
 } from "react";
 import {
@@ -36,6 +36,9 @@ const EASE = Easing.bezier(0.25, 0.1, 0.25, 1);
 const NAMA = "Sigi".split("");
 const LOGO_SIZE = 120;
 export const SPLASH_DURATION_MS = 2500;
+
+// true setelah layar pembuka hilang; dialog otomatis menunggu ini supaya tidak muncul di atasnya.
+export const SplashDoneContext = createContext(false);
 
 type UpdateStage = "animasi" | "cek" | "ota" | "unduh" | "pasang" | "galat";
 
