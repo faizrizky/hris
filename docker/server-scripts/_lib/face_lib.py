@@ -46,7 +46,7 @@ def fl_notify(user, subject, body, doctype, name):
 
 def fl_active(emp):
     r = frappe.get_all("Face Enrollment", filters={"employee": emp, "status": "Active"},
-                       fields=["name", "face_embeddings", "ktp_embedding", "profile_embedding", "needs_reenroll", "grace_until"],
+                       fields=["name", "face_embeddings", "profile_embedding", "needs_reenroll", "grace_until"],
                        order_by="creation desc", limit_page_length=1)
     return r[0] if r else None
 
