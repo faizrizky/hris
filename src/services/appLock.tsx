@@ -1,3 +1,4 @@
+import { Arcs } from "@/components/Arcs";
 import React, {
   createContext,
   useCallback,
@@ -176,6 +177,7 @@ function LockScreen({
         { paddingTop: insets.top, paddingBottom: insets.bottom + 24 },
       ]}
     >
+      <Arcs />
       <View style={styles.center}>
         <View style={styles.ring}>
           <Ionicons name={icon} size={44} color={c.accent} />
@@ -235,7 +237,7 @@ const makeStyles = (c: Palette) =>
     button: {
       marginTop: 28,
       backgroundColor: c.accent,
-      borderRadius: 14,
+      borderRadius: 12,
       paddingVertical: 14,
       paddingHorizontal: 28,
     },

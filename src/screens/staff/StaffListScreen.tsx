@@ -258,7 +258,7 @@ const makeStyles = (c: Palette) =>
       marginHorizontal: 18,
       marginBottom: 12,
       borderRadius: 14,
-      backgroundColor: c.chip,
+      backgroundColor: c.card,
       borderWidth: 1,
       borderColor: c.panelBorder,
       paddingHorizontal: 14,

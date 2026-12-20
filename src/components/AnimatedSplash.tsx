@@ -5,14 +5,21 @@ import {
   useMemo,
   useState,
 } from "react";
-import { Animated, Easing, Pressable, StyleSheet, View } from "react-native";
+import {
+  Animated,
+  Easing,
+  Image,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { Text } from "@/components/Text";
 import { LinearGradient } from "expo-linear-gradient";
 import * as SplashScreen from "expo-splash-screen";
-import { RadialGlow } from "@/components/RadialGlow";
+import { Arcs } from "@/components/Arcs";
 import { LogoHris } from "@/components/LogoHris";
-import { Palette } from "@/theme/colors";
-import { useTheme } from "@/theme/ThemeContext";
+import { lightColors } from "@/theme/colors";
 import {
   checkAndApplyOta,
   checkAppUpdate,
@@ -26,7 +33,7 @@ import { useTenant } from "@/services/tenant";
 const AnimatedText = Animated.createAnimatedComponent(Text);
 
 const EASE = Easing.bezier(0.25, 0.1, 0.25, 1);
-const NAMA = "HRIS".split("");
+const NAMA = "Sigi".split("");
 const LOGO_SIZE = 120;
 export const SPLASH_DURATION_MS = 2500;
 
@@ -34,11 +41,9 @@ type UpdateStage = "animasi" | "cek" | "ota" | "unduh" | "pasang" | "galat";
 
 // Layar pembuka beranimasi, menyambung dari layar pembuka native (logo yang sama
 // di tengah, latar putih): logo membesar dengan pegas, riak cahaya menyebar,
-// huruf "HRIS" naik satu per satu, garis aksen tergambar, lalu seluruh layar
+// huruf "Sigi" naik satu per satu, garis aksen tergambar, lalu seluruh layar
 // memudar membuka aplikasi.
 export function AnimatedSplash({ onDone }: { onDone: () => void }) {
-  const c = useTheme();
-  const styles = useMemo(() => makeStyles(c), [c]);
   const [logo] = useState(() => new Animated.Value(0));
   const [ripple] = useState(() => new Animated.Value(0));
   const [letters] = useState(() => NAMA.map(() => new Animated.Value(0)));
@@ -50,6 +55,8 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
   const [progress, setProgress] = useState(0);
   const t = useT();
+  // Gedung berhenti di bawah teks (teks berakhir ±250 di bawah tengah layar), juga di layar pendek.
+  const buildingHeight = Math.min(200, useWindowDimensions().height / 2 - 250);
   const { tenant, isReady: isTenantReady, segarkan } = useTenant();
 
   useEffect(() => {
@@ -209,8 +216,26 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
       ]}
       pointerEvents="auto"
     >
-      <RadialGlow size={380} color={c.glowTop} top={-150} right={-110} />
-      <RadialGlow size={340} color={c.glowBottom} bottom={-150} left={-120} />
+      {stage === "animasi" || stage === "cek" || stage === "ota" ? (
+        <Animated.View
+          style={[
+            styles.building,
+            { height: buildingHeight, opacity: tagline },
+          ]}
+        >
+          <Image
+            source={require("../../assets/building.jpg")}
+            resizeMode="cover"
+            style={{ width: "100%", height: "100%" }}
+          />
+          <LinearGradient
+            colors={["#FFFFFF", "rgba(255,255,255,0)"]}
+            locations={[0, 0.6]}
+            style={StyleSheet.absoluteFill}
+          />
+        </Animated.View>
+      ) : null}
+      <Arcs />
 
       <View style={styles.center}>
         <View style={styles.logoWrap}>
@@ -296,24 +321,26 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
           />
         </Animated.View>
 
-        <AnimatedText
-          style={[
-            styles.tagline,
-            {
-              opacity: tagline,
-              transform: [
-                {
-                  translateY: tagline.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [8, 0],
-                  }),
-                },
-              ],
-            },
-          ]}
+        <Animated.View
+          style={{
+            marginTop: 14,
+            opacity: tagline,
+            transform: [
+              {
+                translateY: tagline.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [8, 0],
+                }),
+              },
+            ],
+          }}
         >
-          Human Resource Information System
-        </AnimatedText>
+          <Text style={styles.headline}>{t("splash.judul1")}</Text>
+          <Text style={[styles.headline, { color: c.accent }]}>
+            {t("splash.judul2")}
+          </Text>
+          <Text style={styles.tagline}>{t("splash.sub")}</Text>
+        </Animated.View>
       </View>
 
       {shouldShowStatus ? (
@@ -356,100 +383,114 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
   );
 }
 
-const makeStyles = (c: Palette) =>
-  StyleSheet.create({
-    root: {
-      ...StyleSheet.absoluteFill,
-      backgroundColor: "#FFFFFF", // sama dengan layar pembuka native
-      zIndex: 100,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    // Grup digeser ke bawah setengah tinggi bagian di bawah logo, sehingga logo tepat di tengah layar
-    // dan menyambung mulus dari layar pembuka native (logo yang sama di titik yang sama).
-    center: { alignItems: "center", marginTop: 124 },
-    logoWrap: {
-      width: LOGO_SIZE,
-      height: LOGO_SIZE,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    ripple: {
-      position: "absolute",
-      width: LOGO_SIZE,
-      height: LOGO_SIZE,
-      borderRadius: LOGO_SIZE * 0.3,
-      backgroundColor: c.accent,
-    },
-    shadow: {
-      borderRadius: LOGO_SIZE * 0.225,
-      shadowColor: c.accent,
-      shadowOffset: { width: 0, height: 14 },
-      shadowOpacity: 0.35,
-      shadowRadius: 24,
-      elevation: 10,
-    },
-    namaRow: { flexDirection: "row", marginTop: 30, gap: 4 },
-    nama: {
-      fontSize: 40,
-      fontWeight: "800",
-      letterSpacing: 6,
-      color: c.ink,
-    },
-    underline: {
-      width: 56,
-      height: 4,
-      borderRadius: 2,
-      overflow: "hidden",
-      marginTop: 12,
-    },
-    tagline: {
-      fontSize: 12,
-      fontWeight: "500",
-      letterSpacing: 0.6,
-      color: c.muted,
-      marginTop: 14,
-    },
-    statusWrap: {
-      position: "absolute",
-      left: 32,
-      right: 32,
-      top: "50%",
-      marginTop: 215,
-      alignItems: "center",
-    },
-    statusText: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: c.muted,
-      textAlign: "center",
-    },
-    progressTrack: {
-      alignSelf: "stretch",
-      height: 6,
-      borderRadius: 3,
-      backgroundColor: c.track,
-      overflow: "hidden",
-      marginTop: 12,
-    },
-    progressFill: {
-      height: "100%",
-      borderRadius: 3,
-      backgroundColor: c.accent,
-    },
-    note: {
-      fontSize: 11.5,
-      lineHeight: 17,
-      color: c.mutedLabel,
-      textAlign: "center",
-      marginTop: 12,
-    },
-    button: {
-      marginTop: 14,
-      paddingHorizontal: 22,
-      paddingVertical: 11,
-      borderRadius: 14,
-      backgroundColor: c.accent,
-    },
-    buttonText: { fontSize: 13, fontWeight: "700", color: "#fff" },
-  });
+// Selalu palet terang: latar layar ini putih seperti layar pembuka native, juga saat mode gelap.
+const c = lightColors;
+const styles = StyleSheet.create({
+  root: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: "#FFFFFF", // sama dengan layar pembuka native
+    zIndex: 100,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  // Grup digeser ke bawah setengah tinggi bagian di bawah logo, sehingga logo tepat di tengah layar
+  // dan menyambung mulus dari layar pembuka native (logo yang sama di titik yang sama).
+  center: { alignItems: "center", marginTop: 189 },
+  logoWrap: {
+    width: LOGO_SIZE,
+    height: LOGO_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ripple: {
+    position: "absolute",
+    width: LOGO_SIZE,
+    height: LOGO_SIZE,
+    borderRadius: LOGO_SIZE * 0.3,
+    backgroundColor: c.accent,
+  },
+  shadow: {
+    borderRadius: LOGO_SIZE * 0.225,
+    shadowColor: c.accent,
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.35,
+    shadowRadius: 24,
+    elevation: 10,
+  },
+  building: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  namaRow: { flexDirection: "row", marginTop: 18 },
+  nama: {
+    fontSize: 34,
+    lineHeight: 41,
+    fontWeight: "800",
+    color: c.ink,
+  },
+  underline: {
+    width: 56,
+    height: 4,
+    borderRadius: 2,
+    overflow: "hidden",
+    marginTop: 8,
+  },
+  headline: {
+    fontSize: 24,
+    lineHeight: 30,
+    fontWeight: "800",
+    color: c.ink,
+    textAlign: "center",
+  },
+  tagline: {
+    fontSize: 12.5,
+    lineHeight: 18,
+    color: c.muted,
+    textAlign: "center",
+    marginTop: 8,
+  },
+  statusWrap: {
+    position: "absolute",
+    left: 32,
+    right: 32,
+    top: "50%",
+    marginTop: 265,
+    alignItems: "center",
+  },
+  statusText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: c.muted,
+    textAlign: "center",
+  },
+  progressTrack: {
+    alignSelf: "stretch",
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: c.track,
+    overflow: "hidden",
+    marginTop: 12,
+  },
+  progressFill: {
+    height: "100%",
+    borderRadius: 3,
+    backgroundColor: c.accent,
+  },
+  note: {
+    fontSize: 11.5,
+    lineHeight: 17,
+    color: c.mutedLabel,
+    textAlign: "center",
+    marginTop: 12,
+  },
+  button: {
+    marginTop: 14,
+    paddingHorizontal: 22,
+    paddingVertical: 11,
+    borderRadius: 14,
+    backgroundColor: c.accent,
+  },
+  buttonText: { fontSize: 13, fontWeight: "700", color: "#fff" },
+});

@@ -66,6 +66,10 @@ export const en: Record<TranslationKey, string> = {
   "err.gagalMemuat": "Failed to load",
   "err.cobaLagi": "Try again",
 
+  "splash.judul1": "Work Smarter,",
+  "splash.judul2": "Achieve More",
+  "splash.sub":
+    "A unified platform to streamline\nyour workflow and boost productivity.",
   "login.selamat": "Welcome Back",
   "login.masukKe": "Sign in to your {nama} account",
   "login.email": "Username",

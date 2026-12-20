@@ -690,16 +690,9 @@ const makeStyles = (c: Palette) =>
     actions: { marginTop: 14, gap: 9 },
     actionsGroup: { gap: 9 },
     cta: {
-      borderWidth: 1,
-      borderColor: "rgba(255,255,255,0.3)",
       paddingVertical: 15,
       borderRadius: 12,
       alignItems: "center",
-      shadowColor: c.accent,
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.3,
-      shadowRadius: 22,
-      elevation: 5,
     },
     ctaText: { fontSize: 14.5, fontWeight: "700", color: "#fff" },
     secondary: {

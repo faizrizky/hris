@@ -72,6 +72,10 @@ export const id = {
   "err.cobaLagi": "Coba lagi",
 
   // Login
+  "splash.judul1": "Kerja Lebih Cerdas,",
+  "splash.judul2": "Hasil Lebih Besar",
+  "splash.sub":
+    "Satu platform untuk merapikan alur\nkerja dan meningkatkan produktivitas.",
   "login.selamat": "Selamat Datang",
   "login.masukKe": "Masuk ke akun {nama} Anda",
   "login.email": "Username",

@@ -280,12 +280,8 @@ const makeStyles = (c: Palette) =>
     container: { flex: 1, backgroundColor: c.bg },
 
     header: {
-      backgroundColor: c.headerBg,
       paddingHorizontal: 20,
       paddingBottom: 46,
-      borderBottomLeftRadius: 28,
-      borderBottomRightRadius: 28,
-      overflow: "hidden",
     },
     headerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
     backBtn: {

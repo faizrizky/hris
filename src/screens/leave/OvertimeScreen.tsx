@@ -320,11 +320,6 @@ const makeStyles = (c: Palette) =>
       paddingVertical: 15,
       alignItems: "center",
       marginTop: 12,
-      shadowColor: c.accent,
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.28,
-      shadowRadius: 20,
-      elevation: 5,
     },
     ctaText: { fontSize: 13.5, fontWeight: "700", color: "#fff" },
 

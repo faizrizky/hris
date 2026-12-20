@@ -358,12 +358,8 @@ const makeStyles = (c: Palette) =>
     container: { flex: 1, backgroundColor: c.bg },
 
     header: {
-      backgroundColor: c.headerBg,
       paddingHorizontal: 20,
       paddingBottom: 44,
-      borderBottomLeftRadius: 28,
-      borderBottomRightRadius: 28,
-      overflow: "hidden",
     },
     photoHero: {
       backgroundColor: c.statBg,

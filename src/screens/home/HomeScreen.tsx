@@ -763,12 +763,8 @@ const makeStyles = (c: Palette) =>
     container: { flex: 1, backgroundColor: c.bg },
 
     header: {
-      backgroundColor: c.headerBg,
       paddingHorizontal: 20,
       paddingBottom: 22,
-      borderBottomLeftRadius: 20,
-      borderBottomRightRadius: 28,
-      overflow: "hidden",
     },
     identityRow: { flexDirection: "row", alignItems: "center", gap: 11 },
     avatar: {
