@@ -30,7 +30,7 @@ import { goBackAnimated } from "@/navigation/navigationBack";
 import { openAttachment, saveAttachment } from "@/utils/attachment";
 import { useFaceReview } from "@/hooks/useFaceReview";
 
-// HR: tinjau pendaftaran wajah yang menunggu (selfie, KTP, foto profil, skor kemiripan) lalu setujui atau tolak.
+// HR: tinjau pendaftaran wajah yang menunggu (selfie, foto profil, skor kemiripan) lalu setujui atau tolak.
 export function FaceReviewScreen({ navigation }: ScreenProps) {
   const {
     enrollmentList,
@@ -205,13 +205,10 @@ function Card({
       </Text>
       <View style={styles.photoRow}>
         <Photo url={f.selfieUrl} label={t("fr.selfie")} />
-        <Photo url={f.ktpUrl} label={t("fr.ktp")} />
         <Photo url={f.profileUrl} label={t("fr.profil")} />
       </View>
       <View style={{ gap: 6, marginTop: 12 }}>
-        {score(t("fr.skorKtp"), f.scoreKtp, f.minKtp)}
         {score(t("fr.skorProfil"), f.scoreProfile, f.minProfile)}
-        {score(t("fr.skorProfilKtp"), f.scoreProfileKtp, f.minKtp)}
         {f.spoofMean !== null ? (
           <View
             style={[
@@ -266,7 +263,7 @@ function Card({
   );
 }
 
-// Foto privat: diunduh dengan sesi aplikasi. Gambar tampil langsung; PDF (mis. KTP hasil pindai) berupa tombol buka.
+// Foto privat: diunduh dengan sesi aplikasi. Gambar tampil langsung; PDF berupa tombol buka.
 function Photo({ url, label }: { url: string | null; label: string }) {
   const t = useT();
   const c = useTheme();

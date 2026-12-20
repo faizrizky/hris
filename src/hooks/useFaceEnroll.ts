@@ -118,7 +118,7 @@ export function useFaceEnroll() {
     setWarning(t(cacheKey)),
   );
   const [scanRound, setScanRound] = useState(0);
-  const acuan = useRef<{ ktp: number[]; prof: number[] } | null>(null);
+  const acuan = useRef<number[] | null>(null);
   const embeddingSamples = useRef<number[][]>([]);
   const spoofResult = useRef<SpoofSummary | undefined>(undefined);
   const [pulse] = useState(() => new Animated.Value(0));
@@ -149,8 +149,7 @@ export function useFaceEnroll() {
       if (!acuan.current) throw new Error("syarat");
       await hrisApi.submitFaceEnrollment({
         embeddings: embeddingSamples.current,
-        ktpEmbedding: acuan.current.ktp,
-        profileEmbedding: acuan.current.prof,
+        profileEmbedding: acuan.current,
         selfie: selfieUri
           ? { uri: selfieUri, name: "selfie.jpg", mimeType: "image/jpeg" }
           : undefined,
@@ -370,16 +369,12 @@ export function useFaceEnroll() {
     }
     setPhase("cek");
     try {
-      if (!status?.ktpUrl || !status.profileUrl) throw new Error("syarat");
-      const [ktpUri, profUri] = await Promise.all([
-        saveAttachment(status.ktpUrl, "ktp"),
-        saveAttachment(status.profileUrl, "profil"),
-      ]);
-      const ktp = await getFaceEmbedding(ktpUri);
-      if (!ktp) throw new Error(t("fe.ktpTanpaWajah"));
-      const prof = await getFaceEmbedding(profUri);
+      if (!status?.profileUrl) throw new Error("syarat");
+      const prof = await getFaceEmbedding(
+        await saveAttachment(status.profileUrl, "profil"),
+      );
       if (!prof) throw new Error(t("fe.profilTanpaWajah"));
-      acuan.current = { ktp, prof };
+      acuan.current = prof;
     } catch (e) {
       setErrorMessage(e instanceof Error ? e.message : describeError(e));
       setPhase("intro");

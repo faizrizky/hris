@@ -22,24 +22,13 @@ export function useCheckinRequirement(
     try {
       // Dibaca ulang: pengguna bisa baru saja melengkapi salah satu syarat.
       const face = await hrisApi.getFaceStatus();
-      let need: "menunggu" | "tinjau" | "identitas" | "foto" | "wajah";
+      let need: "menunggu" | "foto" | "wajah";
       if (face.state === "active" || face.state === "needs_reenroll") return;
       if (face.state === "pending") need = "menunggu";
-      else if (!face.ktpUrl) {
-        const docs = await hrisApi.getDocuments(employee.id);
-        const isWaiting = docs.some(
-          (d) => d.category === "identitas" && d.status === "pending",
-        );
-        need = isWaiting ? "tinjau" : "identitas";
-      } else need = face.profileUrl ? "wajah" : "foto";
+      else need = face.profileUrl ? "wajah" : "foto";
 
       const target = {
         menunggu: null,
-        tinjau: { screen: "ProfileDocs" },
-        identitas: {
-          screen: "ProfileUpload",
-          params: { category: "identitas" },
-        },
         foto: { screen: "ProfilePhoto" },
         wajah: { screen: "FaceEnroll" },
       }[need];

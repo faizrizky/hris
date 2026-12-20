@@ -68,10 +68,6 @@ export function buildTour({
       step("p.foto", profile("ProfileData"), "p.fotoCard"),
       step("p.kontak", profile("ProfileEdit"), "p.kontak"),
       step("p.darurat", profile("ProfileEdit"), "p.darurat"),
-      ...when(
-        has("dokumen"),
-        step("p.ktp", profile("ProfileDocs"), "p.unggah", true),
-      ),
       step("p.wajah", profile("ProfileSecurity"), "k.wajah"),
       step("p.wajahMulai", profile("FaceEnroll"), "p.wajahMulai", true),
       step("p.perangkat", profile("ProfileSecurity"), "k.perangkat"),

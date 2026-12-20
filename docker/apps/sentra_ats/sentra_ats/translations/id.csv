@@ -1251,7 +1251,6 @@ Probation cannot exceed 3 months.,Masa percobaan tidak boleh lebih dari 3 bulan.
 Check the employee data,Periksa data karyawan
 You are not permitted to create Additional Salary entries.,Anda tidak diizinkan membuat entri Gaji Tambahan.
 Identity & Social Security,Identitas & Jaminan Sosial
-NIK (KTP),NIK (KTP)
 NPWP,NPWP
 BPJS Ketenagakerjaan No,No. BPJS Ketenagakerjaan
 BPJS Kesehatan No,No. BPJS Kesehatan
@@ -5609,7 +5608,7 @@ Gross salary and reimbursements paid since joining (submitted salary slips and e
 "Set Email, Password and Access","Atur Surel, Kata Sandi, dan Akses"
 Login Account,Akun Masuk
 Leave blank to keep the current password.,Kosongkan bila kata sandi tidak diubah.
-National identity number (Identity Card: KTP).,Nomor Induk Kependudukan pada kartu identitas (KTP).
+National identity number.,Nomor Induk Kependudukan.
 You are not permitted to give this access.,Anda tidak diizinkan memberikan akses ini.
 This employee already has an account. Ask the administrator to change the email.,Karyawan ini sudah memiliki akun. Minta admin untuk mengubah surel.
 This email already belongs to another account. Ask the administrator.,Surel ini sudah dipakai akun lain. Hubungi admin.
@@ -5722,3 +5721,4 @@ Select all rows,Pilih semua baris
 Select row,Pilih baris
 Selected,Terpilih
 Not selected,Tidak terpilih
+Portfolio Link,Tautan Portofolio

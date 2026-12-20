@@ -60,9 +60,7 @@ export interface FaceStatus {
   state: FaceState;
   graceUntil: string | null; // YYYY-MM-DD, batas daftar ulang
   note: string | null; // alasan penolakan HR
-  ktpUrl: string | null; // null = KTP belum terverifikasi
   profileUrl: string | null; // null = belum ada foto profil
-  minKtp: number;
   minProfile: number;
   minCheckin: number;
   requireEnrollment: boolean;
@@ -106,14 +104,10 @@ export interface FaceReview {
   employee: string;
   employeeName: string;
   created: string;
-  scoreKtp: number | null;
   scoreProfile: number | null;
-  scoreProfileKtp: number | null;
   spoofMean: number | null; // skor anti-spoofing saat mendaftar (0..1), bila ada
   selfieUrl: string | null;
   profileUrl: string | null;
-  ktpUrl: string | null;
-  minKtp: number;
   minProfile: number;
 }
 
@@ -395,7 +389,7 @@ export interface PersonalProfile {
   religion: string;
   npwpMasked: string;
   workEmail: string;
-  ktpAddress: string;
+  idAddress: string;
   ptkpStatus: string;
   primaryEmergency: EmergencyContact;
   editable: EditableProfile;
@@ -597,20 +591,17 @@ export interface HrisApi {
   }>;
   submitFaceEnrollment(input: {
     embeddings: number[][];
-    ktpEmbedding: number[];
     profileEmbedding: number[];
     selfie?: AttachmentFile;
     spoof?: SpoofSummary;
-  }): Promise<{ scoreKtp: number; scoreProfile: number }>;
+  }): Promise<{ scoreProfile: number }>;
   // dryRun: hanya menghitung kemiripan (untuk peringatan dini), tanpa mengajukan.
   submitProfilePhoto(input: {
     photo?: AttachmentFile;
     embedding: number[];
-    ktpEmbedding?: number[];
     dryRun?: boolean;
   }): Promise<{
     scoreFace: number | null;
-    scoreKtp: number | null;
     belowMin: boolean;
   }>;
   getWorkLocations(): Promise<GeofenceRule>;

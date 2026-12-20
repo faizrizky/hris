@@ -50,29 +50,6 @@ def fl_active(emp):
                        order_by="creation desc", limit_page_length=1)
     return r[0] if r else None
 
-def fl_ktp(emp):
-    # KTP terverifikasi terbaru yang berkas aslinya ada. Berkas bisa tertaut di field "file" atau hanya terlampir
-    # (File.attached_to_name). Berkas sekecil <= 2 KB (gambar contoh seed 1x1) dianggap bukan KTP sungguhan.
-    rows = frappe.get_all("Employee Document", filters={"employee": emp, "category": "Identity", "status": "Verified"},
-                          or_filters=[["document_name", "like", "%KTP%"], ["document_name", "like", "%Identitas%"],
-                                      ["document_name", "like", "%Identity%"]],
-                          fields=["name", "file"], order_by="modified desc", limit_page_length=10)
-    for r in rows:
-        url = r.file
-        size = 0
-        if url:
-            f = frappe.get_all("File", filters={"file_url": url}, fields=["file_size"], limit_page_length=1)
-            size = f[0].file_size if f else 0
-        else:
-            f = frappe.get_all("File", filters={"attached_to_doctype": "Employee Document", "attached_to_name": r.name},
-                               fields=["file_url", "file_size"], order_by="creation desc", limit_page_length=1)
-            if f:
-                url = f[0].file_url
-                size = f[0].file_size
-        if url and (size or 0) > 2048:
-            return {"name": r.name, "file": url}
-    return None
-
 # Menyimpan foto JPEG (base64) sebagai berkas privat dan menautkannya ke field dokumen. Karyawan tidak punya hak
 # langsung ke dokumen ini, jadi server yang menyimpannya (bukan upload_file dari aplikasi).
 def fl_attach(dt, name, field, b64, fname):

@@ -126,7 +126,7 @@ export function ProfileDataScreen({ navigation }: ScreenProps) {
         [t("pd.telepon"), e.phone || unfilledText],
         [t("pd.emailKantor"), profile.workEmail],
         [t("pd.emailPribadi"), e.personalEmail || unfilledText],
-        [t("pd.alamatKtp"), profile.ktpAddress],
+        [t("pd.alamatIdentitas"), profile.idAddress],
         [t("pd.domisili"), e.address || unfilledText],
       ],
     },

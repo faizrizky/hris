@@ -303,6 +303,15 @@ def setup_job_application_form():
 	if '"frappe.client.get_value"' in script:
 		script = script.replace('"frappe.client.get_value"', '"sentra_ats.web.job_opening_title"')
 		frappe.db.set_value("Web Form", "job-application", "client_script", script)
+	# The CV is the attached file; the link is for a portfolio. HRMS's migrate restores its form, so this runs every time.
+	for fieldname, values in (("resume_attachment", {"reqd": 1}), ("resume_link", {"label": "Portfolio Link"})):
+		row = frappe.db.get_value("Web Form Field", {"parent": "job-application", "fieldname": fieldname})
+		if row:
+			frappe.db.set_value("Web Form Field", row, values)
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	for dt in ("Job Applicant", "Interview"):
+		make_property_setter(dt, "resume_link", "label", "Portfolio Link", "Data")
 
 
 NUMBER_CARDS = [

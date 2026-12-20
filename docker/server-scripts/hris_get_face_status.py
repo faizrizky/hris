@@ -1,7 +1,7 @@
 # Server Script (type: API, method: hris_get_face_status, allow_guest: 0)
-# Status pendaftaran wajah pemanggil + syarat (KTP terverifikasi dan foto profil).
-# Hasil: {"state": "none|pending|active|needs_reenroll|rejected", "grace_until", "note", "ktp_url", "profile_url",
-#   "min_ktp","min_profile","min_checkin","require_enrollment"}
+# Status pendaftaran wajah pemanggil + syarat (foto profil).
+# Hasil: {"state": "none|pending|active|needs_reenroll|rejected", "grace_until", "note", "profile_url",
+#   "min_profile","min_checkin","require_enrollment"}
 # @include: _lib/face_lib.py
 me = frappe.get_all("Employee", filters={"user_id": frappe.session.user, "status": "Active"},
                     fields=["name", "image"], limit_page_length=1)
@@ -23,9 +23,8 @@ elif act:
 elif last and last[0].status == "Rejected":
     state = "rejected"
     note = last[0].hr_note
-ktp = fl_ktp(emp)
 frappe.response["message"] = {
     "state": state, "grace_until": grace, "note": note,
-    "ktp_url": ktp["file"] if ktp else None, "profile_url": me[0].image or None,
-    "min_ktp": fl_setting("min_ktp", 34), "min_profile": fl_setting("min_profile", 36),
+    "profile_url": me[0].image or None,
+    "min_profile": fl_setting("min_profile", 36),
     "min_checkin": fl_setting("min_checkin", 36), "require_enrollment": fl_setting("require_enrollment", 0)}

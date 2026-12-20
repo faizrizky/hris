@@ -1220,14 +1220,12 @@ for _dt in ("Leave Type", "Designation", "Salary Component", "Shift Type", "Depa
 frappe.db.commit()
 frappe.clear_cache()
 
-# ---- Verifikasi wajah: pendaftaran wajah karyawan, dicocokkan dengan KTP dan foto profil, diputuskan HR ----
+# ---- Verifikasi wajah: pendaftaran wajah karyawan, dicocokkan dengan foto profil, diputuskan HR ----
 # Embedding (128 angka, SFace) dihitung di HP; server hanya menyimpan vektor dan menghitung kemiripan cosine.
 if not frappe.db.exists("DocType", "Face Settings"):
     make(dict(
         doctype="DocType", name="Face Settings", module="HR", custom=1, issingle=1,
         fields=[
-            dict(fieldname="min_ktp", label="Minimum Match with ID Card (%)", fieldtype="Int", default="34",
-                 description="Cosine similarity x100. Below this, HR sees a warning."),
             dict(fieldname="min_profile", label="Minimum Match with Profile Photo (%)", fieldtype="Int", default="36",
                  description="Below this, HR sees a warning; after a profile photo change the employee must re-register."),
             dict(fieldname="min_checkin", label="Minimum Match at Clock In (%)", fieldtype="Int", default="36",
@@ -1239,14 +1237,10 @@ if not frappe.db.exists("DocType", "Face Settings"):
                      dict(role="HR Manager", read=1, write=1, create=1)]))
     frappe.clear_cache()
 if not frappe.db.sql("select 1 from tabSingles where doctype = 'Face Settings' limit 1"):
-    for _k, _v in (("min_ktp", 34), ("min_profile", 36), ("min_checkin", 36), ("reenroll_grace_days", 3),
+    for _k, _v in (("min_profile", 36), ("min_checkin", 36), ("reenroll_grace_days", 3),
                    ("require_enrollment", 1)):
         frappe.db.set_single_value("Face Settings", _k, _v)
     log("Face Settings: nilai awal diisi")
-# Ambang KTP 30 meloloskan ~0,4% orang asing pada uji LFW (2026-10-16); 34 setara ~0,1% untuk KTP buram.
-if frappe.db.get_single_value("Face Settings", "min_ktp") == 30:
-    frappe.db.set_single_value("Face Settings", "min_ktp", 34)
-    log("Face Settings: min_ktp 30 -> 34")
 if not frappe.db.exists("DocType", "Face Enrollment"):
     make(dict(
         doctype="DocType", name="Face Enrollment", module="HR", custom=1, naming_rule="Expression (old style)",
@@ -1261,17 +1255,11 @@ if not frappe.db.exists("DocType", "Face Enrollment"):
             dict(fieldname="review_section", label="Review", fieldtype="Section Break"),
             dict(fieldname="review_html", label="Review", fieldtype="HTML"),
             dict(fieldname="scores_section", label="Match Scores", fieldtype="Section Break"),
-            dict(fieldname="score_ktp", label="Match with ID Card (%)", fieldtype="Float", read_only=1, in_list_view=1),
             dict(fieldname="score_profile", label="Match with Profile Photo (%)", fieldtype="Float", read_only=1,
                  in_list_view=1),
-            dict(fieldname="score_profile_ktp", label="Profile Photo vs ID Card (%)", fieldtype="Float", read_only=1),
             dict(fieldname="data_section", label="Data", fieldtype="Section Break"),
-            dict(fieldname="ktp_document", label="ID Card Document", fieldtype="Link", options="Employee Document",
-                 read_only=1),
             dict(fieldname="selfie", label="Registration Selfie", fieldtype="Attach Image", read_only=1),
             dict(fieldname="face_embeddings", label="Face Embeddings (JSON)", fieldtype="Long Text", read_only=1,
-                 hidden=1),
-            dict(fieldname="ktp_embedding", label="ID Card Embedding (JSON)", fieldtype="Long Text", read_only=1,
                  hidden=1),
             dict(fieldname="profile_embedding", label="Profile Photo Embedding (JSON)", fieldtype="Long Text",
                  read_only=1, hidden=1),
@@ -1291,7 +1279,6 @@ for _f in [
     dict(fieldname="photo_embedding", label="Profile Photo Embedding (JSON)", fieldtype="Long Text", read_only=1,
          hidden=1),
     dict(fieldname="photo_score_face", label="New Photo vs Registered Face (%)", fieldtype="Float", read_only=1),
-    dict(fieldname="photo_score_ktp", label="New Photo vs ID Card (%)", fieldtype="Float", read_only=1),
 ]:
     if not frappe.db.exists("Custom Field", {"dt": "Profile Change Request", "fieldname": _f["fieldname"]}):
         make(dict(doctype="Custom Field", dt="Profile Change Request", **_f))
@@ -1334,7 +1321,7 @@ frappe.db.commit()
 # Skor anti-spoofing saat pendaftaran wajah (dicatat untuk tinjauan HR).
 for _f in [
     dict(fieldname="custom_spoof_mean", label="Anti-spoof Score", fieldtype="Float", precision="3", permlevel=1,
-         read_only=1, insert_after="score_profile_ktp"),
+         read_only=1, insert_after="score_profile"),
     dict(fieldname="custom_spoof_scores", label="Anti-spoof Frame Scores", fieldtype="Small Text", permlevel=1,
          read_only=1, insert_after="custom_spoof_mean"),
 ]:
@@ -1344,10 +1331,9 @@ for _f in [
 frappe.db.commit()
 
 _FCS = "Face Enrollment - review"
-_FJS = r"""// Face Enrollment: HR meninjau selfie, foto KTP, dan foto profil berdampingan dengan persentase kecocokan.
+_FJS = r"""// Face Enrollment: HR meninjau selfie dan foto profil berdampingan dengan persentase kecocokan.
 const esc = (v) => frappe.utils.escape_html(v == null ? "" : String(v));
 function foto(url, label) {
-	// KTP sering berupa PDF: tampilkan halaman pertamanya langsung lewat penampil PDF peramban (tanpa konversi).
 	const pdf = url && /\.pdf($|\?)/i.test(url);
 	const isi = pdf
 		? `<object data="${esc(url)}#toolbar=0&navpanes=0&scrollbar=0&view=Fit" type="application/pdf" style="width:100%;height:100%;border:0"><a href="${esc(url)}" target="_blank">${__("Open PDF")}</a></object>`
@@ -1368,32 +1354,16 @@ frappe.ui.form.on("Face Enrollment", {
 		frm.disable_save();
 		if (frm.is_new()) return;
 		const d = frm.doc;
-		const [ktp, emp, minKtp, minProf] = await Promise.all([
-			d.ktp_document ? frappe.db.get_value("Employee Document", d.ktp_document, "file") : null,
+		const [emp, minProf] = await Promise.all([
 			frappe.db.get_value("Employee", d.employee, "image"),
-			frappe.db.get_single_value("Face Settings", "min_ktp"),
 			frappe.db.get_single_value("Face Settings", "min_profile"),
 		]);
-		// Berkas KTP bisa hanya terlampir (kolom file kosong): ambil lampiran terbaru dokumen itu.
-		let ktpUrl = ktp && ktp.message && ktp.message.file;
-		if (!ktpUrl && d.ktp_document) {
-			const f = await frappe.db.get_list("File", {
-				filters: { attached_to_doctype: "Employee Document", attached_to_name: d.ktp_document },
-				fields: ["file_url"], order_by: "creation desc", limit: 1,
-			});
-			ktpUrl = f && f[0] && f[0].file_url;
-		}
-		const aman = d.score_profile != null && d.score_ktp != null;
 		const html =
 			`<div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px">` +
 			foto(d.selfie, __("Registration selfie")) +
-			foto(ktpUrl, __("ID card (KTP)")) +
 			foto(emp && emp.message && emp.message.image, __("Profile photo")) +
 			`</div>` +
-			skor(__("Face vs ID card"), d.score_ktp, minKtp || 30) +
-			skor(__("Face vs profile photo"), d.score_profile, minProf || 36) +
-			skor(__("Profile photo vs ID card"), d.score_profile_ktp, minKtp || 30) +
-			(d.status === "Pending" && aman ? "" : "");
+			skor(__("Face vs profile photo"), d.score_profile, minProf || 36);
 		frm.fields_dict.review_html.$wrapper.html(html);
 		if (d.status === "Pending") {
 			frm.add_custom_button(__("Approve"), () => {
@@ -1471,13 +1441,9 @@ frappe.ui.form.on("Profile Change Request", {
 		const d = frm.doc;
 		let html = "";
 		if (d.photo) {
-			const [minProf, minKtp] = await Promise.all([
-				frappe.db.get_single_value("Face Settings", "min_profile"),
-				frappe.db.get_single_value("Face Settings", "min_ktp"),
-			]);
+			const minProf = await frappe.db.get_single_value("Face Settings", "min_profile");
 			html += `<div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px"><div style="width:200px"><div style="aspect-ratio:3/4;border:1px solid var(--border-color);border-radius:12px;overflow:hidden"><img src="${esc(d.photo)}" style="width:100%;height:100%;object-fit:cover"></div><div style="text-align:center;margin-top:6px;font-weight:600">${__("New profile photo")}</div></div><div style="flex:1;min-width:240px">` +
 				skor(__("New photo vs registered face"), d.photo_score_face || null, minProf || 36) +
-				skor(__("New photo vs ID card"), d.photo_score_ktp, minKtp || 30) +
 				(!d.photo_score_face ? `<div style="color:var(--text-muted)">${__("No registered face yet, so there is nothing to compare with.")}</div>` : "") +
 				`</div></div>`;
 		}
@@ -1613,7 +1579,7 @@ LAYOUT = {
         ("Request", [["employee", "employee_name"], ["status"]]),
         ("Review", [["review_html"]]),
         ("Change Details", [["reason", "changes"], ["proposed"]]),
-        ("Profile Photo", [["photo"], ["photo_score_face", "photo_score_ktp"]]),
+        ("Profile Photo", [["photo"], ["photo_score_face"]]),
         ("HR Decision", [["hr_note"], ["decided_by", "decided_on"]]),
     ],
     "Employee Document": [
@@ -1653,15 +1619,15 @@ LAYOUT = {
         ("Decision", [["requested_by_employee", "decided_by"]]),
     ],
     "Face Settings": [
-        ("Minimum Match Scores", [["min_ktp"], ["min_profile"], ["min_checkin"]]),
+        ("Minimum Match Scores", [["min_profile"], ["min_checkin"]]),
         ("Registration Policy", [["reenroll_grace_days"], ["require_enrollment"]]),
     ],
     "Face Enrollment": [
         ("Employee", [["employee", "employee_name"], ["status"]]),
         ("Review", [["review_html"]]),
-        ("Match Scores", [["score_ktp"], ["score_profile"], ["score_profile_ktp"]]),
+        ("Match Scores", [["score_profile"]]),
         ("Anti-spoofing", [["custom_spoof_mean"], ["custom_spoof_scores"]]),
-        ("Registration", [["ktp_document"], ["selfie"]]),
+        ("Registration", [["selfie"]]),
         ("Re-registration", [["needs_reenroll", "grace_until"]]),
         ("HR Decision", [["hr_note"], ["decided_by", "decided_on"]]),
     ],
@@ -1741,7 +1707,6 @@ _r = emp["rani"]
 for _name, _cat, _exp, _st, _fn in [
     ("Employment Contract", "Contract", None, "Verified", "employment-contract.pdf"),
     ("Master's Degree Certificate", "Certificate", None, "Pending", "degree-certificate.pdf"),
-    ("National ID Card (KTP)", "Identity", frappe.utils.add_days(nowdate(), 30), "Verified", "national-id.png"),
 ]:
     if not exists("Employee Document", {"employee": _r, "document_name": _name}):
         _d = make(dict(doctype="Employee Document", employee=_r, document_name=_name, category=_cat, expires_on=_exp))

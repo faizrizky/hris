@@ -77,21 +77,8 @@ export function useProfilePhotoScreen({
         setErrorMessage(t("pf.tanpaWajah"));
         return;
       }
-      const status = await hrisApi.getFaceStatus();
-      let idCardEmbedding: number[] | undefined;
-      if (status.ktpUrl) {
-        try {
-          const k = await getFaceEmbedding(
-            await saveAttachment(status.ktpUrl, "ktp"),
-          );
-          if (k) idCardEmbedding = k;
-        } catch {
-          // pembanding KTP opsional
-        }
-      }
       const checkResult = await hrisApi.submitProfilePhoto({
         embedding: faceEmbedding,
-        ktpEmbedding: idCardEmbedding,
         dryRun: true,
       });
       if (checkResult.belowMin) {
@@ -107,7 +94,6 @@ export function useProfilePhotoScreen({
       await hrisApi.submitProfilePhoto({
         photo: { uri: baru, name: "profil.jpg", mimeType: "image/jpeg" },
         embedding: faceEmbedding,
-        ktpEmbedding: idCardEmbedding,
       });
       goToStep("selesai");
     } catch (e) {

@@ -662,7 +662,7 @@ export const MOCK_PROFILE: PersonalProfile = {
   religion: "Islam",
   npwpMasked: "•••• •••• 8823",
   workEmail: "rani.wijaya@nkm.co.id",
-  ktpAddress: "Jl. Cipaganti No. 18, Coblong, Bandung 40131",
+  idAddress: "Jl. Cipaganti No. 18, Coblong, Bandung 40131",
   ptkpStatus: "TK/0",
   primaryEmergency: {
     name: "Hendra Wijaya",
@@ -740,7 +740,7 @@ export const MOCK_DOCUMENTS: EmployeeDocument[] = [
     id: "d7",
     category: "identitas",
     ext: "JPG",
-    name: "KTP",
+    name: "SIM A",
     sizeLabel: "900 KB",
     dateLabel: "14 Sep 2023",
     status: "verified",

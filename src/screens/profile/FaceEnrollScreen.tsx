@@ -71,7 +71,7 @@ export function FaceEnrollScreen({ navigation }: ScreenProps) {
   // Resolusi foto kecil (sekitar 640 px) membuat ambil foto + deteksi jauh lebih cepat; wajah tetap cukup
   // besar untuk embedding 112x112.
   // Dipanggil dari dalam loop kamera: membaca `t` terbaru tanpa memulai ulang loop.
-  // Embedding KTP dan foto profil dihitung SEBELUM pemindaian, supaya foto yang tidak berisi wajah
+  // Embedding foto profil dihitung SEBELUM pemindaian, supaya foto yang tidak berisi wajah
   // ketahuan sebelum karyawan memutar kepala.
   // Animasi: cincin panduan di layar pembuka berputar; pemindaian memakai lingkaran gaya Samsung.
   // Pemindaian: frame berkala, baca sudut kepala, nyalakan garis cincin, simpan embedding per sektor.
@@ -104,30 +104,18 @@ export function FaceEnrollScreen({ navigation }: ScreenProps) {
     return <View style={[styles.container, { backgroundColor: BLACK }]} />;
   }
 
-  const hasMissingRequirement =
-    status && (!status.ktpUrl || !status.profileUrl);
-  if (hasMissingRequirement && status) {
-    const isIdCardMissing = !status.ktpUrl;
+  if (status && !status.profileUrl) {
     return (
       <View style={styles.container}>
         <Arcs />
         {lightHeader}
         <TourTarget id="p.wajahMulai">
-          <EmptyState
-            title={t(isIdCardMissing ? "fe.butuhKtp" : "fe.butuhFoto")}
-            text={t(isIdCardMissing ? "fe.butuhKtpPesan" : "fe.butuhFotoPesan")}
-          >
+          <EmptyState title={t("fe.butuhFoto")} text={t("fe.butuhFotoPesan")}>
             <Pressable
               style={styles.lightButton}
-              onPress={() =>
-                navigation.navigate(
-                  isIdCardMissing ? "ProfileDocs" : "ProfilePhoto",
-                )
-              }
+              onPress={() => navigation.navigate("ProfilePhoto")}
             >
-              <Text style={styles.lightButtonText}>
-                {t(isIdCardMissing ? "fe.keDokumen" : "fe.keFoto")}
-              </Text>
+              <Text style={styles.lightButtonText}>{t("fe.keFoto")}</Text>
             </Pressable>
           </EmptyState>
         </TourTarget>

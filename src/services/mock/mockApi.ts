@@ -114,9 +114,7 @@ export const mockApi: HrisApi = {
       state: "none" as const,
       graceUntil: null,
       note: null,
-      ktpUrl: null,
       profileUrl: null,
-      minKtp: 30,
       minProfile: 36,
       minCheckin: 36,
       requireEnrollment: false,
@@ -138,12 +136,12 @@ export const mockApi: HrisApi = {
 
   async submitFaceEnrollment() {
     await delay();
-    return { scoreKtp: 80, scoreProfile: 85 };
+    return { scoreProfile: 85 };
   },
 
   async submitProfilePhoto() {
     await delay();
-    return { scoreFace: null, scoreKtp: null, belowMin: false };
+    return { scoreFace: null, belowMin: false };
   },
 
   async clockIn(_employeeId: string): Promise<ClockState> {

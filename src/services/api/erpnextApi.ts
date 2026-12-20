@@ -947,7 +947,7 @@ function mapProfile(r: ProfileRow): PersonalProfile {
     religion: r.religion ?? "—",
     npwpMasked: "—",
     workEmail: r.company_email ?? "—",
-    ktpAddress: r.permanent_address ?? "—",
+    idAddress: r.permanent_address ?? "—",
     ptkpStatus: r.ptkp_status ?? "—",
     primaryEmergency: {
       name: r.emergency.name ?? "—",
@@ -1927,9 +1927,7 @@ export const erpnextApi: HrisApi = {
         state: FaceStatus["state"];
         grace_until: string | null;
         note: string | null;
-        ktp_url: string | null;
         profile_url: string | null;
-        min_ktp: number;
         min_profile: number;
         min_checkin: number;
         require_enrollment: number;
@@ -1940,9 +1938,7 @@ export const erpnextApi: HrisApi = {
       state: m.state,
       graceUntil: m.grace_until,
       note: m.note,
-      ktpUrl: m.ktp_url,
       profileUrl: m.profile_url,
-      minKtp: m.min_ktp,
       minProfile: m.min_profile,
       minCheckin: m.min_checkin,
       requireEnrollment: !!m.require_enrollment,
@@ -1964,14 +1960,10 @@ export const erpnextApi: HrisApi = {
         employee: string;
         employee_name: string;
         created: string;
-        score_ktp: number | null;
         score_profile: number | null;
-        score_profile_ktp: number | null;
         spoof_mean: number | null;
         selfie_url: string | null;
         profile_url: string | null;
-        ktp_url: string | null;
-        min_ktp: number;
         min_profile: number;
       }[];
     }>("/api/method/hris_get_face_enrollments_for_review");
@@ -1980,14 +1972,10 @@ export const erpnextApi: HrisApi = {
       employee: x.employee,
       employeeName: x.employee_name,
       created: x.created,
-      scoreKtp: x.score_ktp,
       scoreProfile: x.score_profile,
-      scoreProfileKtp: x.score_profile_ktp,
       spoofMean: x.spoof_mean,
       selfieUrl: x.selfie_url,
       profileUrl: x.profile_url,
-      ktpUrl: x.ktp_url,
-      minKtp: x.min_ktp,
       minProfile: x.min_profile,
     }));
   },
@@ -2002,10 +1990,9 @@ export const erpnextApi: HrisApi = {
 
   async submitFaceEnrollment(input) {
     const res = await post<{
-      message: { name: string; score_ktp: number; score_profile: number };
+      message: { name: string; score_profile: number };
     }>("/api/method/hris_submit_face_enrollment", {
       embeddings: JSON.stringify(input.embeddings),
-      ktp_embedding: JSON.stringify(input.ktpEmbedding),
       profile_embedding: JSON.stringify(input.profileEmbedding),
       // Selfie hanya bahan tinjauan HR; dikirim bersama pengajuan (server yang menyimpan).
       ...(input.selfie
@@ -2019,7 +2006,6 @@ export const erpnextApi: HrisApi = {
         : {}),
     });
     return {
-      scoreKtp: res.message.score_ktp,
       scoreProfile: res.message.score_profile,
     };
   },
@@ -2029,14 +2015,10 @@ export const erpnextApi: HrisApi = {
       message: {
         name: string | null;
         score_face: number | null;
-        score_ktp: number | null;
         below_min: boolean;
       };
     }>("/api/method/hris_submit_profile_photo", {
       embedding: JSON.stringify(input.embedding),
-      ...(input.ktpEmbedding
-        ? { ktp_embedding: JSON.stringify(input.ktpEmbedding) }
-        : {}),
       ...(input.dryRun
         ? { dry_run: 1 }
         : input.photo
@@ -2045,7 +2027,6 @@ export const erpnextApi: HrisApi = {
     });
     return {
       scoreFace: res.message.score_face,
-      scoreKtp: res.message.score_ktp,
       belowMin: res.message.below_min,
     };
   },

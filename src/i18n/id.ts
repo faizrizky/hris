@@ -595,7 +595,7 @@ export const id = {
   "pd.telepon": "Telepon",
   "pd.emailKantor": "Email kantor",
   "pd.emailPribadi": "Email pribadi",
-  "pd.alamatKtp": "Alamat sesuai identitas",
+  "pd.alamatIdentitas": "Alamat sesuai identitas",
   "pd.domisili": "Domisili",
   "pd.kontakDarurat": "Kontak darurat",
   "pd.kelengkapan": "Kelengkapan data",
@@ -625,7 +625,7 @@ export const id = {
   "up.cKontrak": "mis. Kontrak Kerja PKWTT",
   "up.cSk": "mis. SK Kenaikan Jabatan",
   "up.cSertifikat": "mis. Sertifikat Brevet Pajak",
-  "up.cIdentitas": "mis. Kartu Identitas (KTP, SIM, dll)",
+  "up.cIdentitas": "mis. SIM atau paspor",
   "up.besarJudul": "File terlalu besar",
   "up.besarPesan": "Ukuran {ukuran} melebihi batas 5 MB.",
   "up.izinJudul": "Izin kamera ditolak",
@@ -995,14 +995,6 @@ export const id = {
   "syarat.menunggu.pesan":
     "Pendaftaran wajah Anda sedang ditinjau HR. Clock In dapat dilakukan setelah disetujui.",
   "syarat.menunggu.tombol": "Mengerti",
-  "syarat.tinjau.judul": "Identitas menunggu verifikasi",
-  "syarat.tinjau.pesan":
-    "Dokumen identitas Anda sudah diunggah dan menunggu verifikasi HR.",
-  "syarat.tinjau.tombol": "Lihat dokumen",
-  "syarat.identitas.judul": "Unggah identitas",
-  "syarat.identitas.pesan":
-    "Sebelum Clock In, unggah kartu identitas Anda (KTP, SIM, dll). Nama dokumen harus memuat Identitas atau KTP.",
-  "syarat.identitas.tombol": "Unggah identitas",
   "syarat.foto.judul": "Lengkapi foto profil",
   "syarat.foto.pesan":
     "Sebelum Clock In, unggah foto profil Anda. Jika sudah diunggah, tunggu persetujuan HR.",
@@ -1011,10 +1003,6 @@ export const id = {
   "syarat.wajah.pesan":
     "Sebelum Clock In, daftarkan wajah Anda untuk verifikasi absensi.",
   "syarat.wajah.tombol": "Daftar wajah",
-  "fe.butuhKtp": "Identitas belum terverifikasi",
-  "fe.butuhKtpPesan":
-    "Unggah identitas (nama dokumen memuat Identitas atau KTP) di Profil > Dokumen dan tunggu HR memverifikasinya sebelum mendaftarkan wajah.",
-  "fe.keDokumen": "Buka Dokumen",
   "fe.butuhFoto": "Foto profil belum ada",
   "fe.butuhFotoPesan":
     "Pasang foto profil dulu (diajukan ke HR) sebelum mendaftarkan wajah.",
@@ -1034,8 +1022,6 @@ export const id = {
   "fe.habis": "Waktu habis. Coba lagi di tempat yang lebih terang.",
   "fe.mulai": "Mulai daftar wajah",
   "fe.daftarUlang": "Daftar ulang wajah",
-  "fe.ktpTanpaWajah":
-    "Wajah tidak terbaca di foto identitas. Unggah ulang identitas yang lebih jelas.",
   "fe.profilTanpaWajah":
     "Wajah tidak terbaca di foto profil. Ganti dengan foto yang lebih jelas.",
   "pf.judul": "Foto Profil",
@@ -1135,11 +1121,8 @@ export const id = {
   "fr.kosongJudul": "Tidak ada yang menunggu",
   "fr.kosongIsi": "Pendaftaran wajah baru dari karyawan muncul di sini.",
   "fr.selfie": "Selfie",
-  "fr.ktp": "Identitas",
   "fr.profil": "Foto profil",
-  "fr.skorKtp": "Wajah vs identitas",
   "fr.skorProfil": "Wajah vs foto profil",
-  "fr.skorProfilKtp": "Foto profil vs identitas",
   "fr.min": "min {n}%",
   "fr.spoof": "Anti-spoofing {n}",
   "fr.spoofRendah": "rendah, cek selfie",
@@ -1219,7 +1202,7 @@ export const id = {
     "Foto tidak bisa diproses. Coba foto lain atau ambil dengan kamera.",
   "ap.dataMenunggu": "{n} perubahan data menunggu",
   "ap.dataSub": "Data pribadi dan foto profil. Ketuk untuk meninjau.",
-  "fe.memeriksa": "Memeriksa foto identitas dan foto profil…",
+  "fe.memeriksa": "Memeriksa foto profil…",
   "fe.blokBelum":
     "Wajah belum terdaftar. Daftarkan wajahmu dulu sebelum absen masuk.",
   "fe.blokMenunggu": "Pendaftaran wajahmu menunggu persetujuan HR.",
@@ -1324,7 +1307,7 @@ export const id = {
   "fb.diriSimpan": "Simpan penilaian diri",
   "fe.belumJudul": "Wajah belum didaftarkan",
   "fe.belumIsi":
-    "Lengkapi datamu: daftarkan wajah untuk verifikasi absensi. Siapkan identitas terverifikasi dan foto profil.",
+    "Lengkapi datamu: daftarkan wajah untuk verifikasi absensi. Siapkan foto profil.",
   "fe.ditolakJudul": "Verifikasi wajah ditolak",
   "fe.ditolakIsi": "Pendaftaran wajahmu ditolak HR. Silakan daftar ulang.",
   "tur.p.data.j": "1. Lengkapi profil",
@@ -1339,15 +1322,12 @@ export const id = {
   "tur.p.darurat.j": "Kontak darurat",
   "tur.p.darurat":
     "Tambahkan orang yang bisa dihubungi saat darurat beserta hubungannya, lalu simpan di bagian bawah halaman.",
-  "tur.p.ktp.j": "Unggah identitas",
-  "tur.p.ktp":
-    "Tekan Unggah, pilih kategori identitas, lalu foto identitas Anda dengan terang dan tidak terpotong. Tunggu HR memverifikasinya.",
   "tur.p.wajah.j": "Status verifikasi wajah",
   "tur.p.wajah":
-    "Kartu ini menunjukkan apakah wajahmu sudah terdaftar. Siapkan identitas yang sudah diverifikasi dan foto profil, lalu ketuk kartunya.",
+    "Kartu ini menunjukkan apakah wajahmu sudah terdaftar. Siapkan foto profil, lalu ketuk kartunya.",
   "tur.p.wajahMulai.j": "Daftarkan wajah",
   "tur.p.wajahMulai":
-    "Daftar wajah dimulai dari halaman ini. Bila identitas terverifikasi atau foto profil belum ada, lengkapi dulu sesuai petunjuk. Setelah itu tekan mulai, hadapkan wajah tanpa masker dan kacamata gelap, ikuti gerakannya, lalu tunggu tinjauan HR.",
+    "Daftar wajah dimulai dari halaman ini. Bila foto profil belum ada, lengkapi dulu sesuai petunjuk. Setelah itu tekan mulai, hadapkan wajah tanpa masker dan kacamata gelap, ikuti gerakannya, lalu tunggu tinjauan HR.",
   "tur.p.perangkat.j": "Daftarkan perangkat",
   "tur.p.perangkat":
     "HP pertamamu terdaftar otomatis. Kalau ganti HP, absen baru bisa setelah HR menyetujui perangkat baru itu.",
