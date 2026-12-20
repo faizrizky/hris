@@ -35,6 +35,7 @@ const AnimatedText = Animated.createAnimatedComponent(Text);
 const EASE = Easing.bezier(0.25, 0.1, 0.25, 1);
 const NAMA = "Sigi".split("");
 const LOGO_SIZE = 120;
+const LIFT = 110; // grup naik sejauh ini saat teks muncul, supaya komposisinya seimbang
 export const SPLASH_DURATION_MS = 2500;
 
 // true setelah layar pembuka hilang; dialog otomatis menunggu ini supaya tidak muncul di atasnya.
@@ -51,6 +52,7 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
   const [ripple] = useState(() => new Animated.Value(0));
   const [letters] = useState(() => NAMA.map(() => new Animated.Value(0)));
   const [underline] = useState(() => new Animated.Value(0));
+  const [lift] = useState(() => new Animated.Value(0));
   const [tagline] = useState(() => new Animated.Value(0));
   const [exitFade] = useState(() => new Animated.Value(0));
   const [status] = useState(() => new Animated.Value(0));
@@ -58,8 +60,8 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
   const [progress, setProgress] = useState(0);
   const t = useT();
-  // Gedung berhenti di bawah teks (teks berakhir ±250 di bawah tengah layar), juga di layar pendek.
-  const buildingHeight = Math.min(200, useWindowDimensions().height / 2 - 250);
+  // Gedung berhenti di bawah teks (teks berakhir ±140 di bawah tengah layar), juga di layar pendek.
+  const buildingHeight = Math.min(230, useWindowDimensions().height / 2 - 150);
   const { tenant, isReady: isTenantReady, segarkan } = useTenant();
 
   useEffect(() => {
@@ -79,6 +81,15 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
           easing: Easing.out(Easing.cubic),
           useNativeDriver: true,
         }),
+        Animated.sequence([
+          Animated.delay(250),
+          Animated.timing(lift, {
+            toValue: -LIFT,
+            duration: 700,
+            easing: EASE,
+            useNativeDriver: true,
+          }),
+        ]),
         Animated.sequence([
           Animated.delay(380),
           Animated.stagger(
@@ -118,7 +129,7 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
       if (finished) setStage("cek");
     });
     return () => anim.stop();
-  }, [underline, letters, logo, ripple, tagline]);
+  }, [underline, letters, lift, logo, ripple, tagline]);
 
   const exitSplash = useCallback(() => {
     Animated.timing(exitFade, {
@@ -240,7 +251,9 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
       ) : null}
       <Arcs />
 
-      <View style={styles.center}>
+      <Animated.View
+        style={[styles.center, { transform: [{ translateY: lift }] }]}
+      >
         <View style={styles.logoWrap}>
           <Animated.View
             style={[
@@ -344,7 +357,7 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
           </Text>
           <Text style={styles.tagline}>{t("splash.sub")}</Text>
         </Animated.View>
-      </View>
+      </Animated.View>
 
       {shouldShowStatus ? (
         <Animated.View style={[styles.statusWrap, { opacity: status }]}>
@@ -459,7 +472,7 @@ const styles = StyleSheet.create({
     left: 32,
     right: 32,
     top: "50%",
-    marginTop: 265,
+    marginTop: 165,
     alignItems: "center",
   },
   statusText: {
