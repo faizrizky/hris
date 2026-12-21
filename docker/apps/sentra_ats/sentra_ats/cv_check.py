@@ -128,7 +128,7 @@ def job_view(name: str, lang: str) -> dict[str, Any] | None:
 		"name": doc.name, "title": doc.job_title, "department": doc.get("department"), "company": doc.get("company"),
 		"description": strip_html_tags(doc.get("description") or "")[:1200],
 		"criteria": [(label, items) for label, items in criteria if items],
-		"weights": [(_(r.metric), round((r.weight or 0) / total * 100)) for r in template.metric_weights if r.enabled],
+		"weights": [(_(r.metric), round((r.weight or 0) / total * 100)) for r in template.metric_weights if r.enabled and r.weight],
 		"pass_score": template.min_score_to_pass,
 		"max_mb": cint(frappe.db.get_single_value("Resume Screening Settings", "max_file_mb")) or 5,
 	}
@@ -164,6 +164,8 @@ def submit() -> dict[str, Any]:
 		return _fail(_("We are busy right now. Please try again in a few minutes."), "busy")
 	limit = job["max_mb"] * 1024 * 1024
 	data = upload.stream.read(limit + 1)
+	if len(data) > limit:  # only limit + 1 bytes were read, so the true size is unknown
+		return _fail(_("The file is larger than {0} MB.").format(job["max_mb"]))
 	ext = os.path.splitext(upload.filename or "")[1].lower()
 	problem = intake.file_problem(upload.filename or "", data[:8], len(data), job["max_mb"])
 	if not problem:
@@ -225,7 +227,7 @@ def describe(doc, lang: str) -> dict[str, Any]:
 	threshold = cint(frappe.db.get_single_value("Resume Screening Settings", "metric_pass_threshold")) or 60
 	metrics = []
 	for r in doc.results:
-		if not r.applicable:
+		if not r.applicable or not r.weight:  # a criterion the template does not count is not shown as a score
 			continue
 		metrics.append({"metric": _(r.metric), "score": round(r.score or 0), "weight": round(r.weight or 0), "ok": (r.score or 0) >= threshold,
 			"reason": i18n.render(r.reason_template, r.reason_params, lang) or r.reason or "", "tip": "" if (r.score or 0) >= threshold else _(TIPS.get(r.metric, ""))})

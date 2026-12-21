@@ -101,7 +101,7 @@
 						<label for="f-name" class="small text-muted">{{ _("Full name") }} *</label>
 						<input id="f-name" name="full_name" class="form-control" maxlength="60" autocomplete="name" required>
 					</div>
-					<div class="form-row mb-3" style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+					<div class="mb-3" style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
 						<div><label for="f-email" class="small text-muted">{{ _("Email address") }} *</label><input id="f-email" name="email" type="email" class="form-control" maxlength="120" autocomplete="email" required></div>
 						<div><label for="f-phone" class="small text-muted">{{ _("Phone number") }} *</label><input id="f-phone" name="phone" type="tel" class="form-control" maxlength="20" placeholder="081234567890" autocomplete="tel" required></div>
 					</div>
@@ -162,7 +162,7 @@ document.addEventListener("DOMContentLoaded", function () {
 		show("wait");
 		post("submit", new FormData(form)).then((res) => {
 			const out = res.json.message;
-			if (res.status === 429) throw new Error(T.error);
+			if (res.status === 429) throw new Error(T.limit);
 			if (!out || !out.ok) { throw new Error((out && out.message) || messageOf(res) || T.error); }
 			localStorage.setItem(KEY, out.token);
 			poll(out.token);
