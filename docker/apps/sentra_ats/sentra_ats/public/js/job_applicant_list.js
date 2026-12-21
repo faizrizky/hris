@@ -12,6 +12,9 @@
 				prev_onload.call(this, listview);
 			}
 
+			if (frappe.model.can_create("Job Applicant")) {
+				listview.page.add_inner_button(__("Bulk Upload CVs"), () => sentra_ats.show_bulk_upload_dialog());
+			}
 			if (!frappe.model.can_write("Job Applicant")) return;
 			listview.page.add_action_item(__("Rescreen"), function () {
 				let names = listview.get_checked_items().map(d => d.name);

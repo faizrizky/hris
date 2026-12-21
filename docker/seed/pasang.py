@@ -20,6 +20,7 @@ EVENT_SCRIPTS = {  # script berbasis event dokumen: nama_file -> (DocType, event
     "hris_guard_document_upload": ("File", "Before Insert"),
     "hris_employee_tax_status": ("Employee", "Before Save"),
     "hris_leave_rules": ("Leave Application", "Before Save"),
+    "hris_overtime_hours": ("Overtime Request", "Before Save"),
     "hris_shift_location_map": ("Shift Location", "Before Save"),
     "hris_salary_slip_pph21": ("Salary Slip", "Before Save"),
     "hris_announcement_publish": ("HR Announcement", "Before Save"),

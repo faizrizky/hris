@@ -5722,3 +5722,68 @@ Select row,Pilih baris
 Selected,Terpilih
 Not selected,Tidak terpilih
 Portfolio Link,Tautan Portofolio
+CV Import Test,Uji Impor CV
+1. Job description and scoring criteria,1. Deskripsi pekerjaan dan kriteria penilaian
+"These are the exact criteria the scorer reads. Every test CV below is written from them, so each one aims at a single metric, rule or file check.","Inilah kriteria yang persis dibaca penilai. Setiap CV uji di bawah ditulis dari kriteria ini, sehingga masing-masing menguji satu metrik, aturan, atau pemeriksaan berkas."
+Load from a Job Opening,Ambil dari Lowongan
+Screening template,Template skrining
+(use the sample QA Engineer description),(pakai contoh deskripsi QA Engineer)
+"(default weights, all penalties on)","(bobot bawaan, semua penalti aktif)"
+(not required),(tidak disyaratkan)
+One per line,Satu per baris
+Required skills,Keahlian wajib
+Preferred skills,Keahlian yang diutamakan
+Minimum education,Pendidikan minimal
+Education majors,Jurusan pendidikan
+Relevant job titles,Jabatan yang relevan
+One per line; leave empty to see the metric switch off,Satu per baris; kosongkan untuk melihat metriknya dinonaktifkan
+Use sample description,Pakai contoh deskripsi
+2. Test CVs,2. CV uji
+Select all,Pilih semua
+Select none,Kosongkan pilihan
+Run scoring test,Jalankan uji penilaian
+Nothing is saved. Files go through the same checks and scorer as a bulk import.,Tidak ada yang disimpan. Berkas melewati pemeriksaan dan penilai yang sama dengan impor massal.
+3. Real queue test,3. Uji antrean sungguhan
+"Sends the selected CVs through the real bulk import queue into a throwaway job opening, one file at a time. Add copies of the ideal candidate to see how the queue behaves under load.","Mengirim CV terpilih lewat antrean impor massal yang sungguhan ke lowongan sementara, satu berkas pada satu waktu. Tambahkan salinan kandidat ideal untuk melihat perilaku antrean saat beban tinggi."
+Extra copies of the ideal candidate (load),Salinan tambahan kandidat ideal (beban)
+At most {0},Paling banyak {0}
+Send through the queue,Kirim lewat antrean
+Delete test data,Hapus data uji
+Select at least one test CV.,Pilih setidaknya satu CV uji.
+Running...,Sedang berjalan...
+{0} of {1} passed,{0} dari {1} lulus
+{0} s,{0} dtk
+Server load {0} on {1} CPUs,Beban server {0} pada {1} CPU
+Test CV,CV uji
+Result,Hasil
+Checks,Pemeriksaan
+This creates a test job opening with test applicants and files. You can delete them with the button afterwards. Continue?,Ini membuat lowongan uji beserta pelamar dan berkas uji. Semuanya bisa dihapus dengan tombol sesudahnya. Lanjutkan?
+Uploading test CVs...,Mengunggah CV uji...
+expected,diharapkan
+refused when uploaded (expected {0}),ditolak saat diunggah (diharapkan {0})
+Files {0} of {1},Berkas {0} dari {1}
+Screenings waiting {0},Skrining menunggu {0}
+"Load at start {0}, now {1} ({2} CPUs)","Beban awal {0}, sekarang {1} ({2} CPU)"
+{0} differ from expectation,{0} berbeda dari harapan
+All results as expected,Semua hasil sesuai harapan
+Queue result,Hasil antrean
+Applicant and screening,Pelamar dan skrining
+Files are handled strictly one at a time; with load per CPU above 0.85 the next file waits.,"Berkas ditangani satu per satu; bila beban per CPU di atas 0,85, berkas berikutnya menunggu."
+"Delete every test job opening, applicant, screening, batch and file created by queue tests?","Hapus semua lowongan, pelamar, skrining, kumpulan unggahan, dan berkas uji yang dibuat oleh uji antrean?"
+"Deleted {0} applicants, {1} openings, {2} batches, {3} files","Dihapus: {0} pelamar, {1} lowongan, {2} kumpulan, {3} berkas"
+A test run is already in progress. Wait for it to finish.,Uji sedang berjalan. Tunggu sampai selesai.
+You already have {0} uploads being processed. Wait for one to finish.,Anda sudah memiliki {0} unggahan yang sedang diproses. Tunggu salah satunya selesai.
+The queue is full ({0} CVs waiting). Try again later.,Antrean penuh ({0} CV menunggu). Coba lagi nanti.
+Empty or malformed file address.,Alamat berkas kosong atau tidak valid.
+Only files uploaded to this site can be used.,Hanya berkas yang diunggah ke situs ini yang dapat dipakai.
+Malformed file address.,Alamat berkas tidak valid.
+Only PDF and DOCX files are accepted.,Hanya berkas PDF dan DOCX yang diterima.
+You can only import files that you uploaded yourself.,Anda hanya dapat mengimpor berkas yang Anda unggah sendiri.
+The file is empty.,Berkas kosong.
+The file is damaged or is not a real PDF or Word document.,Berkas rusak atau bukan dokumen PDF atau Word yang asli.
+The file is not a Word document.,Berkas bukan dokumen Word.
+The Word document expands to an unsafe size.,Dokumen Word membengkak ke ukuran yang tidak aman saat dibuka.
+The PDF is password protected.,PDF dilindungi kata sandi.
+This file was not uploaded to this site.,Berkas ini tidak diunggah ke situs ini.
+The file could not be found on the server.,Berkas tidak ditemukan di server.
+Not permitted,Tidak diizinkan

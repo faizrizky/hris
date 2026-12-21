@@ -175,7 +175,11 @@ def setup_payroll_specialist():
 def setup_requisition_workflow():
 	"""Job Requisition: HR User drafts, HR Manager approves. Uses its own state field, so HRMS's `status` is untouched."""
 	name = "Job Requisition Approval"
-	if frappe.db.exists("Workflow", name) or not frappe.db.exists("DocType", "Job Requisition"):
+	if not frappe.db.exists("DocType", "Job Requisition"):
+		return
+	grant_requisition_drafting()
+	if frappe.db.exists("Workflow", name):
+		tune_requisition_workflow(name)
 		return
 	for state in ("Draft", "Pending Approval", "Approved", "Rejected"):
 		if not frappe.db.exists("Workflow State", state):
@@ -198,3 +202,34 @@ def setup_requisition_workflow():
 			{"state": "Pending Approval", "action": "Reject", "next_state": "Rejected", "allowed": "HR Manager"},
 		],
 	}).insert(ignore_permissions=True)
+	tune_requisition_workflow(name)
+
+
+def grant_requisition_drafting():
+	"""The workflow lets HR User draft and submit a requisition, but HRMS gives HR User only read on the document."""
+	from frappe.permissions import add_permission, update_permission_property
+
+	add_permission("Job Requisition", "HR User", 0)
+	for ptype in ("read", "write", "create"):
+		update_permission_property("Job Requisition", "HR User", 0, ptype, 1)
+
+
+# HRMS's own `status` follows the approval, so the list does not keep saying Pending after HR Manager approved.
+REQUISITION_STATUS = {"Pending Approval": "Pending", "Approved": "Open & Approved", "Rejected": "Rejected"}
+
+
+def tune_requisition_workflow(name):
+	"""Approve and Reject are never for the person who wrote the requisition (Administrator still can, for a one-person HR team)."""
+	wf = frappe.get_doc("Workflow", name)
+	options = (frappe.get_meta("Job Requisition").get_field("status").options or "").split("\n")
+	changed = False
+	for t in wf.transitions:
+		if t.action in ("Approve", "Reject") and t.allow_self_approval:
+			t.allow_self_approval, changed = 0, True
+	for s in wf.states:
+		want = REQUISITION_STATUS.get(s.state)
+		if want in options and (s.update_field != "status" or s.update_value != want):
+			s.update_field, s.update_value, changed = "status", want, True
+	if changed:
+		wf.flags.ignore_permissions = True
+		wf.save()

@@ -15,7 +15,7 @@ import json
 import re
 from typing import Any
 
-from rapidfuzz import fuzz
+from rapidfuzz import fuzz, utils
 
 from sentra_ats.scoring.extract import ExtractionResult
 from sentra_ats.scoring.metrics.date_consistency import extract_date_ranges
@@ -104,7 +104,7 @@ def evaluate(extraction: ExtractionResult, sections: dict[str, str], criteria: d
 		for title in titles_list:
 			title_clean = title.lower()
 			for line in exp_text.split("\n"):
-				if fuzz.token_set_ratio(title_clean, line.lower()) >= 85:
+				if fuzz.token_set_ratio(title_clean, line.lower(), processor=utils.default_process) >= 85:
 					matched_titles.append(title)
 					break
 

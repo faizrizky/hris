@@ -35,6 +35,15 @@ MONTH_MAP = {
 	"des": 12, "desember": 12, "dec": 12, "december": 12,
 }
 
+# A month is a known month name or MM/ on the same line. The earlier pattern took any word (even the company name on
+# the line above) as the month, so "PT Maju\n2022-2024" and a numeric end such as "12/2019" were never read as ranges.
+_MONTHS = "|".join(sorted(MONTH_MAP, key=len, reverse=True))
+_DATE = rf"(?:(?:{_MONTHS})[ \t]+|\d{{1,2}}[/\-])?\d{{4}}"
+RANGE_PATTERN = re.compile(
+	rf"\b({_DATE})[ \t]*(?:-|–|—|to|s/d|sampai)[ \t]*({_DATE}|sekarang|present|current|saat ini)",
+	re.IGNORECASE,
+)
+
 NOW_YEAR = datetime.now().year
 NOW_MONTH = datetime.now().month
 
@@ -72,12 +81,7 @@ def parse_date_token(token: str) -> tuple[int, int] | None:
 def extract_date_ranges(text: str) -> list[dict[str, Any]]:
 	"""Extracts date ranges (start, end) with surrounding context."""
 	results = []
-	range_pattern = re.compile(
-		r"((?:[a-zA-Z]+|\d{1,2}[/\-])?\s*\d{4})\s*(?:-|–|—|to|s/d|sampai)\s*((?:[a-zA-Z]+\s+)?\d{4}|sekarang|present|current|saat ini)",
-		re.IGNORECASE,
-	)
-
-	for match in range_pattern.finditer(text):
+	for match in RANGE_PATTERN.finditer(text):
 		start_raw, end_raw = match.groups()
 		p_start = parse_date_token(start_raw)
 		p_end = parse_date_token(end_raw)
@@ -106,13 +110,8 @@ def extract_date_ranges(text: str) -> list[dict[str, Any]]:
 
 
 def evaluate(extraction: ExtractionResult, sections: dict[str, str], criteria: dict[str, Any] | None = None) -> dict[str, Any]:
-	search_text = (
-		sections.get("experience", "") + "\n" +
-		sections.get("education", "") + "\n" +
-		extraction.normalized_text
-	)
-
-	ranges = extract_date_ranges(search_text)
+	# The whole text once: adding the sections on top listed every range twice, and a range overlaps its own copy.
+	ranges = extract_date_ranges(extraction.normalized_text)
 
 	if not ranges:
 		msg = "No date ranges found to evaluate consistency."

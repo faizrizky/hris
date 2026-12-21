@@ -103,7 +103,7 @@ def test_evaluate_resume_gates():
 
 
 def test_extract_contact():
-	from sentra_ats.scoring.bulk_upload import extract_contact
+	from sentra_ats.scoring.intake import extract_contact
 
 	text = "CURRICULUM VITAE\nBUDI SANTOSO\nbudi.santoso@Mail.com | +62 812-3456-7890\nJakarta"
 	c = extract_contact(text, "fallback")

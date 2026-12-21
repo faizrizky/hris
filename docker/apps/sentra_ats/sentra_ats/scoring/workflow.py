@@ -112,22 +112,25 @@ def get_template_for_job(job_opening_name: str | None) -> str | None:
 	if jo.get("screening_template"):
 		return jo.screening_template
 
-	if jo.designation:
-		matched = frappe.db.sql(
-			"""
-			SELECT parent
-			FROM `tabResume Screening Template Role`
-			WHERE designation = %s
-			  AND parent IN (SELECT name FROM `tabResume Screening Template` WHERE enabled = 1)
-			ORDER BY modified DESC
-			LIMIT 1
-			""",
-			(jo.designation,),
-		)
-		if matched:
-			return matched[0][0]
+	return template_for_designation(jo.designation)
 
-	return None
+
+def template_for_designation(designation: str | None) -> str | None:
+	"""The newest enabled template that lists this designation."""
+	if not designation:
+		return None
+	matched = frappe.db.sql(
+		"""
+		SELECT parent
+		FROM `tabResume Screening Template Role`
+		WHERE designation = %s
+		  AND parent IN (SELECT name FROM `tabResume Screening Template` WHERE enabled = 1)
+		ORDER BY modified DESC
+		LIMIT 1
+		""",
+		(designation,),
+	)
+	return matched[0][0] if matched else None
 
 
 def check_resume_size(file_url: str | None) -> None:
@@ -232,7 +235,11 @@ def trigger_screening_if_eligible(doc):
 def process_resume_screening(screening_name: str):
 	"""Background job pemrosesan skrining resume. A crash leaves a reason on the document, never a silent Queued."""
 	try:
-		_process_resume_screening(screening_name)
+		from sentra_ats.scoring import throttle
+
+		throttle.wait_for_turn()
+		with throttle.one_cv_at_a_time():
+			_process_resume_screening(screening_name)
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error(title=f"Resume screening failed: {screening_name}")
@@ -473,16 +480,34 @@ def validate_interview(doc, method=None):
 				)
 
 
+STAGES = ("New Applied", "Screening", "Background Check", "Interview", "Offer", "Hired")
+
+
+def advance_stage(applicant: str, stage: str) -> None:
+	"""A stage only moves forward: saving an old interview after the offer must not pull the applicant back."""
+	current = frappe.db.get_value("Job Applicant", applicant, "recruitment_stage")
+	if current in STAGES and STAGES.index(current) >= STAGES.index(stage):
+		return
+	frappe.db.set_value("Job Applicant", applicant, "recruitment_stage", stage)
+
+
 def on_interview_update(doc, method=None):
 	"""Perpindahan tahap ke Interview saat wawancara dibuat."""
 	if doc.get("job_applicant"):
-		frappe.db.set_value("Job Applicant", doc.job_applicant, "recruitment_stage", "Interview")
+		advance_stage(doc.job_applicant, "Interview")
+
+
+def grant_interviewer_role(doc, method=None):
+	"""Anyone named as an interviewer needs the Interviewer role to open the interview and give feedback."""
+	for row in doc.get("interview_details") or []:
+		user = row.get("interviewer")
+		if user and frappe.db.get_value("User", user, "enabled") and "Interviewer" not in frappe.get_roles(user):
+			account = frappe.get_doc("User", user)
+			account.flags.ignore_permissions = True  # HR names the interviewer; it must not need the right to edit users
+			account.add_roles("Interviewer")
 
 
 def on_job_offer_update(doc, method=None):
 	"""Perpindahan tahap ke Offer saat Job Offer dibuat / Hired saat Accepted."""
 	if doc.get("job_applicant"):
-		if doc.get("status") == "Accepted":
-			frappe.db.set_value("Job Applicant", doc.job_applicant, "recruitment_stage", "Hired")
-		else:
-			frappe.db.set_value("Job Applicant", doc.job_applicant, "recruitment_stage", "Offer")
+		advance_stage(doc.job_applicant, "Hired" if doc.get("status") == "Accepted" else "Offer")

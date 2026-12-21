@@ -180,12 +180,42 @@ def on_employee_left(doc, method=None):
 	if doc.status != "Left" or (before and before.status == "Left"):
 		return
 	frappe.db.set_value("Registered Device", {"employee": doc.name, "status": "Approved"}, "status", "Rejected")
+	cancel_leave_after_last_day(doc)
 	user = doc.get("user_id")
 	if user and user not in ("Administrator", "Guest") and "System Manager" not in frappe.get_roles(user):
 		from frappe.sessions import clear_sessions
 
 		frappe.db.set_value("User", user, "enabled", 0)
 		clear_sessions(user, force=True)
+
+
+def cancel_leave_after_last_day(doc):
+	"""Approved leave that starts after the last working day is void: the days go back to the balance."""
+	if not doc.get("relieving_date"):
+		return
+	for name in frappe.get_all("Leave Application", filters={"employee": doc.name, "docstatus": 1, "from_date": (">", doc.relieving_date)}, pluck="name"):
+		try:
+			leave = frappe.get_doc("Leave Application", name)
+			leave.flags.ignore_permissions = True
+			leave.cancel()
+			leave.add_comment("Comment", _("Cancelled because the employee left on {0}.").format(doc.relieving_date))
+		except Exception:
+			frappe.log_error(title="Cancel leave after last day failed", message=frappe.get_traceback())
+
+
+def validate_leave_before_relieving(doc, method=None):
+	"""No new leave beyond the last working day."""
+	relieving = frappe.db.get_value("Employee", doc.employee, "relieving_date") if doc.get("employee") else None
+	if relieving and doc.get("from_date") and getdate(doc.from_date) > getdate(relieving):
+		frappe.throw(_("Leave cannot start after the employee's last working day ({0}).").format(relieving))
+
+
+def on_onboarding_update(doc, method=None):
+	"""Employee Onboarding on_update_after_submit: once completed, every activity shows as done."""
+	if doc.get("boarding_status") == "Completed":
+		for row in doc.get("activities") or []:
+			if not row.get("custom_done"):
+				frappe.db.set_value(row.doctype, row.name, "custom_done", 1, update_modified=False)
 
 
 def on_separation_update(doc, method=None):

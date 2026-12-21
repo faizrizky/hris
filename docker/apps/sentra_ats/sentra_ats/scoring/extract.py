@@ -25,6 +25,11 @@ SCAN_CHARS_PER_PAGE = 50
 # Text smaller than this (points) cannot be read by a person
 MIN_VISIBLE_PT = 3.0
 OCR_MAX_PAGES = 5
+# A CV is a few pages. Longer files are books or page bombs and are never opened (they go to manual review).
+MAX_PDF_PAGES = 15
+# Uncompressed size a DOCX may unpack to; a zip bomb is a few KB that expands to gigabytes.
+MAX_DOCX_XML_BYTES = 10 * 1024 * 1024
+MAX_DOCX_TOTAL_BYTES = 50 * 1024 * 1024
 OCR_DPI = 200
 INJECTION_RE = re.compile(
 	r"(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+)?(previous|prior|above|earlier)\s+(instructions?|prompts?)"
@@ -123,6 +128,11 @@ def extract_docx(file_path: str) -> ExtractionResult:
 					page_count=0,
 					error="File DOCX tidak valid (tidak ada word/document.xml).",
 					file_type="docx",
+				)
+			if sum(i.file_size for i in zf.infolist()) > MAX_DOCX_TOTAL_BYTES or zf.getinfo("word/document.xml").file_size > MAX_DOCX_XML_BYTES:
+				return ExtractionResult(
+					raw_text="", normalized_text="", page_count=0, file_type="docx",
+					error="File DOCX terlalu besar setelah dibuka (kemungkinan file berbahaya).",
 				)
 			xml_content = zf.read("word/document.xml")
 
@@ -257,6 +267,11 @@ def extract_pdf(file_path: str) -> ExtractionResult:
 
 		with pdfplumber.open(file_path) as pdf:
 			page_count = len(pdf.pages)
+			if page_count > MAX_PDF_PAGES:
+				return ExtractionResult(
+					raw_text="", normalized_text="", page_count=page_count, file_type="pdf",
+					error=f"CV terlalu panjang ({page_count} halaman, maksimal {MAX_PDF_PAGES}).",
+				)
 			if page_count == 0:
 				return ExtractionResult(
 					raw_text="",

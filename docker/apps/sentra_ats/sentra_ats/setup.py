@@ -810,6 +810,7 @@ def setup_branding():
 		("app_logo", ("", None), logo),
 		("splash_image", ("", None), logo),  # the desk loading screen, else the Frappe mark
 		("favicon", ("", None), favicon),
+		("footer_powered", ("", None), "Powered by Sigi"),  # else every public page says "Powered by ERPNext"
 	):
 		if website.get(field) in stock and website.get(field) != value:
 			website.set(field, value)
@@ -825,6 +826,31 @@ def setup_branding():
 	system = frappe.get_single("System Settings")
 	if system.get("app_name") in ("", "Frappe", "ERPNext", None):
 		frappe.db.set_single_value("System Settings", "app_name", "Sigi")
+
+
+def setup_overtime_access():
+	"""The Leave Approver role reaches Overtime Request; sentra_ats.overtime limits it to the approver's own team."""
+	from frappe.permissions import add_permission, update_permission_property
+
+	if not frappe.db.exists("DocType", "Overtime Request"):
+		return
+	add_permission("Overtime Request", "Leave Approver", 0)
+	for ptype in ("read", "write"):
+		update_permission_property("Overtime Request", "Leave Approver", 0, ptype, 1)
+
+
+def mute_mail_when_unconfigured():
+	"""Without an outgoing Email Account every leave or approval save shows a "set up the Email Account" popup. A site that
+	cannot send mail anyway mutes it (a marker lets a later Email Account switch it back on at the next release)."""
+	from frappe.installer import update_site_config
+
+	configured = frappe.db.exists("Email Account", {"enable_outgoing": 1, "default_outgoing": 1}) or frappe.conf.get("mail_server")
+	if not configured and not frappe.conf.get("mute_emails"):
+		update_site_config("mute_emails", 1)
+		update_site_config("hris_auto_mute_emails", 1)
+	elif configured and frappe.conf.get("hris_auto_mute_emails"):
+		update_site_config("mute_emails", 0)
+		update_site_config("hris_auto_mute_emails", 0)
 
 
 def after_install():
@@ -850,6 +876,8 @@ def after_migrate():
 	tidy_emergency_contacts()
 	apply_lite_profile()
 	setup_hr_compliance()
+	setup_overtime_access()
+	mute_mail_when_unconfigured()
 	setup_employee_form()
 	setup_desk_menu()
 	backfill_employee_documents()

@@ -21,11 +21,13 @@ before_request = ["sentra_ats.session_log.before_request", "sentra_ats.subscript
 on_session_creation = ["sentra_ats.session_log.on_session_creation"]
 
 has_permission = {
+	"Overtime Request": "sentra_ats.overtime.has_permission",
 	"HRIS Subscription": "sentra_ats.subscription.has_permission",
 	"Bank Account": "sentra_ats.bank.bank_account_has_permission",
 }
 
-permission_query_conditions = {"Bank Account": "sentra_ats.bank.bank_account_conditions"}
+permission_query_conditions = {"Bank Account": "sentra_ats.bank.bank_account_conditions",
+	"Overtime Request": "sentra_ats.overtime.query_conditions"}
 
 # Each item in the list will be shown as an app in the apps page
 add_to_apps_screen = [
@@ -104,6 +106,7 @@ doctype_js = {
 	"Shift Location": "public/js/shift_location.js",
 	"Exit Interview": "public/js/exit_interview.js",
 	"Employee Transfer": "public/js/employee_transfer.js",
+	"Task": "public/js/task.js",
 }
 
 doctype_list_js = {
@@ -224,6 +227,8 @@ doc_events = {
 	"Employee": {"validate": ["sentra_ats.bank.mirror_to_employee", "sentra_ats.hr_compliance.validate_employee", "sentra_ats.employee_form.validate", "sentra_ats.offboarding.validate_employee"],
 		"on_update": ["sentra_ats.employee_account.sync_company_permission", "sentra_ats.offboarding.on_employee_left"]},
 	"Task": {"on_update": "sentra_ats.offboarding.on_task_update"},
+	"Employee Onboarding": {"on_update_after_submit": "sentra_ats.offboarding.on_onboarding_update"},
+	"Leave Application": {"validate": "sentra_ats.offboarding.validate_leave_before_relieving"},
 	"Employee Transfer": {"validate": "sentra_ats.employee_transfer.validate"},
 	"Job Opening": {"validate": "sentra_ats.job_opening.validate"},
 	"Employee Separation": {"on_submit": "sentra_ats.offboarding.on_separation_submit",
@@ -234,11 +239,12 @@ doc_events = {
 		"on_update": "sentra_ats.scoring.workflow.on_job_applicant_update",
 	},
 	"Interview": {
-		"validate": "sentra_ats.scoring.workflow.validate_interview",
+		"validate": ["sentra_ats.scoring.workflow.validate_interview", "sentra_ats.scoring.workflow.grant_interviewer_role"],
 		"on_update": "sentra_ats.scoring.workflow.on_interview_update",
 	},
 	"Job Offer": {
 		"on_update": "sentra_ats.scoring.workflow.on_job_offer_update",
+		"on_update_after_submit": "sentra_ats.scoring.workflow.on_job_offer_update",
 	},
 }
 
@@ -247,7 +253,7 @@ doc_events = {
 # ---------------
 
 scheduler_events = {
-	"hourly": ["sentra_ats.scoring.workflow.requeue_stale"],
+	"hourly": ["sentra_ats.scoring.workflow.requeue_stale", "sentra_ats.scoring.bulk_upload.requeue_batches"],
 	"daily": ["sentra_ats.offboarding.mark_left_daily", 
 		"sentra_ats.tasks.daily_retention_purge",
 		"sentra_ats.subscription.refresh_all",

@@ -15,7 +15,7 @@ import json
 import re
 from typing import Any
 
-from rapidfuzz import fuzz
+from rapidfuzz import fuzz, utils
 
 from sentra_ats.scoring.extract import ExtractionResult
 
@@ -33,7 +33,7 @@ def _match_skill(skill: str, target_text: str) -> bool:
 	for line in target_clean.split("\n"):
 		if len(line.strip()) < 2:
 			continue
-		if fuzz.token_set_ratio(skill_clean, line) >= 85:
+		if fuzz.token_set_ratio(skill_clean, line, processor=utils.default_process) >= 85:
 			return True
 
 	return False
