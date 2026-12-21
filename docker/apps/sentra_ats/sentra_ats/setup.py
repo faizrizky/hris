@@ -788,10 +788,11 @@ def setup_default_settings():
 
 def setup_job_applicant_source():
 	"""Memastikan Source 'Website' tersedia untuk pelamar dari web."""
-	if not frappe.db.exists("Job Applicant Source", "Website"):
-		doc = frappe.new_doc("Job Applicant Source")
-		doc.source_name = "Website"
-		doc.insert(ignore_permissions=True)
+	for source in ("Website", "CV Check Page"):
+		if not frappe.db.exists("Job Applicant Source", source):
+			doc = frappe.new_doc("Job Applicant Source")
+			doc.source_name = source
+			doc.insert(ignore_permissions=True)
 
 
 def open_all_for_hr_managers():

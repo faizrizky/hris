@@ -5788,3 +5788,64 @@ This file was not uploaded to this site.,Berkas ini tidak diunggah ke situs ini.
 The file could not be found on the server.,Berkas tidak ditemukan di server.
 Not permitted,Tidak diizinkan
 Create a screening template first: the queue needs one to score the CVs.,Buat template skrining dulu: antrean memerlukannya untuk menilai CV.
+CV Check,Cek CV
+"See how your CV scores against the job description, right away.","Lihat nilai CV Anda terhadap deskripsi pekerjaan, langsung sekarang."
+Page Cannot Be Opened,Halaman Tidak Dapat Dibuka
+See open jobs,Lihat lowongan yang dibuka
+Choose a job,Pilih lowongan
+There are no jobs open for CV checks right now.,Belum ada lowongan yang dibuka untuk cek CV.
+"Send your CV and the details below. Your CV is scored with the same criteria the HR team uses, and you see the result on this page. You are also added to the applicant list of this job.","Kirim CV dan data di bawah. CV Anda dinilai dengan kriteria yang sama dengan yang dipakai tim HR, dan hasilnya tampil di halaman ini. Anda juga masuk ke daftar pelamar lowongan ini."
+About the job,Tentang lowongan
+What we score,Yang kami nilai
+Every criterion counts with this weight. The minimum to pass is {0} of 100.,Setiap kriteria dihitung dengan bobot ini. Nilai minimal agar lolos adalah {0} dari 100.
+For the best result,Agar hasilnya maksimal
+Your details and CV,Data dan CV Anda
+Full name,Nama lengkap
+Email address,Alamat email
+Phone number,Nomor telepon
+City or domicile,Kota atau domisili
+"CV (PDF or Word, up to {0} MB)","CV (PDF atau Word, maksimal {0} MB)"
+"I agree that my name, contact details and CV are processed by the company to assess my application for this job, and kept in its applicant list for as long as the selection process and the company's retention policy require. I can ask HR to delete them.","Saya setuju nama, kontak, dan CV saya diproses oleh perusahaan untuk menilai lamaran saya pada lowongan ini, dan disimpan di daftar pelamarnya selama proses seleksi dan kebijakan retensi perusahaan mengharuskan. Saya dapat meminta HR menghapusnya."
+I agree (Law No. 27/2022 on Personal Data Protection).,Saya setuju (UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi).
+Send and check my CV,Kirim dan cek CV saya
+"Use a text PDF or Word file, not a photo or scan of paper.","Pakai PDF berisi teks atau file Word, bukan foto atau hasil pindai kertas."
+"Put your name, email, phone number and city at the top.","Tulis nama, email, nomor telepon, dan kota di bagian atas."
+"Use clear headings: Experience, Education, Skills, Certifications.","Pakai judul bagian yang jelas: Pengalaman, Pendidikan, Keahlian, Sertifikasi."
+"Write every job with its period, for example January 2021 - March 2023, always in the same format.","Tulis setiap pekerjaan beserta periodenya, misalnya Januari 2021 - Maret 2023, selalu dengan format yang sama."
+"Write the skills, degree, major and certifications in the same words as the job description.","Tulis keahlian, jenjang, jurusan, dan sertifikasi dengan kata yang sama seperti di deskripsi lowongan."
+"Add measurable results (numbers, %, Rp, people, projects) to your experience.","Tambahkan hasil yang terukur (angka, %, Rp, orang, proyek) pada pengalaman Anda."
+Keep it to a few pages and check spelling.,Cukup beberapa halaman dan periksa ejaan.
+"Use one column, standard headings, and put your email and phone number in the text.","Pakai satu kolom, judul bagian baku, dan cantumkan email serta nomor telepon di dalam teks."
+"Fix repeated words, double spaces and common spelling mistakes.","Perbaiki kata berulang, spasi ganda, dan salah ketik yang umum."
+"Write every period in one format and in order, without overlaps.","Tulis setiap periode dengan satu format dan berurutan, tanpa tumpang tindih."
+"Add the missing contact details and the Experience, Education and Skills sections.","Lengkapi kontak yang belum ada serta bagian Pengalaman, Pendidikan, dan Keahlian."
+"State your degree level and major in the Education section, in the words of the job description.","Cantumkan jenjang dan jurusan di bagian Pendidikan, dengan kata seperti di deskripsi lowongan."
+List the required and preferred skills of this job that you really have.,Cantumkan keahlian wajib dan yang diutamakan pada lowongan ini yang benar-benar Anda kuasai.
+Show the dates and the job titles of your relevant experience.,Tunjukkan tanggal dan jabatan pada pengalaman Anda yang relevan.
+"Add results with numbers: percentages, amounts, team size, projects.","Tambahkan hasil berangka: persentase, nominal, jumlah tim, proyek."
+"List the requested certifications, or leave it out if you have none.","Cantumkan sertifikasi yang diminta, atau lewati bila tidak punya."
+Could not send. Please try again.,Tidak dapat dikirim. Silakan coba lagi.
+This job opening is not available for CV checks.,Lowongan ini tidak tersedia untuk cek CV.
+Enter your full name (letters only).,Isi nama lengkap Anda (hanya huruf).
+Enter a valid email address.,Isi alamat email yang valid.
+"Enter a valid Indonesian mobile number, for example 081234567890.","Isi nomor ponsel Indonesia yang valid, misalnya 081234567890."
+Enter your city or domicile.,Isi kota atau domisili Anda.
+Please agree to the processing of your data before sending.,Setujui pemrosesan data Anda sebelum mengirim.
+Attach your CV (PDF or Word).,Lampirkan CV Anda (PDF atau Word).
+We are busy right now. Please try again in a few minutes.,Kami sedang sibuk. Silakan coba lagi beberapa menit lagi.
+"This email has already been sent for this job. To try another CV, use the same browser as before, or contact HR.","Email ini sudah dikirim untuk lowongan ini. Untuk mencoba CV lain, pakai peramban yang sama seperti sebelumnya, atau hubungi HR."
+The candidate agreed to the processing of their data on the CV check page ({0}).,Kandidat menyetujui pemrosesan datanya di halaman cek CV ({0}).
+This result is no longer available. Send your CV again.,Hasil ini sudah tidak tersedia. Kirim CV Anda lagi.
+Your CV could not be read automatically.,CV Anda tidak dapat dibaca otomatis.
+"Your CV was received, but it could not be scored automatically. The HR team will read it themselves.","CV Anda sudah diterima, tetapi tidak dapat dinilai otomatis. Tim HR akan membacanya sendiri."
+Sending your CV...,Mengirim CV Anda...
+Waiting in line to be read. CVs before yours: {0},Menunggu giliran dibaca. CV sebelum Anda: {0}
+Reading your CV...,Membaca CV Anda...
+Something went wrong. Please try again.,Terjadi kesalahan. Silakan coba lagi.
+Try another CV,Coba CV lain
+of 100,dari 100
+Minimum to pass,Nilai minimal lolos
+Score per criterion,Nilai per kriteria
+Notes,Catatan
+How to improve,Cara memperbaiki
+Your details and CV were also saved in the applicant list of this job. The HR team makes the final decision; this score is only a guide.,Data dan CV Anda juga tersimpan di daftar pelamar lowongan ini. Keputusan akhir ada pada tim HR; nilai ini hanya panduan.
