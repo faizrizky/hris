@@ -173,9 +173,9 @@ class CvImportTest {
 
 	show_queue(s, done) {
 		const q = this.q, secs = Math.round((Date.now() - q.t0) / 1000);
-		const bad = s.rows.filter((r) => r.expected && r.status !== r.expected && !["Queued", "Processing"].includes(r.status));
+		const bad = s.rows.filter((r) => r.expected && (r.status !== r.expected || (r.status === "Created" && r.screening === "Failed")) && !["Queued", "Processing"].includes(r.status));
 		const rows = s.rows.map((r) => {
-			const fine = r.expected === r.status;
+			const fine = r.expected === r.status && !(r.status === "Created" && r.screening === "Failed");
 			const wait = ["Queued", "Processing"].includes(r.status);
 			return `<tr><td>${wait ? "…" : fine ? `<span class="cvt-ok">✓</span>` : `<span class="cvt-bad">✗</span>`}</td><td>${this.esc(r.file)}</td>
 				<td>${this.esc(r.status)}<div class="cvt-hint">${this.esc(__("expected"))}: ${this.esc(r.expected || "")}</div></td>

@@ -233,3 +233,6 @@ def tune_requisition_workflow(name):
 	if changed:
 		wf.flags.ignore_permissions = True
 		wf.save()
+	for state in ("Approved", "Rejected"):  # requisitions decided before this fix still say Pending
+		if REQUISITION_STATUS[state] in options:
+			frappe.db.sql("update `tabJob Requisition` set status=%s where workflow_state=%s and status<>%s", (REQUISITION_STATUS[state], state, REQUISITION_STATUS[state]))

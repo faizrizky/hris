@@ -89,6 +89,10 @@ def run_queue_test(criteria: str | dict, template: str | None = None, keys: str 
 	"""Upload the test CVs as private files, create a throwaway job opening and send them through the real bulk import."""
 	_require_access()
 	criteria, keys, copies = _json(criteria, {}), _json(keys, None), min(max(int(copies or 0), 0), MAX_COPIES)
+	if not template:  # without a template every uploaded CV would fail with "no screening template"
+		template = frappe.db.get_value("Resume Screening Template", {"enabled": 1}, "name", order_by="creation asc")
+	if not template:
+		frappe.throw(_("Create a screening template first: the queue needs one to score the CVs."))
 	run = secrets.token_hex(3)
 	scenarios = [s for s in cvgen.build_scenarios(criteria) if not keys or s["key"] in keys]
 	ideal = next(s for s in cvgen.build_scenarios(criteria) if s["key"] == "ideal")

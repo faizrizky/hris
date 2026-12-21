@@ -15,13 +15,14 @@ def _employees_of(user):
 
 
 def has_permission(doc, ptype=None, user=None, debug=False):
+	"""A controller can only deny: Frappe treats anything but True as "no", so every allowed case answers True."""
 	user = user or frappe.session.user
 	if HR_ROLES & set(frappe.get_roles(user)) or doc.owner == user or not doc.get("employee"):
-		return None
+		return True
 	own = frappe.db.get_value("Employee", {"user_id": user}, "name")
 	if own and doc.employee == own:
-		return None
-	return None if doc.employee in _employees_of(user) else False
+		return True
+	return doc.employee in _employees_of(user)
 
 
 def query_conditions(user=None):

@@ -56,21 +56,21 @@ def doc(employee, owner="someone@x.id"):
 
 def test_supervisor_can_open_a_team_members_overtime(monkeypatch):
 	_as(monkeypatch, "aldi@x.id", ["Leave Approver", "Employee"], {"user_id": ["EMP-8"], "reports_to": ["EMP-10"], "leave_approver": []}, own="EMP-8")
-	assert overtime.has_permission(doc("EMP-10")) is None
+	assert overtime.has_permission(doc("EMP-10")) is True
 	assert overtime.has_permission(doc("EMP-99")) is False  # someone else's team
 
 
 def test_leave_approver_reads_the_requests_he_approves(monkeypatch):
 	_as(monkeypatch, "mss@x.id", ["Leave Approver"], {"user_id": ["EMP-3"], "reports_to": [], "leave_approver": ["EMP-1", "EMP-5"]}, own="EMP-3")
-	assert overtime.has_permission(doc("EMP-5")) is None and overtime.has_permission(doc("EMP-6")) is False
+	assert overtime.has_permission(doc("EMP-5")) is True and overtime.has_permission(doc("EMP-6")) is False
 
 
 def test_employee_sees_only_his_own_and_hr_sees_all(monkeypatch):
 	_as(monkeypatch, "rani@x.id", ["Employee"], {"user_id": ["EMP-1"], "reports_to": [], "leave_approver": []})
-	assert overtime.has_permission(doc("EMP-1")) is None and overtime.has_permission(doc("EMP-2")) is False
+	assert overtime.has_permission(doc("EMP-1")) is True and overtime.has_permission(doc("EMP-2")) is False
 	assert "'EMP-1'" in overtime.query_conditions() and "'EMP-2'" not in overtime.query_conditions()
 	_as(monkeypatch, "hr@x.id", ["HR Manager"], {})
-	assert overtime.query_conditions() == "" and overtime.has_permission(doc("EMP-2")) is None
+	assert overtime.query_conditions() == "" and overtime.has_permission(doc("EMP-2")) is True
 
 
 def test_query_condition_escapes_the_user(monkeypatch):
