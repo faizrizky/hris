@@ -24,7 +24,7 @@ from sentra_ats.scoring.workflow import get_template_for_job, trigger_screening_
 
 SOURCE = "CV Check Page"
 TOKEN_TTL = 24 * 60 * 60
-SUBMITS_PER_HOUR = 5
+SUBMITS_PER_HOUR = 5  # per IP; a site raises it with `hris_cv_check_submits_per_hour` in site_config
 POLLS_PER_10_MIN = 300
 NAME_RE = re.compile(r"^[^\W\d_][^\W\d_ .'\-]*(?:[ .'\-]+[^\W\d_][^\W\d_.'\-]*)*\.?$", re.UNICODE)
 PHONE_DIGITS = re.compile(r"^(?:\+?62|0)8\d{7,12}$")
@@ -141,7 +141,7 @@ def _fail(message: str, code: str = "invalid") -> dict[str, Any]:
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
-@rate_limit(limit=SUBMITS_PER_HOUR, seconds=3600, methods=["POST"])
+@rate_limit(limit=lambda: cint(frappe.conf.get("hris_cv_check_submits_per_hour")) or SUBMITS_PER_HOUR, seconds=3600, methods=["POST"])
 def submit() -> dict[str, Any]:
 	form = frappe.form_dict
 	frappe.local.lang = form.get("lang") if form.get("lang") in ("id", "en") else "id"
