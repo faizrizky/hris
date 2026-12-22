@@ -342,7 +342,8 @@ export const en: Record<TranslationKey, string> = {
   "ab.export": "Export",
   "ab.telatN": "Late ({n})",
   "ab.izinN": "Leave ({n})",
-  "ab.rekap": "This month's summary",
+  "ab.rekap": "Monthly summary",
+  "ab.pilihBulan": "Choose a month",
   "ab.alpha": "Absent",
   "kor.Forgot check-in": "Forgot check-in",
   "kor.Forgot check-out": "Forgot check-out",
@@ -604,7 +605,6 @@ export const en: Record<TranslationKey, string> = {
   "pd.tanggungan": "Dependent",
   "pd.nonTanggungan": "Not a dependent",
   "pd.nKontak": "{n} contacts",
-  "pd.ubahKontak2": "Edit emergency contacts",
   "pd.tambahKontak": "Add emergency contact",
   "doc.judul": "Digital Documents",
   "doc.unggah": "Upload",
@@ -806,7 +806,6 @@ export const en: Record<TranslationKey, string> = {
   "pd.umur": "{n} y/o",
   "pd.keluargaKosong": "No family members yet. Add them from Edit Data.",
   "pd.tambahKeluarga": "Add family member",
-  "pd.ubahKeluarga": "Edit family data",
   "pc.judulEdit": "Request a Data Change",
   "pc.ajukan": "Request Change",
   "pc.catatanHr":
@@ -1295,6 +1294,7 @@ export const en: Record<TranslationKey, string> = {
   "hs.submit": "Submit",
   "hs.required": "Please fill in all required fields.",
   "hs.optional": "(optional)",
+  "hs.pickChoice": "Choose a type",
   "hs.pickDate": "Pick a date",
   "hs.back": "Back",
   "hs.confirmTitle": "Submit now?",
@@ -1366,7 +1366,7 @@ export const en: Record<TranslationKey, string> = {
     "This bar tells you what is still missing. Send once it is complete, then wait for approval.",
   "tur.r.jenisForm.j": "3. Requests",
   "tur.r.jenisForm":
-    "Your requests are made on this page. Pick the type here, such as leave, overtime or WFH.",
+    "Leave, overtime and WFH each have their own menu on Home.",
   "tur.r.cutiJenis.j": "Leave: leave type",
   "tur.r.cutiJenis":
     "Choose the leave type. The remaining balance is shown so you stay within your quota.",

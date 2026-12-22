@@ -4,6 +4,7 @@ import {
   Easing,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   View,
 } from "react-native";
@@ -76,24 +77,28 @@ export function PickerSheet({
         <View style={styles.grabber} />
         <Text style={styles.title}>{title}</Text>
 
-        {options.map((opt) => {
-          const isOn = opt === value;
-          return (
-            <Pressable
-              key={opt}
-              style={styles.row}
-              onPress={() => {
-                onSelect(opt);
-                onClose();
-              }}
-            >
-              <Text style={[styles.rowText, isOn && styles.rowTextOn]}>
-                {labelOf ? labelOf(opt) : opt}
-              </Text>
-              {isOn && <Ionicons name="checkmark" size={18} color={c.accent} />}
-            </Pressable>
-          );
-        })}
+        <ScrollView style={{ maxHeight: 380 }}>
+          {options.map((opt) => {
+            const isOn = opt === value;
+            return (
+              <Pressable
+                key={opt}
+                style={styles.row}
+                onPress={() => {
+                  onSelect(opt);
+                  onClose();
+                }}
+              >
+                <Text style={[styles.rowText, isOn && styles.rowTextOn]}>
+                  {labelOf ? labelOf(opt) : opt}
+                </Text>
+                {isOn && (
+                  <Ionicons name="checkmark" size={18} color={c.accent} />
+                )}
+              </Pressable>
+            );
+          })}
+        </ScrollView>
       </Animated.View>
     </Modal>
   );

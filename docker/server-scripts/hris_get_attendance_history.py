@@ -1,8 +1,9 @@
 # Server Script (type: API, method: hris_get_attendance_history, allow_guest: 0)
-# Riwayat absensi pemanggil, maksimal 31 hari terakhir (terbaru dulu): Attendance (docstatus 1),
+# Riwayat absensi pemanggil (terbaru dulu), satu bulan kalender bila `month` ("YYYY-MM") diberikan,
+# selain itu 31 hari terakhir: Attendance (docstatus 1),
 # ditambah hari ini dari Employee Checkin bila belum ada Attendance hari ini.
 # Hasil: [{"date","status","check_in","check_out","working_hours","late_entry"}]
-# Panggil: GET /api/method/hris_get_attendance_history
+# Panggil: GET /api/method/hris_get_attendance_history?month=2026-12
 result = []
 me = frappe.get_all(
     "Employee",
@@ -33,18 +34,23 @@ if me:
     today = local_now[:10]
 
     since = frappe.utils.add_days(today, -30)
+    until = today
+    month = str(frappe.form_dict.get("month") or "")
+    if month:
+        since = str(frappe.utils.getdate(month + "-01"))
+        until = min(str(frappe.utils.get_last_day(since)), today)
     rows = frappe.get_all(
         "Attendance",
         filters={
             "employee": me[0].name,
             "docstatus": 1,
-            "attendance_date": ["between", [since, today]],
+            "attendance_date": ["between", [since, until]],
         },
         fields=["attendance_date", "status", "in_time", "out_time", "working_hours", "late_entry"],
         order_by="attendance_date desc",
         limit_page_length=31,
     )
-    have_today = False
+    have_today = until < today  # bulan lampau: hari ini tidak ikut
     for a in rows:
         if str(a.attendance_date) == today:
             have_today = True

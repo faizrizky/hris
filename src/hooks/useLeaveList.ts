@@ -2,8 +2,9 @@ import { hrisApi } from "@/services/api";
 import { useSession } from "@/services/session";
 import { useLoad } from "@/hooks/useLoad";
 
-export function useLeaveList() {
-  const { employee } = useSession();
+export function useLeaveList(enabled = true) {
+  const session = useSession();
+  const employee = enabled ? session.employee : null;
   const balanceList = useLoad(
     () =>
       employee ? hrisApi.getLeaveBalances(employee.id) : Promise.resolve([]),

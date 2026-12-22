@@ -3,11 +3,9 @@ import { TourTarget } from "@/components/TourTarget";
 import { useMemo } from "react";
 import type { ScreenProps } from "@/navigation/types";
 import {
-  Keyboard,
   KeyboardAvoidingView,
   Pressable,
   StyleSheet,
-  Switch,
   View,
 } from "react-native";
 import { Text, TextInput } from "@/components/Text";
@@ -23,23 +21,16 @@ import { LineIcon } from "@/components/LineIcon";
 import { Skeleton } from "@/components/Skeleton";
 import { ICON } from "@/constants/icons";
 import { useT } from "@/i18n";
-import { DateSheet } from "@/components/DateSheet";
-import { formatShortDateWithYear } from "@/utils/date";
-import { translateServerLabel } from "@/i18n/serverLabels";
 import { goBackAnimated } from "@/navigation/navigationBack";
 import type { TranslationKey } from "@/i18n/id";
 import { useProfileEdit } from "@/hooks/useProfileEdit";
+import {
+  ContactFields,
+  MAX_CONTACTS,
+  MAX_FAMILY,
+  MemberFields,
+} from "./PersonFields";
 
-// Nilai baku ERPNext; tampilannya mengikuti bahasa lewat terjemahkan().
-const RELATIONSHIPS = [
-  "Mother",
-  "Father",
-  "Sibling",
-  "Spouse",
-  "Friend",
-  "Other",
-];
-const MAX_CONTACTS = 5;
 const MARITAL_STATUSES = ["Single", "Married", "Divorced", "Widowed"] as const;
 const MARITAL_NAMES: Record<(typeof MARITAL_STATUSES)[number], TranslationKey> =
   {
@@ -48,16 +39,6 @@ const MARITAL_NAMES: Record<(typeof MARITAL_STATUSES)[number], TranslationKey> =
     Divorced: "api.ceraiHidup",
     Widowed: "api.ceraiMati",
   };
-const FAMILY_ROLES = [
-  "Spouse",
-  "Child",
-  "Father",
-  "Mother",
-  "Sibling",
-  "Other",
-];
-const MAX_FAMILY = 10;
-
 export function ProfileEditScreen({ navigation }: ScreenProps) {
   const {
     profile,
@@ -71,8 +52,6 @@ export function ProfileEditScreen({ navigation }: ScreenProps) {
     percent,
     shortcomings,
     hasInvalidEmail,
-    datePickerTarget,
-    setDatePickerTarget,
     updateMember,
     addMember,
     removeMember,
@@ -286,43 +265,9 @@ export function ProfileEditScreen({ navigation }: ScreenProps) {
                     </Pressable>
                   </View>
 
-                  <Text style={styles.label}>{t("pe.nama2")}</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={k.name}
-                    onChangeText={(v) => updateContact(i, { name: v })}
-                    placeholder={t("pe.namaPh")}
-                    placeholderTextColor={c.mutedLabel}
-                  />
-
-                  <Text style={styles.label}>{t("pe.hubungan")}</Text>
-                  <View style={styles.chipRow}>
-                    {RELATIONSHIPS.map((h) => {
-                      const isOn = k.relation === h;
-                      return (
-                        <Pressable
-                          key={h}
-                          onPress={() => updateContact(i, { relation: h })}
-                          style={[styles.chip, isOn && styles.chipOn]}
-                        >
-                          <Text
-                            style={[styles.chipText, isOn && styles.chipTextOn]}
-                          >
-                            {translateServerLabel("relation", h)}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-
-                  <Text style={styles.label}>{t("pe.telepon")}</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={k.phone}
-                    onChangeText={(v) => updateContact(i, { phone: v })}
-                    placeholder="08xx xxxx xxxx"
-                    placeholderTextColor={c.mutedLabel}
-                    keyboardType="phone-pad"
+                  <ContactFields
+                    value={k}
+                    onChange={(patch) => updateContact(i, patch)}
                   />
                 </View>
               ))}
@@ -373,64 +318,10 @@ export function ProfileEditScreen({ navigation }: ScreenProps) {
                   </Pressable>
                 </View>
 
-                <Text style={styles.label}>{t("pe.nama2")}</Text>
-                <TextInput
-                  style={styles.input}
-                  value={m.name}
-                  onChangeText={(v) => updateMember(i, { name: v })}
-                  placeholder={t("pe.namaPh")}
-                  placeholderTextColor={c.mutedLabel}
+                <MemberFields
+                  value={m}
+                  onChange={(patch) => updateMember(i, patch)}
                 />
-
-                <Text style={styles.label}>{t("pe.hubungan")}</Text>
-                <View style={styles.chipRow}>
-                  {FAMILY_ROLES.map((h) => {
-                    const isOn = m.relation === h;
-                    return (
-                      <Pressable
-                        key={h}
-                        onPress={() => updateMember(i, { relation: h })}
-                        style={[styles.chip, isOn && styles.chipOn]}
-                      >
-                        <Text
-                          style={[styles.chipText, isOn && styles.chipTextOn]}
-                        >
-                          {translateServerLabel("relation", h)}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-
-                <Text style={styles.label}>{t("pe.tglLahir")}</Text>
-                <Pressable
-                  style={styles.input}
-                  onPress={() => {
-                    Keyboard.dismiss();
-                    setDatePickerTarget(i);
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 13,
-                      color: m.birthDate ? c.ink : c.mutedLabel,
-                    }}
-                  >
-                    {m.birthDate
-                      ? formatShortDateWithYear(m.birthDate)
-                      : t("pe.pilihTgl")}
-                  </Text>
-                </Pressable>
-
-                <View style={styles.switchRow}>
-                  <Text style={styles.contactTitle}>{t("pe.tanggungan")}</Text>
-                  <Switch
-                    value={m.dependent}
-                    onValueChange={(v) => updateMember(i, { dependent: v })}
-                    trackColor={{ false: c.track, true: c.accent }}
-                    thumbColor="#fff"
-                  />
-                </View>
               </View>
             ))}
 
@@ -444,27 +335,6 @@ export function ProfileEditScreen({ navigation }: ScreenProps) {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-
-      <DateSheet
-        visible={datePickerTarget !== null}
-        title={t("pe.tglLahir")}
-        hint={t("pe.tglLahirHint")}
-        value={
-          datePickerTarget !== null
-            ? (draft.family[datePickerTarget]?.birthDate ?? null)
-            : null
-        }
-        allow="past"
-        onPick={(iso) =>
-          datePickerTarget !== null &&
-          updateMember(datePickerTarget, { birthDate: iso })
-        }
-        onClear={() =>
-          datePickerTarget !== null &&
-          updateMember(datePickerTarget, { birthDate: null })
-        }
-        onClose={() => setDatePickerTarget(null)}
-      />
 
       <View style={[styles.actionBar, { paddingBottom: insets.bottom + 14 }]}>
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -629,12 +499,6 @@ const makeStyles = (c: Palette) =>
     },
 
     chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
-    switchRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      marginTop: 14,
-    },
     contactBox: {
       marginTop: 14,
       paddingTop: 12,

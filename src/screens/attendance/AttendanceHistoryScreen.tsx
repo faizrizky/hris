@@ -1,6 +1,6 @@
 import { Arcs } from "@/components/Arcs";
 import { usePullRefresh } from "@/hooks/usePullRefresh";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { usePagedList } from "@/hooks/usePagedList";
 import { searchableText } from "@/utils/searchText";
 import { ListSearchBar } from "@/components/ListSearchBar";
@@ -24,12 +24,16 @@ import {
 import { getWeekdayName, formatNumericDate, getShortMonth } from "@/utils/date";
 import { useT } from "@/i18n";
 import { goBackAnimated } from "@/navigation/navigationBack";
-import { useAttendanceHistory } from "@/hooks/useAttendanceHistory";
+import { monthLabel, useAttendanceHistory } from "@/hooks/useAttendanceHistory";
+import { PickerSheet } from "@/components/PickerSheet";
 
 export function AttendanceHistoryScreen({ navigation }: ScreenProps) {
   const {
     history,
     records,
+    month,
+    setMonth,
+    months,
     filter,
     setFilter,
     isHistoryLoading,
@@ -41,6 +45,7 @@ export function AttendanceHistoryScreen({ navigation }: ScreenProps) {
     chips,
   } = useAttendanceHistory();
   const t = useT();
+  const [isPickingMonth, setIsPickingMonth] = useState(false);
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
@@ -69,16 +74,30 @@ export function AttendanceHistoryScreen({ navigation }: ScreenProps) {
           return (
             <Pressable
               key={c.key}
-              onPress={() => setFilter(c.key)}
+              onPress={() => {
+                setFilter(c.key);
+                if (c.key === "semua") setIsPickingMonth(true);
+              }}
               style={[styles.chip, isOn && styles.chipOn]}
             >
               <Text style={[styles.chipText, isOn && styles.chipTextOn]}>
                 {c.label}
+                {c.key === "semua" ? "  ▾" : ""}
               </Text>
             </Pressable>
           );
         })}
       </View>
+
+      <PickerSheet
+        visible={isPickingMonth}
+        title={t("ab.pilihBulan")}
+        options={months}
+        value={month}
+        labelOf={monthLabel}
+        onSelect={setMonth}
+        onClose={() => setIsPickingMonth(false)}
+      />
 
       {paged.matchedCount > 0 || paged.isSearching ? (
         <ListSearchBar
@@ -159,7 +178,7 @@ export function AttendanceHistoryScreen({ navigation }: ScreenProps) {
           ) : null
         }
         ListEmptyComponent={
-          history.error && !records ? (
+          history.error ? (
             <ErrorState message={history.error} onRetry={history.retry} />
           ) : isHistoryLoading ? (
             <>

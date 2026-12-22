@@ -3,7 +3,6 @@ import { TourTarget } from "@/components/TourTarget";
 import { useMemo } from "react";
 import { getRouteParams, type ScreenProps } from "@/navigation/types";
 import {
-  Animated,
   KeyboardAvoidingView,
   Pressable,
   StyleSheet,
@@ -37,6 +36,16 @@ import {
   FormKind,
   LeaveRequestParams,
 } from "@/hooks/useLeaveRequestForm";
+import { useLeaveList } from "@/hooks/useLeaveList";
+import { usePagedList } from "@/hooks/usePagedList";
+import { searchableText } from "@/utils/searchText";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { ErrorState } from "@/components/ErrorState";
+import {
+  LeaveBalanceCard,
+  LeaveRequestCard,
+  RequestCardSkeleton,
+} from "./LeaveCards";
 
 // Nama dokumen ERPNext tempat pengajuan tersimpan.
 const DOC_NAMA: Record<FormKind, string> = {
@@ -71,10 +80,6 @@ function LeaveRequestForm({ navigation, route }: ScreenProps) {
     delegatePerson,
     setDelegatePerson,
     kind,
-    segW,
-    setSegW,
-    slide,
-    appear,
     setOtEndRaw,
     taskDescription,
     setTaskDescription,
@@ -108,7 +113,6 @@ function LeaveRequestForm({ navigation, route }: ScreenProps) {
     done,
     isSending,
     errorMessage,
-    switchKind,
     leaveBalanceList,
     workdayCount,
     blockMsg,
@@ -122,14 +126,14 @@ function LeaveRequestForm({ navigation, route }: ScreenProps) {
     calHint,
     footer,
     approvalSteps,
-    segments,
   } = useLeaveRequestForm({ route });
   const t = useT();
+  const leave = useLeaveList(kind === "cuti");
+  const paged = usePagedList(leave.requests ?? [], searchableText);
+  const isLeaveLoading = leave.balances === null || leave.requests === null;
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
-  // Ganti jenis pengajuan: indikator bergeser, isi form memudar masuk, dan
-  // hasil kiriman sebelumnya tidak ikut ke jenis lain.
   // Cuti melahirkan dihitung hari kalender; yang lain hari kerja.
   // Rentang (cuti, dinas) baru lengkap setelah tanggal selesai dipilih; tanpa itu
   // toDate terkirim null dan server menolaknya.
@@ -149,59 +153,6 @@ function LeaveRequestForm({ navigation, route }: ScreenProps) {
             <Text style={styles.headerSub}>{meta.subtitle}</Text>
           </View>
         </View>
-
-        <TourTarget id="f.segmen">
-          <View
-            style={styles.segment}
-            onLayout={(e) => setSegW(e.nativeEvent.layout.width)}
-          >
-            {segW > 0 && (
-              <Animated.View
-                pointerEvents="none"
-                style={[
-                  styles.segIndicator,
-                  {
-                    width:
-                      (segW - 8 - 4 * (segments.length - 1)) / segments.length,
-                    transform: [
-                      {
-                        translateX: slide.interpolate({
-                          inputRange: segments.map((_, i) => i),
-                          outputRange: segments.map(
-                            (_, i) =>
-                              ((segW - 8 - 4 * (segments.length - 1)) /
-                                segments.length +
-                                4) *
-                              i,
-                          ),
-                        }),
-                      },
-                    ],
-                  },
-                ]}
-              />
-            )}
-            {segments.map((s) => {
-              const isOn = kind === s.key;
-              return (
-                <Pressable
-                  key={s.key}
-                  onPress={() => switchKind(s.key)}
-                  style={styles.segBtn}
-                >
-                  <Text
-                    style={[styles.segText, isOn && styles.segTextOn]}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.8}
-                  >
-                    {t(s.label)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </TourTarget>
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
@@ -209,187 +160,202 @@ function LeaveRequestForm({ navigation, route }: ScreenProps) {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          <Animated.View
-            style={{
-              opacity: appear,
-              transform: [
-                {
-                  translateY: appear.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [14, 0],
-                  }),
-                },
-              ],
-            }}
-          >
-            {done ? (
-              <FormDoneView
-                title={t(
-                  kind === "cuti"
-                    ? "lr.terkirimCuti"
-                    : kind === "lembur"
-                      ? "lr.terkirimLembur"
-                      : kind === "wfh"
-                        ? "lr.terkirimWfh"
-                        : "lr.terkirimDinas",
-                )}
-                waitingOn={approvalSteps[0]?.name ?? t("lr.approver")}
-                rows={buildDoneRows()}
-                doc={`${DOC_NAMA[kind]} · ${done}`}
-                onView={() => goBackAnimated(navigation)}
-                onHome={() => goHome(navigation)}
-              />
-            ) : (
-              <>
-                {kind === "cuti" && (
-                  <TourTarget id="f.jenisCuti">
-                    <LeaveTypeCard
-                      kind={leaveKind}
-                      onPick={setLeaveKind}
-                      balanceList={leaveBalanceList}
-                      workdays={workdayCount}
-                      gender={gender}
+          {done ? (
+            <FormDoneView
+              title={t(
+                kind === "cuti"
+                  ? "lr.terkirimCuti"
+                  : kind === "lembur"
+                    ? "lr.terkirimLembur"
+                    : kind === "wfh"
+                      ? "lr.terkirimWfh"
+                      : "lr.terkirimDinas",
+              )}
+              waitingOn={approvalSteps[0]?.name ?? t("lr.approver")}
+              rows={buildDoneRows()}
+              doc={`${DOC_NAMA[kind]} · ${done}`}
+              onView={() => goBackAnimated(navigation)}
+              onHome={() => goHome(navigation)}
+            />
+          ) : (
+            <>
+              {kind === "cuti" && (
+                <TourTarget id="f.saldo">
+                  <View style={{ marginBottom: 12 }}>
+                    <LeaveBalanceCard
+                      balances={leave.balances}
+                      isLoading={isLeaveLoading}
                     />
-                  </TourTarget>
-                )}
-                {kind === "dinas" && (
-                  <TripDestinationCard
-                    destination={destinationText}
-                    onChange={setDestinationText}
-                  />
-                )}
-
-                <TourTarget id="f.tanggal">
-                  <DatePickerCard
-                    key={kind}
-                    // Lembur diajukan setelah dikerjakan: hanya hari ini dan sebelumnya.
-                    allow={kind === "lembur" ? "past" : "future"}
-                    mode={isSingle ? "single" : "range"}
-                    title={calTitle}
-                    hint={calHint}
-                    start={start}
-                    end={end}
-                    onChange={handleDateChange}
-                    footer={footer}
+                  </View>
+                </TourTarget>
+              )}
+              {kind === "cuti" && (
+                <TourTarget id="f.jenisCuti">
+                  <LeaveTypeCard
+                    kind={leaveKind}
+                    onPick={setLeaveKind}
+                    balanceList={leaveBalanceList}
+                    workdays={workdayCount}
+                    gender={gender}
                   />
                 </TourTarget>
+              )}
+              {kind === "dinas" && (
+                <TripDestinationCard
+                  destination={destinationText}
+                  onChange={setDestinationText}
+                />
+              )}
 
-                {kind === "cuti" && (
-                  <TourTarget id="f.detail">
-                    <LeaveDetailCard
-                      kind={leaveKind}
-                      reason={reasonText}
-                      onChangeReason={setReasonText}
-                      colleagues={colleagueList}
-                      delegate={delegatePerson}
-                      onPickDelegate={setDelegatePerson}
-                      files={cutiFiles}
-                      onAdd={addLeaveProof}
+              <TourTarget id="f.tanggal">
+                <DatePickerCard
+                  key={kind}
+                  // Lembur diajukan setelah dikerjakan: hanya hari ini dan sebelumnya.
+                  allow={kind === "lembur" ? "past" : "future"}
+                  mode={isSingle ? "single" : "range"}
+                  title={calTitle}
+                  hint={calHint}
+                  start={start}
+                  end={end}
+                  onChange={handleDateChange}
+                  footer={footer}
+                />
+              </TourTarget>
+
+              {kind === "cuti" && (
+                <TourTarget id="f.detail">
+                  <LeaveDetailCard
+                    kind={leaveKind}
+                    reason={reasonText}
+                    onChangeReason={setReasonText}
+                    colleagues={colleagueList}
+                    delegate={delegatePerson}
+                    onPickDelegate={setDelegatePerson}
+                    files={cutiFiles}
+                    onAdd={addLeaveProof}
+                    onRemove={(i) =>
+                      setCutiFiles((prev) => prev.filter((_, idx) => idx !== i))
+                    }
+                  />
+                </TourTarget>
+              )}
+
+              {kind === "lembur" && (
+                <>
+                  <TourTarget id="f.jam">
+                    <OvertimeHoursCard
+                      isHoliday={isOtHoliday}
+                      startLabel={formatHoursMinutes(otStart)}
+                      endLabel={formatHoursMinutes(otEnd)}
+                      rule={
+                        isOtHoliday ? t("lr.aturanLibur") : t("lr.aturanKerja")
+                      }
+                      onMinus={() => setOtEndRaw(otEnd - 30)}
+                      onPlus={() => setOtEndRaw(otEnd + 30)}
+                    />
+                  </TourTarget>
+                  <TourTarget id="f.tugas">
+                    <OvertimeDescriptionCard
+                      description={taskDescription}
+                      onChange={setTaskDescription}
+                    />
+                  </TourTarget>
+                  <TourTarget id="f.bukti">
+                    <OvertimeProofCard
+                      files={otFiles}
+                      onAdd={addProof}
                       onRemove={(i) =>
-                        setCutiFiles((prev) =>
-                          prev.filter((_, idx) => idx !== i),
-                        )
+                        setOtFiles((prev) => prev.filter((_, idx) => idx !== i))
                       }
                     />
                   </TourTarget>
-                )}
+                </>
+              )}
 
-                {kind === "lembur" && (
-                  <>
-                    <TourTarget id="f.jam">
-                      <OvertimeHoursCard
-                        isHoliday={isOtHoliday}
-                        startLabel={formatHoursMinutes(otStart)}
-                        endLabel={formatHoursMinutes(otEnd)}
-                        rule={
-                          isOtHoliday
-                            ? t("lr.aturanLibur")
-                            : t("lr.aturanKerja")
-                        }
-                        onMinus={() => setOtEndRaw(otEnd - 30)}
-                        onPlus={() => setOtEndRaw(otEnd + 30)}
-                      />
-                    </TourTarget>
-                    <TourTarget id="f.tugas">
-                      <OvertimeDescriptionCard
-                        description={taskDescription}
-                        onChange={setTaskDescription}
-                      />
-                    </TourTarget>
-                    <TourTarget id="f.bukti">
-                      <OvertimeProofCard
-                        files={otFiles}
-                        onAdd={addProof}
-                        onRemove={(i) =>
-                          setOtFiles((prev) =>
-                            prev.filter((_, idx) => idx !== i),
-                          )
-                        }
-                      />
-                    </TourTarget>
-                  </>
-                )}
-
-                {kind === "wfh" && (
-                  <TourTarget id="f.wfh">
-                    <WfhDetailCard
-                      days={wfhWeekdays}
-                      onToggle={(d) =>
-                        setWfhWeekdays((prev) =>
-                          prev.includes(d)
-                            ? prev.filter((x) => x !== d)
-                            : [...prev, d],
-                        )
-                      }
-                      reason={wfhReason}
-                      onChangeReason={setWfhReason}
-                    />
-                  </TourTarget>
-                )}
-
-                {kind === "dinas" && (
-                  <TripDetailCard
-                    transport={transport}
-                    onPickTransport={setTransport}
-                    purpose={purposeText}
-                    onChangePurpose={setPurposeText}
-                  />
-                )}
-
-                {kind === "dinas" && (
-                  <TripExpenseCard
-                    items={expensesState}
-                    days={tripDays}
-                    onAdd={() =>
-                      setExpensesState((prev) => [
-                        ...prev,
-                        {
-                          id: `b${Date.now()}`,
-                          category: "Transportasi",
-                          description: "",
-                          nominal: "",
-                          proof: null,
-                        },
-                      ])
-                    }
-                    onRemove={(id) =>
-                      setExpensesState((prev) =>
-                        prev.filter((x) => x.id !== id),
+              {kind === "wfh" && (
+                <TourTarget id="f.wfh">
+                  <WfhDetailCard
+                    days={wfhWeekdays}
+                    onToggle={(d) =>
+                      setWfhWeekdays((prev) =>
+                        prev.includes(d)
+                          ? prev.filter((x) => x !== d)
+                          : [...prev, d],
                       )
                     }
-                    onChange={(id, patch) =>
-                      setExpensesState((prev) =>
-                        prev.map((x) => (x.id === id ? { ...x, ...patch } : x)),
-                      )
-                    }
+                    reason={wfhReason}
+                    onChangeReason={setWfhReason}
                   />
-                )}
-                <TourTarget id="f.alur">
-                  <ApprovalFlowCard steps={approvalSteps} />
                 </TourTarget>
-              </>
-            )}
-          </Animated.View>
+              )}
+
+              {kind === "dinas" && (
+                <TripDetailCard
+                  transport={transport}
+                  onPickTransport={setTransport}
+                  purpose={purposeText}
+                  onChangePurpose={setPurposeText}
+                />
+              )}
+
+              {kind === "dinas" && (
+                <TripExpenseCard
+                  items={expensesState}
+                  days={tripDays}
+                  onAdd={() =>
+                    setExpensesState((prev) => [
+                      ...prev,
+                      {
+                        id: `b${Date.now()}`,
+                        category: "Transportasi",
+                        description: "",
+                        nominal: "",
+                        proof: null,
+                      },
+                    ])
+                  }
+                  onRemove={(id) =>
+                    setExpensesState((prev) => prev.filter((x) => x.id !== id))
+                  }
+                  onChange={(id, patch) =>
+                    setExpensesState((prev) =>
+                      prev.map((x) => (x.id === id ? { ...x, ...patch } : x)),
+                    )
+                  }
+                />
+              )}
+              <TourTarget id="f.alur">
+                <ApprovalFlowCard steps={approvalSteps} />
+              </TourTarget>
+              {kind === "cuti" && (
+                <>
+                  <Text style={styles.sectionTitle}>
+                    {t("cl.pengajuanSaya")}
+                  </Text>
+                  {leave.errorMessage && !leave.requests ? (
+                    <ErrorState
+                      message={leave.errorMessage}
+                      onRetry={leave.retryLoad}
+                    />
+                  ) : isLeaveLoading ? (
+                    <RequestCardSkeleton />
+                  ) : paged.visibleItems.length === 0 ? (
+                    <Text style={styles.placeholderText}>{t("cl.kosong")}</Text>
+                  ) : (
+                    paged.visibleItems.map((item) => (
+                      <LeaveRequestCard key={item.id} item={item} />
+                    ))
+                  )}
+                  {paged.hasMore ? (
+                    <LoadMoreButton
+                      remainingCount={paged.remainingCount}
+                      onPress={paged.loadMore}
+                    />
+                  ) : null}
+                </>
+              )}
+            </>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
       {!done && (
@@ -472,43 +438,6 @@ const makeStyles = (c: Palette) =>
       marginTop: 3,
     },
 
-    segment: {
-      flexDirection: "row",
-      gap: 4,
-      padding: 4,
-      borderRadius: 14,
-      backgroundColor: c.chip,
-      marginTop: 14,
-    },
-    segBtn: {
-      flex: 1,
-      height: 40,
-      paddingHorizontal: 4,
-      borderRadius: 11,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    segIndicator: {
-      position: "absolute",
-      top: 4,
-      bottom: 4,
-      left: 4,
-      borderRadius: 11,
-      backgroundColor: c.card,
-      shadowColor: "#214F96",
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.14,
-      shadowRadius: 4,
-      elevation: 2,
-    },
-    segText: {
-      fontSize: 12.5,
-      fontWeight: "700",
-      color: c.muted,
-      textAlign: "center",
-    },
-    segTextOn: { color: c.accent },
-
     content: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 24 },
     placeholder: {
       backgroundColor: c.card,
@@ -516,6 +445,14 @@ const makeStyles = (c: Palette) =>
       borderColor: c.cardBorder,
       borderRadius: 22,
       padding: 16,
+    },
+    sectionTitle: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: c.ink,
+      marginTop: 20,
+      marginBottom: 10,
+      marginHorizontal: 2,
     },
     placeholderText: { fontSize: 12.5, color: c.muted },
 

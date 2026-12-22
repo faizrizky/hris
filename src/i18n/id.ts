@@ -350,7 +350,8 @@ export const id = {
   "ab.export": "Export",
   "ab.telatN": "Telat ({n})",
   "ab.izinN": "Izin ({n})",
-  "ab.rekap": "Rekap bulan ini",
+  "ab.rekap": "Rekap bulanan",
+  "ab.pilihBulan": "Pilih bulan",
   "ab.alpha": "Alpha",
   "kor.Forgot check-in": "Lupa absen masuk",
   "kor.Forgot check-out": "Lupa absen keluar",
@@ -611,7 +612,6 @@ export const id = {
   "pd.tanggungan": "Tanggungan",
   "pd.nonTanggungan": "Non-tanggungan",
   "pd.nKontak": "{n} kontak",
-  "pd.ubahKontak2": "Ubah kontak darurat",
   "pd.tambahKontak": "Tambah kontak darurat",
   "doc.judul": "Dokumen Digital",
   "doc.unggah": "Unggah",
@@ -812,7 +812,6 @@ export const id = {
   "pd.umur": "{n} th",
   "pd.keluargaKosong": "Belum ada anggota keluarga. Tambahkan lewat Ubah Data.",
   "pd.tambahKeluarga": "Tambah anggota keluarga",
-  "pd.ubahKeluarga": "Ubah data keluarga",
   "pc.judulEdit": "Ajukan Perubahan Data",
   "pc.ajukan": "Ajukan Perubahan",
   "pc.catatanHr":
@@ -1297,6 +1296,7 @@ export const id = {
   "hs.submit": "Kirim",
   "hs.required": "Lengkapi semua isian wajib.",
   "hs.optional": "(opsional)",
+  "hs.pickChoice": "Pilih jenis",
   "hs.pickDate": "Pilih tanggal",
   "hs.back": "Kembali",
   "hs.confirmTitle": "Kirim sekarang?",
@@ -1367,7 +1367,7 @@ export const id = {
     "Bagian ini memberi tahu apa yang masih kurang. Tekan kirim setelah lengkap, lalu tunggu persetujuan atasan.",
   "tur.r.jenisForm.j": "3. Pengajuan",
   "tur.r.jenisForm":
-    "Semua pengajuan ada di halaman ini. Pilih jenisnya di sini, misalnya cuti, lembur, atau WFH.",
+    "Cuti, lembur, dan WFH diajukan dari menunya masing-masing di Beranda.",
   "tur.r.cutiJenis.j": "Cuti: jenis cuti",
   "tur.r.cutiJenis":
     "Pilih jenis cuti. Sisa saldo ikut ditampilkan supaya tidak melebihi jatah.",

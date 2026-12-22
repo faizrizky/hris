@@ -605,7 +605,11 @@ export interface HrisApi {
     belowMin: boolean;
   }>;
   getWorkLocations(): Promise<GeofenceRule>;
-  getAttendanceHistory(employeeId: string): Promise<AttendanceRecord[]>;
+  // `month` "YYYY-MM"; tanpa itu 31 hari terakhir.
+  getAttendanceHistory(
+    employeeId: string,
+    month?: string,
+  ): Promise<AttendanceRecord[]>;
   // Riwayat karyawan lain, untuk atasan/HR (server membatasi hak aksesnya).
   getStaffAttendanceHistory(staffId: string): Promise<AttendanceRecord[]>;
 

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { getRouteParams, type ScreenProps } from "@/navigation/types";
-import { Animated, Easing } from "react-native";
 import {
   LeaveKind,
   leaveName,
@@ -12,7 +11,6 @@ import { TransportMode } from "@/screens/leave/TripFormCards";
 import { Expense, totalExpense } from "@/screens/leave/TripExpenseCard";
 import { hrisApi } from "@/services/api";
 import { useSession } from "@/services/session";
-import { useTenant, type Fitur } from "@/services/tenant";
 import { LeaveBalance, Colleague, LeaveApprover } from "@/services/types";
 import { FooterItem } from "@/components/DatePickerCard";
 import {
@@ -30,21 +28,7 @@ import { useConfirm } from "@/components/ConfirmDialog";
 import { pickProof } from "@/utils/pickProof";
 import { WFH_DAYS } from "@/screens/leave/WfhFormCards";
 
-export const FORM_SEGMENTS = [
-  { key: "cuti", label: "lr.cuti" },
-  { key: "lembur", label: "lr.lembur" },
-  { key: "wfh", label: "lr.wfh" },
-] as const;
-
-// Travel Request is locked in the web (Expenses module), so it is not offered as a segment; the kind stays for old code paths.
-export type FormKind = (typeof FORM_SEGMENTS)[number]["key"] | "dinas";
-
-// Pengajuan di luar paket langganan company tidak ditawarkan.
-const SEGMENT_FITUR: Partial<Record<FormKind, Fitur>> = {
-  lembur: "lembur",
-  dinas: "dinas_wfh",
-  wfh: "dinas_wfh",
-};
+export type FormKind = "cuti" | "lembur" | "wfh" | "dinas";
 
 export const FORM_META = {
   cuti: { title: "lr.judulCuti", subtitle: "Leave Application" },
@@ -62,25 +46,14 @@ export function useLeaveRequestForm({ route }: Pick<ScreenProps, "route">) {
   const t = useT();
   const confirm = useConfirm();
   const { employee } = useSession();
-  const { punyaFitur } = useTenant();
-  const segments = FORM_SEGMENTS.filter((s) => {
-    const f = SEGMENT_FITUR[s.key];
-    return !f || punyaFitur(f);
-  });
   const [balances, setBalances] = useState<LeaveBalance[]>([]);
   const [leaveKind, setLeaveKind] = useState<LeaveKind>("Tahunan");
   const [gender, setGender] = useState<"F" | "M" | null>(null);
   const [reasonText, setReasonText] = useState("");
   const [colleagueList, setColleagueList] = useState<Colleague[]>([]);
   const [delegatePerson, setDelegatePerson] = useState<Colleague | null>(null);
-  const [kind, setKind] = useState<FormKind>(
-    getRouteParams<LeaveRequestParams>(route).kind ?? "cuti",
-  );
-  const [segW, setSegW] = useState(0);
-  const [slide] = useState(
-    () => new Animated.Value(segments.findIndex((x) => x.key === kind)),
-  );
-  const [appear] = useState(() => new Animated.Value(1));
+  const kind: FormKind =
+    getRouteParams<LeaveRequestParams>(route).kind ?? "cuti";
   const [otEndRaw, setOtEndRaw] = useState(0);
   const [taskDescription, setTaskDescription] = useState("");
   const [otFiles, setOtFiles] = useState<ProofAttachment[]>([]);
@@ -112,25 +85,6 @@ export function useLeaveRequestForm({ route }: Pick<ScreenProps, "route">) {
   const [done, setDone] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const switchKind = (k: FormKind) => {
-    if (k === kind) return;
-    setKind(k);
-    setDone(null);
-    setErrorMessage(null);
-    Animated.timing(slide, {
-      toValue: segments.findIndex((x) => x.key === k),
-      duration: 260,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-    appear.setValue(0);
-    Animated.timing(appear, {
-      toValue: 1,
-      duration: 280,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  };
   useEffect(() => {
     if (!employee) return;
     // Kegagalan memuat ditampilkan di ringkasan bawah (galat), bukan dibiarkan
@@ -445,7 +399,6 @@ export function useLeaveRequestForm({ route }: Pick<ScreenProps, "route">) {
       ]
     : [];
   return {
-    segments,
     leaveKind,
     setLeaveKind,
     gender,
@@ -455,10 +408,6 @@ export function useLeaveRequestForm({ route }: Pick<ScreenProps, "route">) {
     delegatePerson,
     setDelegatePerson,
     kind,
-    segW,
-    setSegW,
-    slide,
-    appear,
     setOtEndRaw,
     taskDescription,
     setTaskDescription,
@@ -492,7 +441,6 @@ export function useLeaveRequestForm({ route }: Pick<ScreenProps, "route">) {
     done,
     isSending,
     errorMessage,
-    switchKind,
     leaveBalanceList,
     workdayCount,
     blockMsg,

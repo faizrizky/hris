@@ -63,7 +63,6 @@ const MENU_SECTION_OF: Record<string, MenuSectionKey> = {
   training: "data",
   appraisal: "transaction",
   history: "data",
-  leaveList: "data",
   overtimeList: "data",
   tax: "data",
   payslip: "data",
@@ -311,13 +310,6 @@ export function HomeScreen() {
     ),
     makeMenuItem("correction", t("hm.aKoreksi"), "create-outline", "warn", () =>
       navigation.navigate("AttendanceCorrection"),
-    ),
-    makeMenuItem(
-      "leaveList",
-      t("hm.aCuti"),
-      "calendar-number-outline",
-      "info",
-      () => navigation.navigate("LeaveList"),
     ),
     makeMenuItem(
       "overtimeList",

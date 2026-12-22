@@ -2031,9 +2031,10 @@ export const erpnextApi: HrisApi = {
     };
   },
 
-  async getAttendanceHistory(): Promise<AttendanceRecord[]> {
+  async getAttendanceHistory(_employeeId, month) {
     const res = await get<{ message: AttendanceRow[] }>(
       "/api/method/hris_get_attendance_history",
+      month ? { month } : undefined,
     );
     return res.message.map(mapAttendance);
   },

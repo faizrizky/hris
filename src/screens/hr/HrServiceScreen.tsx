@@ -11,6 +11,7 @@ import { Text, TextInput } from "@/components/Text";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DateSheet } from "@/components/DateSheet";
+import { PickerSheet } from "@/components/PickerSheet";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
@@ -190,6 +191,7 @@ function Field({
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
   const [isPickingDate, setIsPickingDate] = useState(false);
+  const [isPickingChoice, setIsPickingChoice] = useState(false);
   const label = t(`hs.field.${field.key}` as TranslationKey);
 
   return (
@@ -198,7 +200,33 @@ function Field({
         {label}
         {field.isRequired ? "" : ` ${t("hs.optional")}`}
       </Text>
-      {field.type === "choice" ? (
+      {field.key === "grievance_type" ? (
+        <>
+          <Pressable
+            style={[styles.input, styles.dropdown]}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            onPress={() => setIsPickingChoice(true)}
+          >
+            <Text style={value ? styles.inputText : styles.muted}>
+              {field.choices.find((ch) => ch.value === value)?.label ??
+                t("hs.pickChoice")}
+            </Text>
+            <Ionicons name="chevron-down" size={16} color={c.muted} />
+          </Pressable>
+          <PickerSheet
+            visible={isPickingChoice}
+            title={label}
+            options={field.choices.map((ch) => ch.value)}
+            value={value}
+            labelOf={(v) =>
+              field.choices.find((ch) => ch.value === v)?.label ?? v
+            }
+            onSelect={onChange}
+            onClose={() => setIsPickingChoice(false)}
+          />
+        </>
+      ) : field.type === "choice" ? (
         <View style={styles.chips}>
           {field.choices.map((choice) => {
             const isSelected = choice.value === value;
@@ -294,6 +322,11 @@ const makeStyles = (c: Palette) =>
       marginBottom: 12,
     },
     label: { fontSize: 12.5, fontWeight: "700", color: c.ink, marginBottom: 8 },
+    dropdown: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     chip: {
       paddingVertical: 9,
