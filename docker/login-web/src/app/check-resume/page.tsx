@@ -115,7 +115,7 @@ export default function CheckResume() {
         <div className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={MARK} alt="" className="h-10 w-auto sm:h-12" />
-          <span className="font-brand text-[1.75rem] leading-none font-extrabold tracking-[-0.005em] text-[#13234a] sm:text-[2.1rem]">Sigi</span>
+          <span className="font-brand text-[1.75rem] leading-none font-extrabold tracking-[-0.005em] text-[#13234a] sm:text-[2.1rem]">Sigi ATS</span>
         </div>
         <button type="button" onClick={() => switchLang(lang === "id" ? "en" : "id")} aria-label={lang === "id" ? "ID, switch to English" : "EN, ganti ke Bahasa Indonesia"} className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-[#13234a] hover:bg-white/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
           <Globe className="size-5" />
