@@ -32,3 +32,10 @@ map $http_x_frappe_site_name $hris_site {
 	~^[a-z0-9-]+\.localhost$ $http_x_frappe_site_name;
 	default $hris_site_by_host;
 }
+
+# Origin untuk /socket.io (dipasang lewat nginx/entrypoint.sh). Browser tidak mengirim Origin pada GET same-origin
+# (polling socket.io), jadi diisi dari Host; Origin asli diteruskan apa adanya supaya situs lain tetap ditolak.
+map $http_origin $hris_socket_origin {
+	""      $proxy_x_forwarded_proto://$http_host;
+	default $http_origin;
+}

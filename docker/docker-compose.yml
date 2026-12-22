@@ -148,11 +148,8 @@ services:
   frontend:
     <<: [*app_image, *app_volumes]
     restart: unless-stopped
-    # site-map.conf (variabel $hris_site) ditulis dulu, baru entrypoint resmi menulis frappe.conf.
-    command:
-      - bash
-      - -c
-      - envsubst '$${DEFAULT_SITE}' < /templates/hris/site-map.conf.template > /etc/nginx/conf.d/00-site-map.conf && exec nginx-entrypoint.sh
+    # site-map.conf (variabel $hris_site), entrypoint resmi, lalu koreksi Origin /socket.io (lihat nginx/entrypoint.sh).
+    command: ["bash", "/templates/hris/entrypoint.sh"]
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
