@@ -1,0 +1,44 @@
+# Landing + CMS + Postgres untuk sigihr.tech / cms.sigihr.tech. Terpisah dari stack ERPNext (hris-docker).
+# Port hanya di 127.0.0.1; Caddy di host yang membuka ke internet. Batas RAM sengaja kecil (CMS jarang dipakai).
+name: hris-web
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    mem_limit: 160m
+    environment:
+      POSTGRES_USER: hris
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD di .env}
+      POSTGRES_DB: hris
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=20", "-c", "work_mem=2MB", "-c", "maintenance_work_mem=32MB", "-c", "max_locks_per_transaction=256"]
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hris -d hris"]
+      interval: 10s
+      retries: 5
+
+  cms:
+    image: ${CMS_IMAGE:-hris-cms}:${TAG:-latest}
+    restart: unless-stopped
+    mem_limit: 320m
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["127.0.0.1:${CMS_PORT:-3001}:3001"]
+    env_file: .env
+    environment:
+      NODE_OPTIONS: --max-old-space-size=240
+      DATABASE_URL: postgres://hris:${DB_PASSWORD}@db:5432/hris
+    volumes: [media:/app/media]
+
+  landing:
+    image: ${LANDING_IMAGE:-hris-landing}:${TAG:-latest}
+    restart: unless-stopped
+    mem_limit: 192m
+    ports: ["127.0.0.1:${LANDING_PORT:-3000}:3000"]
+    env_file: .env
+    environment:
+      NODE_OPTIONS: --max-old-space-size=128
+      CMS_URL: http://cms:3001
+
+volumes:
+  dbdata:
+  media:

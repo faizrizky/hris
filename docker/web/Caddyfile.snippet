@@ -1,0 +1,13 @@
+sigihr.tech {
+	encode gzip
+	reverse_proxy 127.0.0.1:3000
+}
+cms.sigihr.tech {
+	encode gzip
+	request_body { max_size 50MB }
+	reverse_proxy 127.0.0.1:3001 { header_up X-Forwarded-Proto https }
+}
+hrms.sigihr.tech {
+	encode gzip
+	reverse_proxy 127.0.0.1:8080 { header_up X-Forwarded-Proto https }
+}
