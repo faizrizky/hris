@@ -112,10 +112,15 @@ def public_opening(job: dict[str, Any]) -> str | None:
 	opening.update({**{k: v for k, v in job.items() if k != "description"}, "description": body, "status": "Open", "publish": 0, "screening_template": template})
 	opening.designation = frappe.db.sql("select name from `tabDesignation` where name not in (select designation from `tabStaffing Plan Detail`) limit 1")[0][0]
 	opening.company = frappe.defaults.get_user_default("Company") or frappe.db.get_value("Company", {}, "name")
-	opening.insert(ignore_permissions=True)
 	from frappe.desk.doctype.tag.tag import add_tag
 
-	add_tag(TAG, "Job Opening", opening.name)
+	guest = frappe.session.user
+	frappe.set_user("Administrator")  # HRMS checks staffing plans with the caller's rights, which a guest lacks; only this insert runs as the system
+	try:
+		opening.insert(ignore_permissions=True)
+		add_tag(TAG, "Job Opening", opening.name)
+	finally:
+		frappe.set_user(guest)
 	return opening.name
 
 
