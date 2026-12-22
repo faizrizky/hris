@@ -251,9 +251,7 @@ def hide_ats_setup(bootinfo, roles):
 
 	sidebar = (bootinfo.get("module_sidebars") or {}).get("Sigi ATS")
 	if sidebar and "System Manager" not in roles:
-		# Bulk upload stays listed: whoever may read its batches (the HR Manager) gets it, prune_menus drops it for others.
-		hidden = set(ADMIN_ONLY) - {"Resume Upload Batch"}
-		sidebar["items"] = filter_items(sidebar["items"], {i.get("label") for i in sidebar["items"] if i.get("link_to") in hidden})
+		sidebar["items"] = filter_items(sidebar["items"], {i.get("label") for i in sidebar["items"] if i.get("link_to") in ADMIN_ONLY})
 
 
 def arrange_requests(bootinfo):
