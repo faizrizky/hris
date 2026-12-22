@@ -516,9 +516,9 @@
     "semantic_hash": "bfe4c17ba3bf9e46f978329f73175a9b"
   },
   "docker/docker-compose.yml": {
-    "mtime": 1797566966.6970022,
-    "seen": 1797567719.4303591,
-    "ast_hash": "1e22a3ef69a0f93a4354b91d4ac4856b",
+    "mtime": 1797946815.7236247,
+    "seen": 1797956050.2271721,
+    "ast_hash": "5e8902a2e14d171032c50a77e9c62fe5",
     "semantic_hash": ""
   },
   "docker/server-scripts/_lib/profile_apply.py": {
@@ -4443,6 +4443,24 @@
     "mtime": 1797921365.300836,
     "seen": 1797945761.8489752,
     "ast_hash": "7b5a0cc286894a40a567c8eb50ef4df9",
+    "semantic_hash": ""
+  },
+  "docker/nginx/entrypoint.sh": {
+    "mtime": 1797948044.626542,
+    "seen": 1797956050.226743,
+    "ast_hash": "4329a4394cb87d427707f3a7e99d52f2",
+    "semantic_hash": ""
+  },
+  "docker/web/deploy-web.sh": {
+    "mtime": 1797956004.7694545,
+    "seen": 1797956050.226879,
+    "ast_hash": "461328eeb6f7bb4497afba34f005e443",
+    "semantic_hash": ""
+  },
+  "docker/web/docker-compose.yml": {
+    "mtime": 1797946242.565153,
+    "seen": 1797956050.2271738,
+    "ast_hash": "e14b508ad55988ef0be37e3034c14518",
     "semantic_hash": ""
   }
 }

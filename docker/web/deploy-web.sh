@@ -26,7 +26,8 @@ if [ "$SVC" = cms ] && [ "${MIG:-}" = migrate ]; then
     "$IMAGE-builder:$SHA" npm run migrate
 fi
 
-settag() { sed -i "s|^${TAG_VAR}=.*|${TAG_VAR}=$1|" .env; }
+# export juga: variabel shell (dari ". ./.env") mengalahkan isi .env di docker compose
+settag() { sed -i "s|^${TAG_VAR}=.*|${TAG_VAR}=$1|" .env; export "${TAG_VAR}=$1"; }
 wait_healthy() {
   for _ in $(seq 1 30); do
     st="$(docker inspect -f '{{.State.Health.Status}}' "hris-web-${SVC}-1" 2>/dev/null || echo none)"
@@ -38,7 +39,8 @@ wait_healthy() {
 
 settag "$SHA"
 docker compose up -d "$SVC"
-if ! wait_healthy; then
+running() { docker inspect -f '{{.Config.Image}}' "hris-web-${SVC}-1"; }
+if ! wait_healthy || [ "$(running)" != "$IMAGE:$SHA" ]; then
   echo "!! tidak sehat, kembali ke $PREV" >&2
   settag "$PREV"; docker compose up -d "$SVC"; wait_healthy || true
   exit 1
