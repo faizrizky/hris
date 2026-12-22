@@ -66,13 +66,11 @@ def test_language_choice(url, accept, expected):
 	assert cv_check.pick_lang(url, accept) == expected
 
 
-def test_every_scored_metric_has_a_tip_and_every_visible_text_is_translated():
+def test_every_visible_text_is_translated():
 	"""The page shows these texts to guests of both languages; none may fall back to English by accident."""
-	metrics = {m["metric"] for m in cvgen.DEFAULT_TEMPLATE["metric_weights"]}
-	assert metrics == set(cv_check.TIPS)
 	with open(CSV_PATH, encoding="utf-8") as fh:
 		known = {row[0]: row[1] for row in csv.reader(fh) if len(row) >= 2}
-	missing = [t for t in (*cv_check.GUIDANCE, *cv_check.TIPS.values()) if not known.get(t)]
+	missing = [t for t in cv_check.GUIDANCE if not known.get(t)]
 	assert not missing, missing
 
 

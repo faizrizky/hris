@@ -188,15 +188,12 @@ document.addEventListener("DOMContentLoaded", function () {
 		show("result"); document.getElementById("again").onclick = again;
 	}
 	function render(r) {
-		const metrics = r.metrics.map((m) => `<div class="metric"><div class="d-flex justify-content-between"><b>${esc(m.metric)}</b><span>${m.score}/100 <span class="text-muted small">· ${esc(T.weight)} ${m.weight}%</span></span></div>
-			<div class="bar ${m.ok ? "" : "bad"}"><span style="width:${m.score}%"></span></div><div class="small text-muted">${esc(m.reason)}</div>${m.tip ? `<div class="tip">${esc(T.tip)}: ${esc(m.tip)}</div>` : ""}</div>`).join("");
-		const pen = r.penalties.length ? `<h6 class="mt-4 font-weight-bold">${esc(T.penalties)}</h6>` + r.penalties.map((p) => `<div class="small">− ${esc(p.points)} · <b>${esc(p.rule)}</b>: ${esc(p.reason)}</div>`).join("") : "";
-		const notes = r.notes.length ? `<h6 class="mt-4 font-weight-bold">${esc(T.notes)}</h6><ul class="small">${r.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : "";
+		const metrics = r.metrics.map((m) => `<div class="metric"><div class="d-flex justify-content-between"><b>${esc(m.metric)}</b><span>${m.score}/100</span></div>
+			<div class="bar ${m.ok ? "" : "bad"}"><span style="width:${m.score}%"></span></div></div>`).join("");
 		const ring = ["green", "orange", "red"].includes(r.indicator) ? r.indicator : "";
 		sections.result.innerHTML = `<div class="d-flex align-items-center mb-4" style="gap:20px"><div class="score-ring ${ring}"><b>${r.total}</b><span class="small text-muted">${esc(T.of)}</span></div>
-			<div><h4 class="h5 mb-1">${esc(r.label)}</h4><p class="mb-0 text-muted">${esc(r.description)}</p></div></div>
-			<h6 class="font-weight-bold">${esc(T.details)}</h6>${metrics}${pen}${notes}
-			<div class="alert alert-light border mt-4 small">${esc(T.done_note)}</div><button class="btn btn-outline-primary btn-sm" id="again">${esc(T.retry)}</button>`;
+			<h4 class="h5 mb-0">${esc(T.details)}</h4></div>${metrics}
+			<button class="btn btn-outline-primary btn-sm mt-3" id="again">${esc(T.retry)}</button>`;
 		show("result"); document.getElementById("again").onclick = again;
 	}
 });

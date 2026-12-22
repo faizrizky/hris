@@ -39,19 +39,6 @@ GUIDANCE = (
 	"Add measurable results (numbers, %, Rp, people, projects) to your experience.",
 	"Keep it to a few pages and check spelling.",
 )
-TIPS = {
-	"ATS friendly": "Use one column, standard headings, and put your email and phone number in the text.",
-	"Grammar": "Fix repeated words, double spaces and common spelling mistakes.",
-	"Date consistency": "Write every period in one format and in order, without overlaps.",
-	"Information completeness": "Add the missing contact details and the Experience, Education and Skills sections.",
-	"Education relevance": "State your degree level and major in the Education section, in the words of the job description.",
-	"Skill relevance": "List the required and preferred skills of this job that you really have.",
-	"Experience relevance": "Show the dates and the job titles of your relevant experience.",
-	"Achievement relevance": "Add results with numbers: percentages, amounts, team size, projects.",
-	"Certification relevance": "List the requested certifications, or leave it out if you have none.",
-}
-
-
 # --- pure helpers (tested without a site) ------------------------------------------------------
 
 def clean_name(value: str | None) -> str | None:
@@ -225,16 +212,6 @@ def status(token: str, lang: str = "id") -> dict[str, Any]:
 
 def describe(doc, lang: str) -> dict[str, Any]:
 	threshold = cint(frappe.db.get_single_value("Resume Screening Settings", "metric_pass_threshold")) or 60
-	metrics = []
-	for r in doc.results:
-		if not r.applicable or not r.weight:  # a criterion the template does not count is not shown as a score
-			continue
-		metrics.append({"metric": _(r.metric), "score": round(r.score or 0), "weight": round(r.weight or 0), "ok": (r.score or 0) >= threshold,
-			"reason": i18n.render(r.reason_template, r.reason_params, lang) or r.reason or "", "tip": "" if (r.score or 0) >= threshold else _(TIPS.get(r.metric, ""))})
-	penalties = [{"rule": _(r.rule), "points": r.points, "reason": i18n.render(r.reason_template, r.reason_params, lang) or r.reason or ""}
-		for r in doc.rule_results if r.triggered]
-	return {
-		"total": round(doc.total_score or 0), "label": doc.result_label, "description": doc.result_description, "indicator": doc.result_indicator or "blue",
-		"passed": bool(doc.passed), "metrics": metrics, "penalties": penalties,
-		"notes": [_(x) for x in (doc.review_reason or "").split("\n") if x.strip()],
-	}
+	metrics = [{"metric": _(r.metric), "score": round(r.score or 0), "ok": (r.score or 0) >= threshold}
+		for r in doc.results if r.applicable and r.weight]  # a criterion the template does not count is not shown
+	return {"total": round(doc.total_score or 0), "indicator": doc.result_indicator or "blue", "passed": bool(doc.passed), "metrics": metrics}
