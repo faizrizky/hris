@@ -125,8 +125,8 @@
 						<input id="f-city" name="city" class="form-control" maxlength="60" autocomplete="address-level2" required>
 					</div>
 					<div class="form-group mb-3">
-						<label for="f-cv" class="small text-muted">{{ _("CV (PDF or Word, up to {0} MB)").format(job.max_mb if job else max_mb) }} *</label>
-						<input id="f-cv" name="cv" type="file" class="form-control" accept=".pdf,.docx" required>
+						<label for="f-cv" class="small text-muted">{{ _("CV (PDF, up to {0} MB)").format(job.max_mb if job else max_mb) }} *</label>
+						<input id="f-cv" name="cv" type="file" class="form-control" accept=".pdf" required>
 					</div>
 					<div class="consent-terms mb-3">
 						{{ _("I agree that my name, contact details and CV are processed by the company to assess my application for this job, and kept in its applicant list for as long as the selection process and the company's retention policy require. I can ask HR to delete them.") }}

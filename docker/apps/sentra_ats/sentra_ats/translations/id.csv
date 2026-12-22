@@ -5804,11 +5804,11 @@ Full name,Nama lengkap
 Email address,Alamat email
 Phone number,Nomor telepon
 City or domicile,Kota atau domisili
-"CV (PDF or Word, up to {0} MB)","CV (PDF atau Word, maksimal {0} MB)"
+"CV (PDF, up to {0} MB)","CV (PDF, maksimal {0} MB)"
 "I agree that my name, contact details and CV are processed by the company to assess my application for this job, and kept in its applicant list for as long as the selection process and the company's retention policy require. I can ask HR to delete them.","Saya setuju nama, kontak, dan CV saya diproses oleh perusahaan untuk menilai lamaran saya pada lowongan ini, dan disimpan di daftar pelamarnya selama proses seleksi dan kebijakan retensi perusahaan mengharuskan. Saya dapat meminta HR menghapusnya."
 I agree (Law No. 27/2022 on Personal Data Protection).,Saya setuju (UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi).
 Send and check my CV,Kirim dan cek CV saya
-"Use a text PDF or Word file, not a photo or scan of paper.","Pakai PDF berisi teks atau file Word, bukan foto atau hasil pindai kertas."
+"Use a text PDF, not a photo or scan of paper.","Pakai PDF berisi teks, bukan foto atau hasil pindai kertas."
 "Put your name, email, phone number and city at the top.","Tulis nama, email, nomor telepon, dan kota di bagian atas."
 "Use clear headings: Experience, Education, Skills, Certifications.","Pakai judul bagian yang jelas: Pengalaman, Pendidikan, Keahlian, Sertifikasi."
 "Write every job with its period, for example January 2021 - March 2023, always in the same format.","Tulis setiap pekerjaan beserta periodenya, misalnya Januari 2021 - Maret 2023, selalu dengan format yang sama."
@@ -5831,7 +5831,7 @@ Enter a valid email address.,Isi alamat email yang valid.
 "Enter a valid Indonesian mobile number, for example 081234567890.","Isi nomor ponsel Indonesia yang valid, misalnya 081234567890."
 Enter your city or domicile.,Isi kota atau domisili Anda.
 Please agree to the processing of your data before sending.,Setujui pemrosesan data Anda sebelum mengirim.
-Attach your CV (PDF or Word).,Lampirkan CV Anda (PDF atau Word).
+Attach your CV as a PDF file.,Lampirkan CV Anda dalam bentuk file PDF.
 We are busy right now. Please try again in a few minutes.,Kami sedang sibuk. Silakan coba lagi beberapa menit lagi.
 "This email has already been sent for this job. To try another CV, use the same browser as before, or contact HR.","Email ini sudah dikirim untuk lowongan ini. Untuk mencoba CV lain, pakai peramban yang sama seperti sebelumnya, atau hubungi HR."
 The candidate agreed to the processing of their data on the CV check page ({0}).,Kandidat menyetujui pemrosesan datanya di halaman cek CV ({0}).

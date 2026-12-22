@@ -79,7 +79,7 @@ def test_the_page_asks_for_everything_the_scorer_reads():
 	html = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "www", "cv_check.html"), encoding="utf-8").read()
 	for field in ('name="full_name"', 'name="email"', 'name="phone"', 'name="city"', 'name="cv"', 'name="consent"'):
 		assert field in html, field
-	assert html.count("required") >= 5 and 'accept=".pdf,.docx"' in html
+	assert html.count("required") >= 5 and 'accept=".pdf"' in html
 	assert 'name="website"' in html  # honeypot
 	assert any("Experience" in g and "Education" in g for g in cv_check.GUIDANCE)  # the headings the scorer looks for
 

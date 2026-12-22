@@ -32,7 +32,7 @@ PHONE_DIGITS = re.compile(r"^(?:\+?62|0)8\d{7,12}$")
 CITY_RE = re.compile(r"^[^\W\d_][\w .,'\-]{1,59}$", re.UNICODE)
 # What a candidate should know before sending a CV: the rest of the scorer's sheet, in plain words.
 GUIDANCE = (
-	"Use a text PDF or Word file, not a photo or scan of paper.",
+	"Use a text PDF, not a photo or scan of paper.",
 	"Put your name, email, phone number and city at the top.",
 	"Use clear headings: Experience, Education, Skills, Certifications.",
 	"Write every job with its period, for example January 2021 - March 2023, always in the same format.",
@@ -239,7 +239,7 @@ def submit() -> dict[str, Any]:
 		return _fail(_("Please agree to the processing of your data before sending."))
 	upload = frappe.request.files.get("cv") if frappe.request else None
 	if not upload:
-		return _fail(_("Attach your CV (PDF or Word)."))
+		return _fail(_("Attach your CV as a PDF file."))
 	if frappe.db.count("Resume Screening", {"status": ("in", ("Queued", "Screening"))}) >= intake.MAX_QUEUED_ITEMS_PER_SITE:
 		return _fail(_("We are busy right now. Please try again in a few minutes."), "busy")
 	limit = max_mb * 1024 * 1024
@@ -247,6 +247,8 @@ def submit() -> dict[str, Any]:
 	if len(data) > limit:  # only limit + 1 bytes were read, so the true size is unknown
 		return _fail(_("The file is larger than {0} MB.").format(max_mb))
 	ext = os.path.splitext(upload.filename or "")[1].lower()
+	if ext != ".pdf":  # the site accepts only PDF, JPG and PNG uploads, so a Word file would fail when saved
+		return _fail(_("Attach your CV as a PDF file."))
 	problem = intake.file_problem(upload.filename or "", data[:8], len(data), max_mb)
 	if not problem:
 		with tempfile.TemporaryDirectory() as tmp:
