@@ -31,5 +31,6 @@ def get_context(context):
 	context.js_text = frappe.as_json({
 		"sending": _("Sending your CV..."), "waiting": _("Waiting in line to be read. CVs before yours: {0}"), "reading": _("Reading your CV..."),
 		"error": _("Something went wrong. Please try again."), "limit": _("Too many attempts from your connection. Please try again later."), "retry": _("Try another CV"), "score": _("Score"), "of": _("of 100"),
-		"pass": _("Minimum to pass"), "details": _("Score per criterion"), "missing": _("Skills not found in your CV"),
+		"pass": _("Minimum to pass"), "details": _("Score per criterion"), "missing": _("Skills not found in your CV"), "total": _("Total score"), "passmark": _("Pass mark {0}"), "n_ok": _("Passed"), "n_todo": _("Needs work"),
+		"msg_pass": _("Your score is above the pass mark."), "msg_fail": _("Your score is below the pass mark. Complete the items marked."), "sub": _("Compare your CV with this job."),
 	})

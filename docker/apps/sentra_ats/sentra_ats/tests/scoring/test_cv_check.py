@@ -105,3 +105,9 @@ def test_job_typed_by_a_guest_is_cleaned():
 def test_odd_job_input_is_refused(change):
 	job, problem = cv_check.clean_job({**GOOD_JOB, **change})
 	assert job is None and problem
+
+
+def test_short_note_and_status():
+	assert cv_check.short("Matched 3 of 4 required skills; missing: SQL; Matched 1 of 2 preferred skills.") == "Matched 3 of 4 required skills"
+	assert cv_check.short("kata " * 60).endswith("…") and len(cv_check.short("kata " * 60)) <= 111
+	assert [cv_check.status_of(x, 60) for x in (100, 60, 59, 30, 29, 0)] == ["ok", "ok", "mid", "mid", "bad", "bad"]

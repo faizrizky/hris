@@ -17,18 +17,26 @@
 	.cv-check .form-check-input { width: 18px; height: 18px; margin: 2px 0 0; float: none; }
 	.cv-check #btn-send { width: 100%; padding: 12px 20px; border-radius: 10px; }
 	.cv-check .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
-	.cv-check .score-ring { width: 110px; height: 110px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 8px solid #2b6cb0; flex: 0 0 110px; }
-	.cv-check .score-ring b { font-size: 30px; line-height: 1; }
-	.cv-check .score-ring.green { border-color: #38a169; } .cv-check .score-ring.orange { border-color: #dd6b20; } .cv-check .score-ring.red { border-color: #e53e3e; }
-	.cv-check .metric { padding: 12px 0; border-bottom: 1px solid #edf2f7; }
-	.cv-check .metric:last-child { border-bottom: 0; }
-	.cv-check .bar { height: 8px; border-radius: 99px; background: #edf2f7; overflow: hidden; margin: 6px 0; }
-	.cv-check .bar > span { display: block; height: 100%; background: #38a169; }
-	.cv-check .bar.bad > span { background: #e53e3e; }
-	.cv-check .tip { font-size: 13px; color: #2b6cb0; }
+	.cv-check .res { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; }
+	.cv-check .side { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; align-self: start; text-align: center; }
+	.cv-check .side .hd { padding: 10px 14px; font-size: 13px; color: #718096; background: #f7fafc; }
+	.cv-check .ring { position: relative; width: 130px; height: 130px; margin: 14px auto 6px; }
+	.cv-check .ring svg { width: 130px; height: 130px; transform: rotate(-90deg); }
+	.cv-check .ring .n { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+	.cv-check .ring .n b { font-size: 32px; line-height: 1; }
+	.cv-check .side .msg { margin: 12px 0 0; padding: 10px 12px; font-size: 13px; }
+	.cv-check .side .msg.ok { background: #f0fff4; color: #276749; } .cv-check .side .msg.todo { background: #fffaf0; color: #9c4221; }
+	.cv-check .side .cnt { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 14px; border-top: 1px solid #edf2f7; }
+	.cv-check .chk { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 12px 0; border-top: 1px solid #edf2f7; font-size: 14px; }
+	.cv-check .chk small { display: block; color: #718096; font-size: 12px; }
+	.cv-check .chk .ic { font-size: 18px; line-height: 1; } .cv-check .chk.ok .ic { color: #38a169; } .cv-check .chk.mid .ic { color: #dd6b20; } .cv-check .chk.bad .ic { color: #e53e3e; }
+	.cv-check .bar { grid-column: 2 / 4; height: 5px; border-radius: 99px; background: #edf2f7; overflow: hidden; }
+	.cv-check .bar > span { display: block; height: 100%; }
+	.cv-check .chk.ok .bar > span { background: #38a169; } .cv-check .chk.mid .bar > span { background: #dd6b20; } .cv-check .chk.bad .bar > span { background: #e53e3e; }
+	@media (max-width: 640px) { .cv-check .res { grid-template-columns: 1fr; } }
 	@media (max-width: 575px) { .cv-check .criteria { grid-template-columns: 1fr; } }
 </style>
-<div class="container my-5 cv-check" style="max-width: 800px;">
+<div class="container my-5 cv-check" style="max-width: 920px;">
 	<div class="card shadow-sm border-0">
 		<div class="card-body p-4 p-md-5">
 			<div class="d-flex justify-content-end mb-3">
@@ -207,13 +215,21 @@ document.addEventListener("DOMContentLoaded", function () {
 		show("result"); document.getElementById("again").onclick = again;
 	}
 	function render(r) {
-		const metrics = r.metrics.map((m) => `<div class="metric"><div class="d-flex justify-content-between"><b>${esc(m.metric)}</b><span>${m.score}/100</span></div>
-			<div class="bar ${m.ok ? "" : "bad"}"><span style="width:${m.score}%"></span></div></div>`).join("");
+		const COLOR = { ok: "#38a169", mid: "#dd6b20", bad: "#e53e3e" };
+		const ICON = { ok: "✔", mid: "!", bad: "✖" };
+		const total = Math.max(0, Math.min(100, r.total)), ringColor = r.passed ? COLOR.ok : (total >= 50 ? COLOR.mid : COLOR.bad);
+		const nOk = r.metrics.filter((m) => m.status === "ok").length, nTodo = r.metrics.length - nOk;
+		const rows = r.metrics.map((m) => `<div class="chk ${m.status}"><span class="ic" aria-hidden="true">${ICON[m.status]}</span><div><b class="font-weight-normal">${esc(m.metric)}</b>${m.note ? `<small>${esc(m.note)}</small>` : ""}</div><span class="small text-muted">${m.score}/100</span>
+			<div class="bar"><span style="width:${Math.max(m.score, 2)}%"></span></div></div>`).join("");
 		const missing = (r.missing_skills || []).length ? `<h6 class="font-weight-bold mt-4">${esc(T.missing)}</h6><div>${r.missing_skills.map((m) => `<span class="chip">${esc(m)}</span>`).join("")}</div>` : "";
-		const ring = ["green", "orange", "red"].includes(r.indicator) ? r.indicator : "";
-		sections.result.innerHTML = `<div class="d-flex align-items-center mb-4" style="gap:20px"><div class="score-ring ${ring}"><b>${r.total}</b><span class="small text-muted">${esc(T.of)}</span></div>
-			<h4 class="h5 mb-0">${esc(T.details)}</h4></div>${metrics}${missing}
-			<button class="btn btn-outline-primary btn-sm mt-3" id="again">${esc(T.retry)}</button>`;
+		sections.result.innerHTML = `<div class="res"><div class="side"><div class="hd">${esc(r.title || "")}</div>
+			<div class="font-weight-bold mt-3">${esc(T.total)}</div>
+			<div class="ring"><svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="56" fill="none" stroke="#edf2f7" stroke-width="10"/><circle cx="65" cy="65" r="56" fill="none" stroke="${ringColor}" stroke-width="10" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="${352 - 352 * total / 100}"/></svg><div class="n"><b>${total}</b><span class="small text-muted">${esc(T.of)}</span></div></div>
+			${r.pass_score ? `<div class="small text-muted">${esc(T.passmark.replace("{0}", r.pass_score))}</div>` : ""}
+			<p class="msg ${r.passed ? "ok" : "todo"}">${esc(r.passed ? T.msg_pass : T.msg_fail)}</p>
+			<div class="cnt"><span>${esc(T.n_ok)}</span><b style="color:${COLOR.ok}">${nOk}</b></div><div class="cnt"><span>${esc(T.n_todo)}</span><b style="color:${COLOR.mid}">${nTodo}</b></div></div>
+			<div><h6 class="font-weight-bold mb-1">${esc(T.details)}</h6><p class="small text-muted mb-2">${esc(T.sub)}</p>${rows}${missing}
+			<button class="btn btn-outline-primary btn-sm mt-3" id="again">${esc(T.retry)}</button></div></div>`;
 		show("result"); document.getElementById("again").onclick = again;
 	}
 });

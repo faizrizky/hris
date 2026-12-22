@@ -307,12 +307,26 @@ def status(token: str, lang: str = "id") -> dict[str, Any]:
 	if doc.status != "Done":
 		reason = i18n.render(doc.error or doc.review_reason or "", None, frappe.local.lang) or _("Your CV could not be read automatically.")
 		return {"state": "review", "message": _("Your CV was received, but it could not be scored automatically. The HR team will read it themselves."), "reason": reason}
-	return {"state": "done", "result": describe(doc, frappe.local.lang)}
+	result = describe(doc, frappe.local.lang)
+	result["title"] = frappe.db.get_value("Job Opening", frappe.db.get_value("Job Applicant", applicant, "job_title"), "job_title")
+	return {"state": "done", "result": result}
+
+
+def short(text: str, limit: int = 110) -> str:
+	"""One short line for a criterion: the first sentence of the reason, cut at a word."""
+	line = re.sub(r"\s+", " ", text or "").strip()
+	line = re.split(r"(?<=[.;])\s", line)[0].rstrip(".;")
+	return line if len(line) <= limit else line[:limit].rsplit(" ", 1)[0] + "…"
+
+
+def status_of(score: float, threshold: int) -> str:
+	return "ok" if score >= threshold else "mid" if score >= threshold / 2 else "bad"
 
 
 def describe(doc, lang: str) -> dict[str, Any]:
 	threshold = cint(frappe.db.get_single_value("Resume Screening Settings", "metric_pass_threshold")) or 60
-	metrics = [{"metric": _(r.metric), "score": round(r.score or 0), "ok": (r.score or 0) >= threshold}
+	metrics = [{"metric": _(r.metric), "score": round(r.score or 0), "status": status_of(r.score or 0, threshold),
+		"note": short(i18n.render(r.reason_template, r.reason_params, lang) or r.reason or "")}
 		for r in doc.results if r.applicable and r.weight]  # a criterion the template does not count is not shown
 	missing = []
 	for r in doc.results:
@@ -322,4 +336,6 @@ def describe(doc, lang: str) -> dict[str, Any]:
 			except ValueError:
 				params = {}
 			missing = [str(x) for x in (params.get("missing_required") or []) + (params.get("missing_preferred") or [])][:12]
-	return {"total": round(doc.total_score or 0), "indicator": doc.result_indicator or "blue", "passed": bool(doc.passed), "metrics": metrics, "missing_skills": missing}
+	pass_score = frappe.db.get_value("Resume Screening Template", doc.template, "min_score_to_pass") if doc.get("template") else None
+	return {"total": round(doc.total_score or 0), "indicator": doc.result_indicator or "blue", "passed": bool(doc.passed), "pass_score": pass_score,
+		"metrics": metrics, "missing_skills": missing}
