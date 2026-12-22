@@ -1,6 +1,11 @@
-sigihr.tech {
+sigihr.tech, www.sigihr.tech {
 	encode gzip
-	reverse_proxy 127.0.0.1:3000
+	# Link/bookmark lama aplikasi (sebelum pindah ke hrms) dialihkan; landing hanya memakai /api/media dan /api/revalidate.
+	@app path /login /login/* /desk /desk/* /app /app/* /check-resume /cv-check /cek-cv /files/* /private/* /api/method/* /api/resource/* /update-password /printview /me
+	redir @app https://hrms.sigihr.tech{uri} 307
+	reverse_proxy 127.0.0.1:3000 {
+		header_up X-Forwarded-Proto https
+	}
 }
 cms.sigihr.tech {
 	encode gzip

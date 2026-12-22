@@ -18,7 +18,7 @@ services:
       retries: 5
 
   cms:
-    image: ${CMS_IMAGE:-hris-cms}:${TAG:-latest}
+    image: ${CMS_IMAGE:-hris-cms}:${CMS_TAG:-latest}
     restart: unless-stopped
     mem_limit: 320m
     depends_on: { db: { condition: service_healthy } }
@@ -30,7 +30,7 @@ services:
     volumes: [media:/app/media]
 
   landing:
-    image: ${LANDING_IMAGE:-hris-landing}:${TAG:-latest}
+    image: ${LANDING_IMAGE:-hris-landing}:${LANDING_TAG:-latest}
     restart: unless-stopped
     mem_limit: 192m
     ports: ["127.0.0.1:${LANDING_PORT:-3000}:3000"]
