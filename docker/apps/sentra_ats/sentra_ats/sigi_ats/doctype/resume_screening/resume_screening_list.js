@@ -6,9 +6,9 @@ frappe.listview_settings["Resume Screening"] = {
 	get_indicator(doc) {
 		if (doc.status === "Done") {
 			if (doc.passed) {
-				return [__("Done (Passed)"), "green", "status,=,Done|passed,=,1"];
+				return [__("Qualified"), "green", "status,=,Done|passed,=,1"];
 			} else {
-				return [__("Done (Failed)"), "red", "status,=,Done|passed,=,0"];
+				return [__("Not Qualified"), "red", "status,=,Done|passed,=,0"];
 			}
 		} else if (doc.status === "Screening") {
 			return [__("Screening..."), "blue", "status,=,Screening"];

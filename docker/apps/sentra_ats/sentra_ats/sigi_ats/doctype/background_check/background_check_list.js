@@ -7,13 +7,13 @@ frappe.listview_settings["Background Check"] = {
 		let level = doc.risk_level_final || doc.risk_level_auto;
 		if (doc.status === "Done") {
 			if (level === "High" || level === "Tinggi") {
-				return [__("Done (High)"), "red", "status,=,Done|risk_level_final,=,High"];
+				return [__("High Risk"), "red", "status,=,Done|risk_level_final,=,High"];
 			} else if (level === "Needs verification" || level === "Perlu verifikasi") {
-				return [__("Done (Needs verification)"), "purple", "status,=,Done|risk_level_final,=,Needs verification"];
+				return [__("Needs verification"), "purple", "status,=,Done|risk_level_final,=,Needs verification"];
 			} else if (level === "Medium" || level === "Sedang") {
-				return [__("Done (Medium)"), "orange", "status,=,Done|risk_level_final,=,Medium"];
+				return [__("Medium Risk"), "orange", "status,=,Done|risk_level_final,=,Medium"];
 			} else {
-				return [__("Done (Low)"), "green", "status,=,Done|risk_level_final,=,Low"];
+				return [__("Low Risk"), "green", "status,=,Done|risk_level_final,=,Low"];
 			}
 		} else if (doc.status === "Crawling") {
 			return [__("Crawling..."), "blue", "status,=,Crawling"];

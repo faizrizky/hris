@@ -1283,7 +1283,7 @@ Face Check Attempt,Percobaan Verifikasi Wajah
 Face Settings,Pengaturan Wajah
 HR Announcement,Pengumuman SDM
 Roster,Jadwal Sif
-WFH Schedule,Jadwal Kerja dari Rumah
+WFH Schedule,Pengajuan WFH
 Shift Assignments,Penugasan Sif
 Shift Schedule Assignment,Penugasan Jadwal Sif
 Shift Assignment Tool,Alat Penugasan Sif
@@ -5875,3 +5875,6 @@ WFH Request,Pengajuan WFH,
 Shift/Overtime/WFH Request Approver,Penyetuju Pengajuan Sif/Lembur/WFH,
 Consent link valid: {0} days left,Tautan persetujuan berlaku: {0} hari lagi,
 Approve this WFH request?,Setujui pengajuan WFH ini?,
+High Risk,Risiko Tinggi,
+Medium Risk,Risiko Sedang,
+Low Risk,Risiko Rendah,
