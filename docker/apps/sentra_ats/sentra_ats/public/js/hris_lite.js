@@ -3,7 +3,9 @@
 function hrisTrim() {
 	const except = frappe.boot.hris_trim_except;
 	const route = frappe.router.current_route || [];
-	const page = (route[0] === "List" && !(except || []).includes(route[1])) || route[0] === "dashboard-view";
+	const own = route[0] === "List" && (except || []).includes(route[1]);
+	const page = (route[0] === "List" && !own) || route[0] === "dashboard-view";
+	document.documentElement.classList.toggle("hris-keep", own);
 	document.documentElement.classList.toggle("hris-trim", Boolean(except) && page);
 }
 frappe.router.on("change", hrisTrim);

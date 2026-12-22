@@ -1,11 +1,22 @@
 /* Cosmetic only: permissions (not this file) are what actually restrict access. */
 html.hris-trim .page-head .view-switcher,
-html.hris-trim .page-head .menu-btn-group,
-html.hris-trim .like-action,
-html.hris-trim .liked-by,
-html.hris-trim .list-row-like,
-html.hris-trim .list-liked-by-me,
-html.hris-trim .list-row .level-right span.mx-2 {
+html.hris-trim .page-head .menu-btn-group {
+	display: none !important;
+}
+
+/* Likes and comment counts: off in every list. Scoped to the list itself (not to a route flag set after rendering), so
+   they never flash for a moment while moving between pages. Framework's own lists keep them (html.hris-keep). */
+html:not(.hris-keep) .frappe-list .like-action,
+html:not(.hris-keep) .frappe-list .liked-by,
+html:not(.hris-keep) .frappe-list .list-row-like,
+html:not(.hris-keep) .frappe-list .list-liked-by-me,
+html:not(.hris-keep) .frappe-list .comment-count,
+html:not(.hris-keep) .list-row .level-right span.mx-2 {
+	display: none !important;
+}
+
+/* Child row popup: no Delete / Insert / Duplicate / Move / Collapse buttons (ESC or a click on the heading closes it). */
+.grid-form-heading .row-actions {
 	display: none !important;
 }
 

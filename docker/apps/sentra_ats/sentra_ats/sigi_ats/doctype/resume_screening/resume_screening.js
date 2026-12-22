@@ -120,7 +120,7 @@ frappe.ui.form.on("Resume Screening", {
 					<div class="bgc-banner-head">
 						<span class="bgc-banner-title">${esc(__(label))}</span>
 						<span class="bgc-fp-badges">
-							${badge(`${__("Status")}: ${__(frm.doc.status)}`, status_theme)}
+							${done ? "" : badge(`${__("Status")}: ${__(frm.doc.status)}`, status_theme)}
 							${frm.doc.hr_override_label ? badge(__("HR Override"), "amber") : ""}
 							${frm.doc.needs_hr_review ? badge(__("Needs HR review"), "amber") : ""}
 						</span>

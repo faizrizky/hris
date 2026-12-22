@@ -859,6 +859,15 @@ def after_install():
 	after_migrate()
 
 
+def setup_approver_label():
+	"""Label only: the Shift Request approver field and the Department table are shown as Shift/Overtime/WFH."""
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	for dt in ("Employee", "Department"):
+		if frappe.get_meta(dt).has_field("shift_request_approver"):
+			make_property_setter(dt, "shift_request_approver", "label", "Shift/Overtime/WFH Request Approver", "Data")
+
+
 def after_migrate():
 	setup_roles()
 	setup_job_applicant_source()
@@ -880,6 +889,7 @@ def after_migrate():
 	setup_overtime_access()
 	mute_mail_when_unconfigured()
 	setup_employee_form()
+	setup_approver_label()
 	setup_desk_menu()
 	backfill_employee_documents()
 	setup_offboarding()

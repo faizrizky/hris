@@ -251,7 +251,35 @@ def hide_ats_setup(bootinfo, roles):
 
 	sidebar = (bootinfo.get("module_sidebars") or {}).get("Sigi ATS")
 	if sidebar and "System Manager" not in roles:
-		sidebar["items"] = filter_items(sidebar["items"], {i.get("label") for i in sidebar["items"] if i.get("link_to") in ADMIN_ONLY})
+		# Bulk upload stays listed: whoever may read its batches (the HR Manager) gets it, prune_menus drops it for others.
+		hidden = set(ADMIN_ONLY) - {"Resume Upload Batch"}
+		sidebar["items"] = filter_items(sidebar["items"], {i.get("label") for i in sidebar["items"] if i.get("link_to") in hidden})
+
+
+def arrange_requests(bootinfo):
+	"""Sigi HR menu: no Asset page, Overtime Request sits under Shift & Attendance > Overtime (not under Leaves), and the
+	WFH records are listed as "WFH Request". Payload only, so it also wins over a saved sidebar arrangement."""
+	from sentra_ats.lite.profile import in_both_languages
+
+	sidebars = bootinfo.get("module_sidebars") or {}
+	setup, leaves, shift = (sidebars.get(n) for n in ("HR Setup", "Leaves", "Shift & Attendance"))
+	if setup:
+		setup["items"] = [i for i in setup["items"] if i.get("link_to") != "Asset"]
+	if not shift:
+		return
+	for item in shift["items"]:
+		if item.get("link_to") == "WFH Schedule":
+			item["label"] = frappe._("WFH Request")
+	moved = [i for i in (leaves or {}).get("items") or [] if i.get("link_to") == "Overtime Request"]
+	if not moved:
+		return
+	leaves["items"] = [i for i in leaves["items"] if i not in moved]
+	items, names = shift["items"], in_both_languages({"Overtime"})
+	at = next((n + 1 for n, i in enumerate(items) if i.get("type") == "Section Break" and i.get("label") in names), None)
+	child = 1
+	if at is None:
+		at, child = len(items), 0
+	items.insert(at, {**moved[0], "child": child})
 
 
 def menu_limit(conf):
@@ -272,6 +300,7 @@ def extend_bootinfo(bootinfo):
 		hide_rails(bootinfo)
 		hide_home(bootinfo)
 		dedupe_shortcuts(bootinfo)
+		arrange_requests(bootinfo)
 		hide_ats_setup(bootinfo, set(frappe.get_roles()))
 		prune_menus(bootinfo)  # after the Roster link is added, before the landing pages are chosen
 		if limit := menu_limit(conf):

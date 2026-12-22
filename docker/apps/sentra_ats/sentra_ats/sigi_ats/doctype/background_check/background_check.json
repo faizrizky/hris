@@ -79,6 +79,7 @@
    "default": "BGC-.YYYY.-.#####",
    "fieldname": "naming_series",
    "fieldtype": "Select",
+   "hidden": 1,
    "label": "Series",
    "options": "BGC-.YYYY.-.#####",
    "reqd": 1
@@ -278,6 +279,7 @@
    "default": "Web form",
    "fieldname": "consent_method",
    "fieldtype": "Select",
+   "hidden": 1,
    "label": "Consent Method",
    "options": "Web form\nUploaded document"
   },
@@ -306,6 +308,7 @@
   {
    "fieldname": "consent_file",
    "fieldtype": "Attach",
+   "hidden": 1,
    "label": "Signed Consent Document"
   },
   {
@@ -342,6 +345,7 @@
   {
    "fieldname": "section_break_identity",
    "fieldtype": "Section Break",
+   "hidden": 1,
    "label": "Identity & Context Terms"
   },
   {
@@ -401,7 +405,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-01 12:00:00.000000",
+ "modified": "2026-12-22 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sigi ATS",
  "name": "Background Check",

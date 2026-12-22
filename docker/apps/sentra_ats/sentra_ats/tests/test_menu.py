@@ -252,3 +252,24 @@ def test_hr_manager_gets_everything_but_the_general_app():
 	assert not lacks_rights([row], "HR Manager", False)
 	assert lacks_rights([row], "HR Manager", True)  # submittable without submit
 	assert lacks_rights([{**row, "if_owner": 1}], "HR Manager", False)
+
+
+def test_arrange_requests_moves_overtime_drops_asset_and_renames_wfh(monkeypatch):
+	import frappe
+
+	from sentra_ats import menu
+
+	monkeypatch.setattr(frappe, "_", lambda s: s, raising=False)
+	link = lambda to, **kw: dict(label=to, type="Link", link_to=to, **kw)
+	boot = {"module_sidebars": {
+		"HR Setup": {"items": [link("Asset"), link("Branch")]},
+		"Leaves": {"items": [link("Leave Application"), link("Overtime Request")]},
+		"Shift & Attendance": {"items": [link("WFH Schedule"), {"type": "Section Break", "label": "Overtime"}, link("Overtime Type", child=1)]},
+	}}
+	menu.arrange_requests(boot)
+	sidebars = boot["module_sidebars"]
+	assert [i["link_to"] for i in sidebars["HR Setup"]["items"]] == ["Branch"]
+	assert [i["link_to"] for i in sidebars["Leaves"]["items"]] == ["Leave Application"]
+	shift = sidebars["Shift & Attendance"]["items"]
+	assert shift[0]["label"] == "WFH Request"
+	assert [i.get("link_to") or i["label"] for i in shift[1:]] == ["Overtime", "Overtime Request", "Overtime Type"]

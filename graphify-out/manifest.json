@@ -2154,9 +2154,9 @@
     "semantic_hash": "718c484107cc1a142836f5290cf00adb"
   },
   "docker/apps/sentra_ats/sentra_ats/hooks.py": {
-    "mtime": 1797920090.4549756,
-    "seen": 1797945761.8481941,
-    "ast_hash": "5423846f0a17520fbe1d77ee9194500e",
+    "mtime": 1797958124.4603493,
+    "seen": 1797958212.753643,
+    "ast_hash": "407e3352a4fb2855692a75737144b107",
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/hr_compliance.py": {
@@ -2190,9 +2190,9 @@
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/menu.py": {
-    "mtime": 1797690943.82692,
-    "seen": 1797691139.000175,
-    "ast_hash": "24b7d2a269f4b41acd23a0f7358fc119",
+    "mtime": 1797958124.459211,
+    "seen": 1797958212.753653,
+    "ast_hash": "c444bc8f32c5249f5ca77b389666d00d",
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/menu_color.py": {
@@ -2322,9 +2322,9 @@
     "semantic_hash": "092ff4eb35378f96d515ed3915ed98b2"
   },
   "docker/apps/sentra_ats/sentra_ats/public/js/hris_lite.js": {
-    "mtime": 1796394845.1955712,
-    "seen": 1796719691.455102,
-    "ast_hash": "0ab83d78e9d39bcf03e1bff44e04f195",
+    "mtime": 1797958124.456933,
+    "seen": 1797958212.753694,
+    "ast_hash": "73a137ead41dd9a7a5a00c5b9a7c13f8",
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/public/js/hris_subscription.js": {
@@ -2484,9 +2484,9 @@
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/setup.py": {
-    "mtime": 1797866700.2489576,
-    "seen": 1797866803.329066,
-    "ast_hash": "300590a7658f0f6c807ee2b315091157",
+    "mtime": 1797958124.4596906,
+    "seen": 1797958212.7537658,
+    "ast_hash": "9821169545572f19cc36afda7f025109",
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/subscription.py": {
@@ -2700,9 +2700,9 @@
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/tests/test_menu.py": {
-    "mtime": 1797690943.8286457,
-    "seen": 1797691139.000443,
-    "ast_hash": "db44ba1d568a413a384f048c068989fd",
+    "mtime": 1797958137.370717,
+    "seen": 1797958212.753945,
+    "ast_hash": "5b0d94ae4218f2f3a2851cf02f4ce0cb",
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/tests/test_resume_screening_template.py": {
@@ -3612,15 +3612,15 @@
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/sigi_ats/doctype/background_check/background_check.js": {
-    "mtime": 1797688155.9430456,
-    "seen": 1797688442.4125671,
-    "ast_hash": "44ee89ac2662d7faac1d1fd2accc13bb",
+    "mtime": 1797958124.4575117,
+    "seen": 1797958212.7537699,
+    "ast_hash": "c8b39c6983c93e91529da67589b62edb",
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/sigi_ats/doctype/background_check/background_check.json": {
-    "mtime": 1797688155.949857,
-    "seen": 1797688442.412568,
-    "ast_hash": "9d61543bb83dd11f9661ebb46c3825b9",
+    "mtime": 1797958124.456246,
+    "seen": 1797958212.753772,
+    "ast_hash": "3cfd2a0064a154f9c3a9fe8e6f8ca151",
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/sigi_ats/doctype/background_check/background_check.py": {
@@ -3840,9 +3840,9 @@
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/sigi_ats/doctype/resume_screening/resume_screening.js": {
-    "mtime": 1797352358.3950095,
-    "seen": 1797688442.4126022,
-    "ast_hash": "82d278313136c06d3330d46d3cbe8b51",
+    "mtime": 1797958124.4578068,
+    "seen": 1797958212.7538161,
+    "ast_hash": "d2f43e6d4e4f5d62e0de6ae87e7d5539",
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/sigi_ats/doctype/resume_screening/resume_screening.json": {
@@ -3858,9 +3858,9 @@
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/sigi_ats/doctype/resume_screening/resume_screening_list.js": {
-    "mtime": 1796394845.2085447,
-    "seen": 1797688442.4126039,
-    "ast_hash": "5e779d7ee463b7fd5d57686894bec73d",
+    "mtime": 1797958124.4581091,
+    "seen": 1797958212.75382,
+    "ast_hash": "2ddb0efdc3a6b41d13d053df119d42e3",
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/sigi_ats/doctype/resume_screening_custom_rule/__init__.py": {
@@ -3906,9 +3906,9 @@
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/sigi_ats/doctype/resume_screening_metric_weight/resume_screening_metric_weight.json": {
-    "mtime": 1797688156.0194354,
-    "seen": 1797688442.4126122,
-    "ast_hash": "cbb8f2b5387a7817417ba622ff32aaaf",
+    "mtime": 1797958124.4544766,
+    "seen": 1797958212.75383,
+    "ast_hash": "a1f5e4e465957de25214dad17bf14c93",
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/sigi_ats/doctype/resume_screening_metric_weight/resume_screening_metric_weight.py": {
@@ -4026,9 +4026,9 @@
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/sigi_ats/doctype/resume_screening_template/resume_screening_template.json": {
-    "mtime": 1797688156.0410962,
-    "seen": 1797688442.41263,
-    "ast_hash": "34a4e5af2e4bcc9744ea8033c1f6adfe",
+    "mtime": 1797958124.4540098,
+    "seen": 1797958212.7538528,
+    "ast_hash": "3f20fc3ebaad3dbada91a83ef517db40",
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/sigi_ats/doctype/resume_screening_template/resume_screening_template.py": {
@@ -4080,8 +4080,8 @@
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/sigi_ats/doctype/resume_upload_batch/resume_upload_batch_list.js": {
-    "mtime": 1796394845.213648,
-    "seen": 1797688442.412643,
+    "mtime": 1797958129.3309863,
+    "seen": 1797958212.7538629,
     "ast_hash": "717a92385716716c2593c718a264d60c",
     "semantic_hash": ""
   },
@@ -4176,9 +4176,9 @@
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/sigi_ats/sidebar/sigi_ats/sigi_ats.json": {
-    "mtime": 1797862123.4378793,
-    "seen": 1797866803.329186,
-    "ast_hash": "267a75f47ae658e14eff3e64344382d6",
+    "mtime": 1797958124.458577,
+    "seen": 1797958212.753888,
+    "ast_hash": "1419be648687b1badc13065cc6d4f7e6",
     "semantic_hash": ""
   },
   "docker/apps/sentra_ats/sentra_ats/sigi_ats/sidebar/sigi_people/sigi_people.json": {
@@ -4461,6 +4461,18 @@
     "mtime": 1797946242.565153,
     "seen": 1797956050.2271738,
     "ast_hash": "e14b508ad55988ef0be37e3034c14518",
+    "semantic_hash": ""
+  },
+  "docker/apps/sentra_ats/sentra_ats/public/js/wfh_schedule.js": {
+    "mtime": 1797958124.4598598,
+    "seen": 1797958212.75371,
+    "ast_hash": "2e1c1b5f1b1a57f2a4b78c735e99310e",
+    "semantic_hash": ""
+  },
+  "docker/apps/sentra_ats/sentra_ats/public/js/wfh_schedule_list.js": {
+    "mtime": 1797958124.4599557,
+    "seen": 1797958212.753711,
+    "ast_hash": "39b6c0b2136b6bff88ee4166bfef1275",
     "semantic_hash": ""
   }
 }

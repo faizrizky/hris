@@ -83,7 +83,7 @@ function bgc_link_state(doc) {
 	const when = frappe.datetime.str_to_user(until);
 	return expired
 		? { theme: "red", badge: __("Consent link expired"), note: __("This link expired on {0}. Use Actions > Send New Consent Link.", [when]) }
-		: { theme: "green", badge: __("Consent link valid"), note: __("This link is valid until {0}.", [when]) };
+		: { theme: "green", badge: __("Consent link valid: {0} days left", [Math.max(1, Math.ceil(moment(until).diff(moment(frappe.datetime.system_datetime()), "days", true)))]), note: __("This link is valid until {0}.", [when]) };
 }
 
 frappe.ui.form.on("Background Check", {
@@ -150,11 +150,6 @@ frappe.ui.form.on("Background Check", {
 			}, __("Navigation"));
 		}
 
-		if (frappe.model.can_read("Background Check Finding")) {
-			frm.add_custom_button(__("Open Findings List"), function () {
-				frappe.set_route("List", "Background Check Finding", { background_check: frm.doc.name });
-			}, __("Navigation"));
-		}
 	},
 
 	consent_method(frm) {
@@ -199,7 +194,7 @@ frappe.ui.form.on("Background Check", {
 				<span class="bgc-banner-title">${fp.esc(__("Risk Level"))}: ${fp.esc(__(risk))}</span>
 				<span class="bgc-fp-badges">
 					${risk === "Not assessed" ? "" : fp.badge(is_final ? __("Final HR Decision") : __("Automated Indication"), is_final ? "blue" : "gray")}
-					${fp.badge(`${__("Status")}: ${__(frm.doc.status)}`, status_theme)}
+					${frm.doc.status === "Done" ? "" : fp.badge(`${__("Status")}: ${__(frm.doc.status)}`, status_theme)}
 					${fp.badge(`${__("Consent Status")}: ${__(frm.doc.consent_status)}`, consent_theme)}
 					${link ? fp.badge(link.badge, link.theme) : ""}
 				</span>
