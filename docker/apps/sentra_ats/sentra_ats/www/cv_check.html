@@ -51,31 +51,21 @@
 				<a href="?lang={{ lang }}" class="btn btn-outline-primary btn-sm">{{ _("See open jobs") }}</a>
 			</div>
 
-			{% elif not job %}
-			<h5 class="h6 font-weight-bold text-uppercase text-secondary mb-3">{{ _("Choose a job") }}</h5>
-			{% for j in jobs %}
-			<a class="job-card" href="?job={{ j.name | urlencode }}&lang={{ lang }}">
-				<div class="font-weight-bold text-dark">{{ j.job_title | e }}</div>
-				<div class="small text-muted">{{ (j.department or "") | e }}</div>
-			</a>
-			{% else %}
-			<div class="text-center text-muted py-4">{{ _("There are no jobs open for CV checks right now.") }}</div>
-			{% endfor %}
-
 			{% else %}
 			<div id="check-section">
 				<div class="alert alert-info border-0 rounded p-3 mb-4">
-					<p class="mb-1"><strong>{{ job.title | e }}</strong>{% if job.department %} · {{ job.department | e }}{% endif %}</p>
-					<p class="small mb-0">{{ _("Send your CV and the details below. Your CV is scored with the same criteria the HR team uses, and you see the result on this page. You are also added to the applicant list of this job.") }}</p>
+					{% if job %}<p class="mb-1"><strong>{{ job.title | e }}</strong>{% if job.department %} · {{ job.department | e }}{% endif %}</p>{% endif %}
+					<p class="small mb-0">{% if job %}{{ _("Send your CV and the details below. Your CV is scored with the same criteria the HR team uses, and you see the result on this page. You are also added to the applicant list of this job.") }}{% else %}{{ _("Enter the job you are aiming for, then your CV. You see the score on this page, and the job and your CV are saved in our list.") }}{% endif %}</p>
 				</div>
 
-				{% if job.description %}
+				{% if job and job.description %}
 				<div class="mb-4">
 					<h5 class="h6 font-weight-bold text-uppercase text-secondary mb-2">1. {{ _("About the job") }}</h5>
 					<p class="small mb-0" style="white-space: pre-line;">{{ job.description | e }}</p>
 				</div>
 				{% endif %}
 
+				{% if job %}
 				<div class="mb-4">
 					<h5 class="h6 font-weight-bold text-uppercase text-secondary mb-3">2. {{ _("What we score") }}</h5>
 					<dl class="criteria mb-3">
@@ -90,10 +80,35 @@
 						<ul class="mb-0 pl-3">{% for g in guidance %}<li>{{ g }}</li>{% endfor %}</ul>
 					</div>
 				</div>
+				{% endif %}
 
 				<form id="cv-form" novalidate>
+					{% if custom %}
+					<h5 class="h6 font-weight-bold text-uppercase text-secondary mb-3">1. {{ _("The job") }}</h5>
+					<div class="form-group mb-3">
+						<label for="j-title" class="small text-muted">{{ _("Job position") }} *</label>
+						<input id="j-title" name="job_title" class="form-control" maxlength="80" placeholder="QA Engineer" required>
+					</div>
+					<div class="form-group mb-3">
+						<label for="j-desc" class="small text-muted">{{ _("Job description") }} *</label>
+						<textarea id="j-desc" name="job_description" class="form-control" rows="5" maxlength="3000" style="height:auto" required></textarea>
+						<div class="small text-muted mt-1">{{ _("Tasks and responsibilities of the job, in a few sentences.") }}</div>
+					</div>
+					<h5 class="h6 font-weight-bold text-uppercase text-secondary mt-4 mb-1">2. {{ _("What we score") }}</h5>
+					<p class="small text-muted mb-3">{{ _("The CV is scored on these criteria. Separate items with commas. A criterion left empty is not scored.") }}</p>
+					<div class="form-group mb-3"><label for="j-req" class="small text-muted">{{ _("Required skills") }} *</label><input id="j-req" name="required_skills" class="form-control" maxlength="600" placeholder="Manual Testing, SQL" required></div>
+					<div class="form-group mb-3"><label for="j-pref" class="small text-muted">{{ _("Preferred skills") }}</label><input id="j-pref" name="preferred_skills" class="form-control" maxlength="600" placeholder="Selenium, Postman"></div>
+					<div class="mb-3" style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+						<div><label for="j-edu" class="small text-muted">{{ _("Minimum education") }} *</label>
+							<select id="j-edu" name="min_education" class="form-control" required>{% for e in educations %}<option value="{{ e }}"{% if e == "D4/S1" %} selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
+						<div><label for="j-years" class="small text-muted">{{ _("Minimum years of experience") }} *</label><input id="j-years" name="min_years_experience" type="number" min="0" max="40" step="0.5" class="form-control" value="2" required></div>
+					</div>
+					<div class="form-group mb-3"><label for="j-maj" class="small text-muted">{{ _("Education majors") }}</label><input id="j-maj" name="education_majors" class="form-control" maxlength="600" placeholder="Teknik Informatika, Sistem Informasi"></div>
+					<div class="form-group mb-3"><label for="j-titles" class="small text-muted">{{ _("Relevant job titles") }}</label><input id="j-titles" name="relevant_titles" class="form-control" maxlength="600" placeholder="QA Engineer, Software Tester"></div>
+					<div class="form-group mb-4"><label for="j-cert" class="small text-muted">{{ _("Certifications") }}</label><input id="j-cert" name="certification_keywords" class="form-control" maxlength="600" placeholder="ISTQB"></div>
+					{% endif %}
 					<h5 class="h6 font-weight-bold text-uppercase text-secondary mb-3">3. {{ _("Your details and CV") }}</h5>
-					<input type="hidden" name="job" value="{{ job.name }}">
+					<input type="hidden" name="job" value="{{ job.name if job else '' }}">
 					<input type="hidden" name="lang" value="{{ lang }}">
 					<input type="hidden" name="retry_token" id="retry-token" value="">
 					<div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -110,7 +125,7 @@
 						<input id="f-city" name="city" class="form-control" maxlength="60" autocomplete="address-level2" required>
 					</div>
 					<div class="form-group mb-3">
-						<label for="f-cv" class="small text-muted">{{ _("CV (PDF or Word, up to {0} MB)").format(job.max_mb) }} *</label>
+						<label for="f-cv" class="small text-muted">{{ _("CV (PDF or Word, up to {0} MB)").format(job.max_mb if job else max_mb) }} *</label>
 						<input id="f-cv" name="cv" type="file" class="form-control" accept=".pdf,.docx" required>
 					</div>
 					<div class="consent-terms mb-3">
@@ -123,6 +138,10 @@
 					<div id="form-error" class="alert alert-danger d-none" role="alert"></div>
 					<button type="submit" id="btn-send" class="btn btn-primary" disabled>{{ _("Send and check my CV") }}</button>
 				</form>
+				{% if custom and jobs %}
+				<div class="mt-4 pt-3 border-top small text-muted">{{ _("Or use a job we have open:") }}
+					{% for j in jobs %}<a href="?job={{ j.name | urlencode }}&lang={{ lang }}">{{ j.job_title | e }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</div>
+				{% endif %}
 			</div>
 
 			<div id="wait-section" class="text-center py-5 d-none">
@@ -134,7 +153,7 @@
 		</div>
 	</div>
 </div>
-{% if job %}
+{% if job or custom %}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 	const T = {{ js_text }};
@@ -143,7 +162,7 @@ document.addEventListener("DOMContentLoaded", function () {
 	const btn = document.getElementById("btn-send");
 	const errBox = document.getElementById("form-error");
 	const sections = { form: document.getElementById("check-section"), wait: document.getElementById("wait-section"), result: document.getElementById("result-section") };
-	const KEY = "cvcheck:" + {{ job.name | tojson }};
+	const KEY = "cvcheck:" + {{ (job.name if job else "custom") | tojson }};
 	const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 	const show = (which) => Object.entries(sections).forEach(([k, el]) => el.classList.toggle("d-none", k !== which));
 	const token = () => window.csrf_token || (window.frappe && window.frappe.csrf_token) || "";
@@ -190,9 +209,10 @@ document.addEventListener("DOMContentLoaded", function () {
 	function render(r) {
 		const metrics = r.metrics.map((m) => `<div class="metric"><div class="d-flex justify-content-between"><b>${esc(m.metric)}</b><span>${m.score}/100</span></div>
 			<div class="bar ${m.ok ? "" : "bad"}"><span style="width:${m.score}%"></span></div></div>`).join("");
+		const missing = (r.missing_skills || []).length ? `<h6 class="font-weight-bold mt-4">${esc(T.missing)}</h6><div>${r.missing_skills.map((m) => `<span class="chip">${esc(m)}</span>`).join("")}</div>` : "";
 		const ring = ["green", "orange", "red"].includes(r.indicator) ? r.indicator : "";
 		sections.result.innerHTML = `<div class="d-flex align-items-center mb-4" style="gap:20px"><div class="score-ring ${ring}"><b>${r.total}</b><span class="small text-muted">${esc(T.of)}</span></div>
-			<h4 class="h5 mb-0">${esc(T.details)}</h4></div>${metrics}
+			<h4 class="h5 mb-0">${esc(T.details)}</h4></div>${metrics}${missing}
 			<button class="btn btn-outline-primary btn-sm mt-3" id="again">${esc(T.retry)}</button>`;
 		show("result"); document.getElementById("again").onclick = again;
 	}

@@ -101,6 +101,8 @@ def evaluate(extraction: ExtractionResult, sections: dict[str, str], criteria: d
 			template_parts.append("missing: {missing_skills}")
 			params["missing_skills"] = missing_str
 
+	params["missing_required"] = missing_req
+	params["missing_preferred"] = missing_pref
 	if pref_list:
 		reasons.append(f"Matched {len(matched_pref)} of {len(pref_list)} preferred skills")
 		template_parts.append("Matched {matched_pref_count} of {total_pref_count} preferred skills")

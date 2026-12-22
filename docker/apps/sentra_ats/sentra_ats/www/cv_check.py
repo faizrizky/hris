@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import frappe
 from frappe import _
+from frappe.utils import cint
 
 from sentra_ats import cv_check
 
@@ -22,10 +23,13 @@ def get_context(context):
 	context.job = cv_check.job_view(wanted, lang) if wanted else None
 	if wanted and not context.job:
 		context.error = _("This job opening is not available for CV checks.")
+	context.custom = not wanted
 	context.jobs = [] if wanted else cv_check.open_jobs()
+	context.educations = cv_check.EDUCATION
+	context.max_mb = cint(frappe.db.get_single_value("Resume Screening Settings", "max_file_mb")) or 5
 	context.job_param = wanted or ""
 	context.js_text = frappe.as_json({
 		"sending": _("Sending your CV..."), "waiting": _("Waiting in line to be read. CVs before yours: {0}"), "reading": _("Reading your CV..."),
 		"error": _("Something went wrong. Please try again."), "limit": _("Too many attempts from your connection. Please try again later."), "retry": _("Try another CV"), "score": _("Score"), "of": _("of 100"),
-		"pass": _("Minimum to pass"), "details": _("Score per criterion"),
+		"pass": _("Minimum to pass"), "details": _("Score per criterion"), "missing": _("Skills not found in your CV"),
 	})

@@ -7,6 +7,7 @@ list, like a candidate from the careers page. Guests are never trusted: every fi
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import secrets
@@ -39,6 +40,85 @@ GUIDANCE = (
 	"Add measurable results (numbers, %, Rp, people, projects) to your experience.",
 	"Keep it to a few pages and check spelling.",
 )
+EDUCATION = ("SMA/SMK", "D3", "D4/S1", "S2", "S3")
+ITEM_RE = re.compile(r"^[\w][\w .+#/&()'\-]{0,59}$", re.UNICODE)
+TITLE_RE = re.compile(r"^[\w][\w .,+#/&()'\-]{2,79}$", re.UNICODE)
+TAG = "CV Check Page"
+MAX_PUBLIC_OPENINGS_PER_DAY = 300
+
+
+def clean_list(value: str | None, required: bool = False) -> tuple[list[str] | None, bool]:
+	"""Items split on comma, semicolon or newline; (None, False) when any item is odd, (items, True) otherwise."""
+	items: list[str] = []
+	for raw in re.split(r"[\n,;]+", strip_html_tags(value or "")):
+		item = re.sub(r"\s+", " ", raw).strip()
+		if not item:
+			continue
+		if not ITEM_RE.match(item):
+			return None, False
+		if item.lower() not in {i.lower() for i in items}:
+			items.append(item)
+	if len(items) > 25 or (required and not items):
+		return None, False
+	return items, True
+
+
+def clean_job(form: dict) -> tuple[dict[str, Any] | None, str | None]:
+	"""The job a guest describes. Every field the scorer reads is checked; (None, message) on the first problem."""
+	title = re.sub(r"\s+", " ", strip_html_tags(form.get("job_title") or "")).strip()
+	if not TITLE_RE.match(title):
+		return None, _("Enter the job position (3 to 80 characters).")
+	text = re.sub(r"[ \t]+", " ", strip_html_tags(form.get("job_description") or "").replace("\r", "")).strip()
+	text = re.sub(r"\n{3,}", "\n\n", text)
+	if len(text.split()) < 8 or len(text) > 3000:
+		return None, _("Describe the job in your own words: at least 8 words and at most 3000 characters.")
+	out: dict[str, Any] = {"job_title": title, "description": text}
+	for field, label, required in (("required_skills", _("Required skills"), True), ("preferred_skills", _("Preferred skills"), False),
+		("education_majors", _("Education majors"), False), ("relevant_titles", _("Relevant job titles"), False), ("certification_keywords", _("Certifications"), False)):
+		items, ok = clean_list(form.get(field), required)
+		if not ok:
+			return None, _("{0}: list at least one item" if required else "{0}: use short items separated by commas (up to 25).").format(label)
+		out[field] = ", ".join(items or [])
+	if form.get("min_education") not in EDUCATION:
+		return None, _("Choose the minimum education.")
+	out["min_education"] = form.get("min_education")
+	try:
+		years = float(str(form.get("min_years_experience") or "").replace(",", "."))
+	except ValueError:
+		years = -1
+	if not 0 <= years <= 40:
+		return None, _("Enter the minimum years of experience (0 to 40).")
+	out["min_years_experience"] = years
+	return out, None
+
+
+def public_opening(job: dict[str, Any]) -> str | None:
+	"""The job opening for what a guest typed: the same text reuses its opening, otherwise a new unpublished one is made
+	(tagged, so HR can filter them). None when no template is set up or the site's daily limit is reached."""
+	body = "".join(f"<p>{frappe.utils.escape_html(line)}</p>" for line in job["description"].split("\n") if line.strip())
+	filters = {k: job[k] for k in ("job_title", "required_skills", "preferred_skills", "education_majors", "relevant_titles",
+		"certification_keywords", "min_education", "min_years_experience")}
+	filters.update({"description": body, "_user_tags": ("like", f"%{TAG}%")})
+	found = frappe.db.get_value("Job Opening", filters, "name")
+	if found:
+		return found
+	template = frappe.db.get_value("Resume Screening Template", {"enabled": 1}, "name", order_by="creation asc")
+	if not template:
+		return None
+	if frappe.db.count("Job Opening", {"_user_tags": ("like", f"%{TAG}%"), "creation": (">=", nowdate())}) >= MAX_PUBLIC_OPENINGS_PER_DAY:
+		return None
+	frappe.flags.mute_messages = True  # the staffing plan notice of Job Opening is not for a guest
+	opening = frappe.new_doc("Job Opening")
+	opening.update({**{k: v for k, v in job.items() if k != "description"}, "description": body, "status": "Open", "publish": 0, "screening_template": template})
+	opening.designation = frappe.db.sql("select name from `tabDesignation` where name not in (select designation from `tabStaffing Plan Detail`) limit 1")[0][0]
+	opening.company = frappe.defaults.get_user_default("Company") or frappe.db.get_value("Company", {}, "name")
+	opening.insert(ignore_permissions=True)
+	from frappe.desk.doctype.tag.tag import add_tag
+
+	add_tag(TAG, "Job Opening", opening.name)
+	return opening.name
+
+
 # --- pure helpers (tested without a site) ------------------------------------------------------
 
 def clean_name(value: str | None) -> str | None:
@@ -134,9 +214,17 @@ def submit() -> dict[str, Any]:
 	frappe.local.lang = form.get("lang") if form.get("lang") in ("id", "en") else "id"
 	if form.get("website"):  # honeypot: only a script fills it
 		return _fail(_("Could not send. Please try again."))
-	job = job_view(form.get("job") or "", frappe.local.lang)
-	if not job:
-		return _fail(_("This job opening is not available for CV checks."), "unavailable")
+	job = custom = None
+	if form.get("job"):
+		job = job_view(form.get("job"), frappe.local.lang)
+		if not job:
+			return _fail(_("This job opening is not available for CV checks."), "unavailable")
+		max_mb = job["max_mb"]
+	else:  # a guest describes the job too
+		custom, problem = clean_job(form)
+		if problem:
+			return _fail(problem)
+		max_mb = cint(frappe.db.get_single_value("Resume Screening Settings", "max_file_mb")) or 5
 	name, email, phone, city = clean_name(form.get("full_name")), clean_email(form.get("email")), clean_phone(form.get("phone")), clean_city(form.get("city"))
 	for ok, message in ((name, _("Enter your full name (letters only).")), (email, _("Enter a valid email address.")),
 		(phone, _("Enter a valid Indonesian mobile number, for example 081234567890.")), (city, _("Enter your city or domicile."))):
@@ -149,12 +237,12 @@ def submit() -> dict[str, Any]:
 		return _fail(_("Attach your CV (PDF or Word)."))
 	if frappe.db.count("Resume Screening", {"status": ("in", ("Queued", "Screening"))}) >= intake.MAX_QUEUED_ITEMS_PER_SITE:
 		return _fail(_("We are busy right now. Please try again in a few minutes."), "busy")
-	limit = job["max_mb"] * 1024 * 1024
+	limit = max_mb * 1024 * 1024
 	data = upload.stream.read(limit + 1)
 	if len(data) > limit:  # only limit + 1 bytes were read, so the true size is unknown
-		return _fail(_("The file is larger than {0} MB.").format(job["max_mb"]))
+		return _fail(_("The file is larger than {0} MB.").format(max_mb))
 	ext = os.path.splitext(upload.filename or "")[1].lower()
-	problem = intake.file_problem(upload.filename or "", data[:8], len(data), job["max_mb"])
+	problem = intake.file_problem(upload.filename or "", data[:8], len(data), max_mb)
 	if not problem:
 		with tempfile.TemporaryDirectory() as tmp:
 			path = os.path.join(tmp, "cv" + ext)
@@ -164,6 +252,11 @@ def submit() -> dict[str, Any]:
 	if problem:
 		return _fail(_(problem))
 
+	if custom:
+		opening = public_opening(custom)
+		if not opening:
+			return _fail(_("CV checks are not available right now. Please try again later."), "unavailable")
+		job = {"name": opening, "title": custom["job_title"]}
 	existing = frappe.db.get_value("Job Applicant", {"email_id": email, "job_title": job["name"]}, "name")
 	retry = form.get("retry_token")
 	if existing and not (retry and frappe.cache.get_value(f"cvcheck:{retry}") == existing):
@@ -214,4 +307,12 @@ def describe(doc, lang: str) -> dict[str, Any]:
 	threshold = cint(frappe.db.get_single_value("Resume Screening Settings", "metric_pass_threshold")) or 60
 	metrics = [{"metric": _(r.metric), "score": round(r.score or 0), "ok": (r.score or 0) >= threshold}
 		for r in doc.results if r.applicable and r.weight]  # a criterion the template does not count is not shown
-	return {"total": round(doc.total_score or 0), "indicator": doc.result_indicator or "blue", "passed": bool(doc.passed), "metrics": metrics}
+	missing = []
+	for r in doc.results:
+		if r.metric == "Skill relevance" and r.reason_params:
+			try:
+				params = json.loads(r.reason_params)
+			except ValueError:
+				params = {}
+			missing = [str(x) for x in (params.get("missing_required") or []) + (params.get("missing_preferred") or [])][:12]
+	return {"total": round(doc.total_score or 0), "indicator": doc.result_indicator or "blue", "passed": bool(doc.passed), "metrics": metrics, "missing_skills": missing}

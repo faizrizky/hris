@@ -82,3 +82,26 @@ def test_the_page_asks_for_everything_the_scorer_reads():
 	assert html.count("required") >= 5 and 'accept=".pdf,.docx"' in html
 	assert 'name="website"' in html  # honeypot
 	assert any("Experience" in g and "Education" in g for g in cv_check.GUIDANCE)  # the headings the scorer looks for
+
+
+GOOD_JOB = {"job_title": "QA Engineer", "job_description": "Menyusun test case, menjalankan pengujian manual, mencatat bug, dan menguji API.",
+	"required_skills": "Manual Testing, SQL, sql", "preferred_skills": "", "min_education": "D4/S1", "min_years_experience": "2",
+	"education_majors": "Teknik Informatika; Sistem Informasi", "relevant_titles": "QA Engineer\nSoftware Tester", "certification_keywords": ""}
+
+
+def test_job_typed_by_a_guest_is_cleaned():
+	job, problem = cv_check.clean_job(GOOD_JOB)
+	assert problem is None
+	assert job["required_skills"] == "Manual Testing, SQL"  # duplicates dropped, case ignored
+	assert job["education_majors"] == "Teknik Informatika, Sistem Informasi" and job["relevant_titles"] == "QA Engineer, Software Tester"
+	assert job["min_years_experience"] == 2.0 and job["min_education"] == "D4/S1"
+
+
+@pytest.mark.parametrize("change", [
+	{"job_title": "QA<script>"}, {"job_title": "a"}, {"job_description": "terlalu pendek"}, {"job_description": "kata " * 700},
+	{"required_skills": ""}, {"required_skills": "<img src=x onerror=1>"}, {"required_skills": ", ".join(f"skill{i}" for i in range(30))},
+	{"preferred_skills": "a" * 70}, {"min_education": "Doktor"}, {"min_years_experience": "-1"}, {"min_years_experience": "abc"}, {"min_years_experience": "99"},
+])
+def test_odd_job_input_is_refused(change):
+	job, problem = cv_check.clean_job({**GOOD_JOB, **change})
+	assert job is None and problem

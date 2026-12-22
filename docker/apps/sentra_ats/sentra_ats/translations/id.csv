@@ -5850,3 +5850,18 @@ Notes,Catatan
 How to improve,Cara memperbaiki
 The file is larger than {0} MB.,Ukuran berkas melebihi {0} MB.
 Too many attempts from your connection. Please try again later.,Terlalu banyak percobaan dari koneksi Anda. Silakan coba lagi nanti.
+Enter the job position (3 to 80 characters).,Isi posisi yang dilamar (3 sampai 80 karakter).
+Describe the job in your own words: at least 8 words and at most 3000 characters.,Jelaskan pekerjaannya dengan kalimat sendiri: minimal 8 kata dan maksimal 3000 karakter.
+{0}: list at least one item,{0}: isi minimal satu item
+{0}: use short items separated by commas (up to 25).,{0}: pakai item singkat dipisah koma (maksimal 25).
+Choose the minimum education.,Pilih pendidikan minimal.
+Enter the minimum years of experience (0 to 40).,Isi pengalaman minimal dalam tahun (0 sampai 40).
+CV checks are not available right now. Please try again later.,Cek CV belum tersedia saat ini. Coba lagi nanti.
+Skills not found in your CV,Keahlian yang belum ditemukan di CV Anda
+"Enter the job you are aiming for, then your CV. You see the score on this page, and the job and your CV are saved in our list.","Isi lowongan yang Anda incar, lalu CV Anda. Nilainya tampil di halaman ini, dan lowongan serta CV Anda tersimpan di daftar kami."
+The job,Lowongan
+Job position,Posisi yang dilamar
+Job description,Deskripsi pekerjaan (jobdesk)
+"Tasks and responsibilities of the job, in a few sentences.","Tugas dan tanggung jawab pekerjaan, dalam beberapa kalimat."
+The CV is scored on these criteria. Separate items with commas. A criterion left empty is not scored.,CV dinilai berdasarkan kriteria ini. Pisahkan item dengan koma. Kriteria yang dikosongkan tidak dinilai.
+Or use a job we have open:,Atau pakai lowongan yang kami buka:
