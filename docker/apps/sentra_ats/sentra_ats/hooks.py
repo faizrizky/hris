@@ -362,7 +362,8 @@ website_route_rules = [
 	{"from_route": "/bgc-consent", "to_route": "ats_consent"},
 	{"from_route": "/ats-consent", "to_route": "ats_consent"},
 	{"from_route": "/exit-feedback", "to_route": "exit_feedback"},
-	{"from_route": "/cv-check", "to_route": "cv_check"},
-	{"from_route": "/cek-cv", "to_route": "cv_check"},
+	{"from_route": "/check-resume", "to_route": "check_resume"},
+	{"from_route": "/cv-check", "to_route": "check_resume"},
+	{"from_route": "/cek-cv", "to_route": "check_resume"},
 ]
 

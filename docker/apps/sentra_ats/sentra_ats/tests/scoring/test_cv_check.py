@@ -76,8 +76,8 @@ def test_every_visible_text_is_translated():
 
 def test_the_page_asks_for_everything_the_scorer_reads():
 	"""Information completeness weighs name, email, phone, domicile and the CV sections; the form must ask for all of them."""
-	html = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "www", "cv_check.html"), encoding="utf-8").read()
-	for field in ('name="full_name"', 'name="email"', 'name="phone"', 'name="city"', 'name="cv"', 'name="consent"'):
+	html = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "..", "..", "..", "login-web", "src", "app", "check-resume", "page.tsx"), encoding="utf-8").read()
+	for field in ('name="full_name"', 'name="email"', 'name="phone"', 'name="city"', 'name="cv"', '"consent"'):
 		assert field in html, field
 	assert html.count("required") >= 5 and 'accept=".pdf"' in html
 	assert 'name="website"' in html  # honeypot

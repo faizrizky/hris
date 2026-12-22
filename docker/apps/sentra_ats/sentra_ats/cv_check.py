@@ -206,6 +206,17 @@ def job_view(name: str, lang: str) -> dict[str, Any] | None:
 	}
 
 
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def config(job: str = "", lang: str = "id") -> dict[str, Any]:
+	"""What the Check your Resume page needs to draw itself: the chosen opening (if any) or the list of open ones."""
+	frappe.local.lang = lang if lang in ("id", "en") else "id"
+	max_mb = cint(frappe.db.get_single_value("Resume Screening Settings", "max_file_mb")) or 5
+	view = job_view(job, frappe.local.lang) if job else None
+	return {"job": view, "unavailable": bool(job and not view), "max_mb": max_mb,
+		"guidance": [_(x) for x in GUIDANCE] if view else [],
+		"jobs": [] if job else [{"name": j.name, "job_title": j.job_title} for j in open_jobs()]}
+
+
 # --- submit ------------------------------------------------------------------------------------
 
 def _fail(message: str, code: str = "invalid") -> dict[str, Any]:
