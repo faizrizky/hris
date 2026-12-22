@@ -77,6 +77,7 @@ app_include_js = [
 	_asset("js/crawler_login_dialog.js"),
 	_asset("js/message.js"),
 	_asset("js/bulk_upload.js"),
+	_asset("js/wfh_schedule.js"),
 	_asset("js/accessibility.js"),
 ]
 
@@ -107,7 +108,6 @@ doctype_js = {
 	"Exit Interview": "public/js/exit_interview.js",
 	"Employee Transfer": "public/js/employee_transfer.js",
 	"Task": "public/js/task.js",
-	"WFH Schedule": "public/js/wfh_schedule.js",
 }
 
 doctype_list_js = {
@@ -115,7 +115,6 @@ doctype_list_js = {
 	"HRIS Subscription": "public/js/hris_subscription_list.js",
 	"Job Applicant": "public/js/job_applicant_list.js",
 	"Exit Interview": "public/js/exit_interview_list.js",
-	"WFH Schedule": "public/js/wfh_schedule_list.js",
 }
 
 # Svg Icons

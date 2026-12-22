@@ -16,7 +16,6 @@ import {
   isValidPhone,
 } from "@/utils/ProfileCompleteness";
 import { useT } from "@/i18n";
-import { NEW_CONTACT, NEW_MEMBER } from "@/screens/profile/PersonFields";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { goBackAnimated } from "@/navigation/navigationBack";
 
@@ -49,6 +48,7 @@ export function useProfileEdit({
   const shortcomings = draft ? findShortcomings(draft) : [];
   const hasInvalidEmail =
     !!draft?.personalEmail && !isValidEmail(draft.personalEmail);
+  const [datePickerTarget, setDatePickerTarget] = useState<number | null>(null);
   const updateMember = (i: number, patch: Partial<FamilyMember>) =>
     setDraft((prev) =>
       prev
@@ -65,7 +65,15 @@ export function useProfileEdit({
       prev
         ? {
             ...prev,
-            family: [...prev.family, NEW_MEMBER],
+            family: [
+              ...prev.family,
+              {
+                name: "",
+                relation: "Child",
+                birthDate: null,
+                dependent: false,
+              },
+            ],
           }
         : prev,
     );
@@ -89,7 +97,10 @@ export function useProfileEdit({
       prev
         ? {
             ...prev,
-            contacts: [...prev.contacts, NEW_CONTACT],
+            contacts: [
+              ...prev.contacts,
+              { name: "", relation: "Other", phone: "" },
+            ],
           }
         : prev,
     );
@@ -154,6 +165,8 @@ export function useProfileEdit({
     percent,
     shortcomings,
     hasInvalidEmail,
+    datePickerTarget,
+    setDatePickerTarget,
     updateMember,
     addMember,
     removeMember,
