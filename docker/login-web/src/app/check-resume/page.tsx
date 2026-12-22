@@ -235,6 +235,9 @@ export default function CheckResume() {
   );
 }
 
+// The scorer names its criteria "Relevansi Pendidikan" / "Education relevance"; the page only needs the subject.
+const label = (name: string) => name.replace(/^(Relevansi|Relevance of)\s+/i, "").replace(/\s+relevance$/i, "");
+
 function ResultView({ r, t, onAgain }: { r: Result; t: (typeof T)["id"] | (typeof T)["en"]; onAgain: () => void }) {
   const [sel, setSel] = useState(Math.max(0, r.metrics.findIndex((x) => x.status !== "ok")));
   const total = Math.max(0, Math.min(100, r.total));
@@ -243,7 +246,7 @@ function ResultView({ r, t, onAgain }: { r: Result; t: (typeof T)["id"] | (typeo
   const todo = r.metrics.filter((x) => x.status !== "ok").length;
   const isSkills = m && r.missing_skills.length > 0 && /skill|keahlian/i.test(m.metric);
   return (
-    <div className="grid items-start gap-4 md:grid-cols-[230px_minmax(0,1fr)]">
+    <div className="grid items-start gap-4 md:grid-cols-[250px_minmax(0,1fr)]">
       <aside className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_2px_10px_rgba(60,50,120,0.06)]">
         <h2 className="text-center text-lg font-medium text-[#0d1b3e]">{t.total}</h2>
         <svg viewBox="0 0 120 66" className="mx-auto mt-3 w-40">
@@ -259,7 +262,7 @@ function ResultView({ r, t, onAgain }: { r: Result; t: (typeof T)["id"] | (typeo
             <li key={x.metric}>
               <button type="button" onClick={() => setSel(i)} className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs ${i === sel ? "bg-[#e8f2fe]" : "hover:bg-slate-50"}`}>
                 {x.status === "ok" ? <Check className="size-3.5 shrink-0" style={{ color: COLOR.ok }} /> : <X className="size-3.5 shrink-0" style={{ color: COLOR[x.status] }} />}
-                <span className="min-w-0 flex-1 truncate font-medium text-slate-700">{x.metric}</span>
+                <span className="min-w-0 flex-1 truncate font-medium text-slate-700">{label(x.metric)}</span>
                 <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${PILL[x.status]}`}>{x.score}%</span>
               </button>
             </li>
@@ -278,7 +281,7 @@ function ResultView({ r, t, onAgain }: { r: Result; t: (typeof T)["id"] | (typeo
         {m && (
           <div className="rounded-xl bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold tracking-wide text-slate-700 uppercase">{m.metric}</h3>
+              <h3 className="text-sm font-semibold tracking-wide text-slate-700 uppercase">{label(m.metric)}</h3>
               <ChevronDown className="size-4 text-slate-400" />
             </div>
             <p className="mt-3 text-sm text-slate-600">{m.note}</p>
