@@ -26,11 +26,9 @@ def test_hide_apps_is_a_no_op_on_an_empty_payload():
 	assert boot == {"apps": []}
 
 
-def test_every_link_in_our_menu_still_opens_something():
+def test_every_link_in_our_menu_still_opens_something(site):
 	import frappe
 
-	if not getattr(frappe.local, "site", None) or frappe.db is None:
-		pytest.skip("needs a site with a database")
 	from sentra_ats.menu import check_links
 
 	assert check_links() == []
@@ -75,17 +73,15 @@ def test_hide_rails_drops_only_the_locked_rails(monkeypatch):
 	assert [e["link_to"] for e in boot["app_data"][0]["dock"]] == ["Tenure"]
 
 
-def test_locked_doctypes_have_no_rights_left_for_other_roles():
+def test_locked_doctypes_have_no_rights_left_for_other_roles(site):
 	import frappe
 
-	if not getattr(frappe.local, "site", None) or frappe.db is None:
-		pytest.skip("needs a site with a database")
-	from sentra_ats.lock import ADMIN, LOCKED_DOCTYPES, apply
+	from sentra_ats.lock import FULL_ROLES, LOCKED_DOCTYPES, apply
 
 	apply()
 	for dt in LOCKED_DOCTYPES:
 		if frappe.db.exists("DocType", dt):
-			assert not frappe.get_all("Custom DocPerm", filters={"parent": dt, "role": ("!=", ADMIN), "read": 1}), dt
+			assert not frappe.get_all("Custom DocPerm", filters={"parent": dt, "role": ("not in", list(FULL_ROLES)), "read": 1}), dt
 
 
 def test_hide_home_drops_only_the_workspace_home_of_those_apps():

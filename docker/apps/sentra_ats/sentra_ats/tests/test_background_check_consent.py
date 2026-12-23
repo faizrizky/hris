@@ -17,6 +17,8 @@ from sentra_ats.bgc.consent import (
 
 class TestBackgroundCheckConsent(FrappeTestCase):
 	def setUp(self):
+		from sentra_ats.tests import reset_background_checks
+		reset_background_checks()
 		# Pastikan Source Website tersedia jika divalidasi oleh Job Applicant
 		if not frappe.db.exists("Job Applicant Source", "Website"):
 			frappe.get_doc({"doctype": "Job Applicant Source", "source_name": "Website"}).insert(ignore_permissions=True)
@@ -107,8 +109,8 @@ class TestBackgroundCheckConsent(FrappeTestCase):
 		self.assertTrue(bgc.consent_token_expires_at)
 		self.assertGreater(bgc.consent_token_expires_at, now_datetime())
 
-		# Verifikasi 6 cakupan default terisi (Platform, Article, File, Case history, Posts, Social Media)
-		self.assertEqual(len(bgc.consent_scope), 6)
+		# Verifikasi 5 cakupan default terisi (Platform, Article, File, Case history, Social Media; Posts masuk Social Media)
+		self.assertEqual(len(bgc.consent_scope), 5)
 
 	def test_consent_token_expiration(self):
 		"""Token yang kedaluwarsa wajib ditolak saat pengiriman persetujuan."""
@@ -213,12 +215,12 @@ class TestBackgroundCheckConsent(FrappeTestCase):
 		self.assertTrue(frappe.has_permission("Background Check", "read", bgc_name))
 		self.assertFalse(frappe.has_permission("Background Check Finding", "read", finding.name))
 
-		# 2. HR Manager dapat membaca dan menulis BGC, bukan Finding
+		# 2. HR Manager dapat membaca dan menulis BGC dan Finding (hak setara admin, sentra_ats.lock)
 		frappe.set_user("test_hr_manager@example.com")
 		self.assertTrue(frappe.has_permission("Background Check", "read", bgc_name))
-		self.assertFalse(frappe.has_permission("Background Check Finding", "read", finding.name))
+		self.assertTrue(frappe.has_permission("Background Check Finding", "read", finding.name))
 		self.assertTrue(frappe.has_permission("Background Check", "write", bgc_name))
-		self.assertFalse(frappe.has_permission("Background Check Finding", "write", finding.name))
+		self.assertTrue(frappe.has_permission("Background Check Finding", "write", finding.name))
 
 		# 3. Interviewer dilarang membaca BGC dan Finding
 		frappe.set_user("test_interviewer@example.com")

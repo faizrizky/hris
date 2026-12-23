@@ -20,6 +20,8 @@ from sentra_ats.bgc.runner import run_all_sources
 
 class TestBackgroundCheckSocialConsent(FrappeTestCase):
 	def setUp(self):
+		from sentra_ats.tests import reset_background_checks
+		reset_background_checks()
 		frappe.set_user("Administrator")
 		from sentra_ats.tests import ensure_test_encryption_key
 		ensure_test_encryption_key()
@@ -59,11 +61,8 @@ class TestBackgroundCheckSocialConsent(FrappeTestCase):
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
-		self.settings.reload()
-		self.settings.mock_provider = self._orig_mock
-		self.settings.fetch_blocked_domains = self._orig_blocked
-		self.settings.fetch_risk_acknowledged = self._orig_ack
-		self.settings.save()
+		from sentra_ats.tests import restore_settings
+		restore_settings(mock_provider=self._orig_mock, fetch_blocked_domains=self._orig_blocked, fetch_risk_acknowledged=self._orig_ack)
 		frappe.db.rollback()
 
 	def test_zero_network_requests_without_social_media_scope(self):

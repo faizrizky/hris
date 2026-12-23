@@ -22,6 +22,8 @@ FIXTURE_DIR = os.path.join(os.path.dirname(__file__), "fixtures", "export")
 
 class TestBackgroundCheckExport(FrappeTestCase):
 	def setUp(self):
+		from sentra_ats.tests import reset_background_checks
+		reset_background_checks()
 		frappe.set_user("Administrator")
 		ensure_test_encryption_key()
 
@@ -55,11 +57,8 @@ class TestBackgroundCheckExport(FrappeTestCase):
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
-		self.settings.reload()
-		self.settings.mock_provider = self._orig_mock
-		self.settings.fetch_blocked_domains = self._orig_blocked
-		self.settings.fetch_risk_acknowledged = self._orig_ack
-		self.settings.save()
+		from sentra_ats.tests import restore_settings
+		restore_settings(mock_provider=self._orig_mock, fetch_blocked_domains=self._orig_blocked, fetch_risk_acknowledged=self._orig_ack)
 		frappe.db.rollback()
 
 	def _grant_social_consent(self, bgc_name):
@@ -110,12 +109,12 @@ class TestBackgroundCheckExport(FrappeTestCase):
 			filters={"background_check": bgc_name},
 			fields=["name", "finding_type", "snippet", "provenance", "text_source", "category", "severity"],
 		)
-		assert len(findings) >= 2
+		assert len(findings) == 2  # posts only: comments are not collected or analysed (export_processor)
 		post_findings = [f for f in findings if f.finding_type == "Post"]
 		comment_findings = [f for f in findings if f.finding_type == "Comment"]
 
 		assert len(post_findings) == 2
-		assert len(comment_findings) == 1
+		assert comment_findings == []
 
 		for f in findings:
 			assert f.provenance == "Candidate export"
@@ -160,7 +159,7 @@ class TestBackgroundCheckExport(FrappeTestCase):
 			filters={"background_check": bgc_name},
 			fields=["name", "finding_type", "snippet", "provenance"],
 		)
-		assert len(findings) == 2  # 1 post, 1 comment
+		assert len(findings) == 1  # the post; comments are not collected
 		assert all(f.provenance == "Candidate export" for f in findings)
 
 	def test_export_security_rejections(self):

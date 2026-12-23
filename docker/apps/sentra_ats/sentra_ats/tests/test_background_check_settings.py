@@ -110,12 +110,17 @@ class TestBackgroundCheckSettings(FrappeTestCase):
 		self.assertEqual(self.settings.fetch_risk_ack_on, ack_on)
 
 	def test_permlevel_hr_manager_cannot_modify_system_manager_can(self):
-		"""Settings hanya untuk admin (sentra_ats.lock): HR Manager tidak punya akses, System Manager menulis permlevel 1."""
+		"""HR Manager membuka Settings (hak setara admin di ATS, sentra_ats.lock), tetapi field permlevel 1 tetap
+		hanya untuk System Manager; akun BGC Officer tidak punya akses sama sekali."""
 		# Pastikan user hr.test@example.com ada
 		self.assertTrue(frappe.db.exists("User", "hr.test@example.com"))
 
 		for ptype in ("read", "write"):
-			self.assertFalse(frappe.has_permission("Background Check Settings", ptype, user="hr.test@example.com"))
+			self.assertTrue(frappe.has_permission("Background Check Settings", ptype, user="hr.test@example.com"))
+		as_hr = frappe.get_doc("Background Check Settings")
+		frappe.set_user("hr.test@example.com")
+		self.assertFalse(as_hr.has_permlevel_access_to("fetch_respect_robots", permission_type="write"))
+		frappe.set_user("Administrator")
 
 		admin_doc = frappe.get_doc("Background Check Settings")
 		self.assertTrue(admin_doc.has_permlevel_access_to("fetch_respect_robots", permission_type="write"))
@@ -181,8 +186,8 @@ class TestBackgroundCheckSettings(FrappeTestCase):
 		"""3c: Uji tombol Test Fetch - hak akses dan validasi input."""
 		from sentra_ats.sigi_ats.doctype.background_check_settings.background_check_settings import test_fetch
 
-		# 1. Non-System Manager ditolak
-		frappe.set_user("hr.test@example.com")
+		# 1. Selain System Manager dan HR Manager ditolak
+		frappe.set_user("Guest")
 		with self.assertRaises(frappe.PermissionError):
 			test_fetch("https://example.com/user", consent_acknowledged=1)
 

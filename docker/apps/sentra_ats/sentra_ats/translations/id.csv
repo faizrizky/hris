@@ -5878,3 +5878,13 @@ Approve this WFH request?,Setujui pengajuan WFH ini?,
 High Risk,Risiko Tinggi,
 Medium Risk,Risiko Sedang,
 Low Risk,Risiko Rendah,
+Platform and username must not contain quotes or angle brackets.,Platform dan nama pengguna tidak boleh berisi tanda kutip atau tanda kurung sudut.
+You are not permitted to access this resource.,Anda tidak diizinkan mengakses data ini.
+Password,Kata Sandi
+"A transfer can only change the Department, Designation or Branch.","Mutasi hanya dapat mengubah Departemen, Jabatan, atau Cabang."
+"This job opening has no screening template, so uploaded CVs cannot be scored. Choose one under Screening Criteria.","Lowongan ini belum punya template penyaringan, sehingga CV yang diunggah tidak bisa dinilai. Pilih satu di Kriteria Penyaringan."
+Cancelled because the employee left on {0}.,Dibatalkan karena karyawan sudah keluar pada {0}.
+Leave cannot start after the employee's last working day ({0}).,Cuti tidak boleh dimulai setelah hari kerja terakhir karyawan ({0}).
+"The CV could not be screened. Check that the file is a readable PDF or Word document, then screen again.","CV tidak bisa disaring. Pastikan berkasnya PDF atau dokumen Word yang dapat dibaca, lalu saring lagi."
+Asset,Aset
+Asset Name,Nama Aset

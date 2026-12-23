@@ -308,19 +308,10 @@ def test_guard_d_render_bilingual_behavior():
 def test_guard_e_migrate_select_patch_idempotent():
 	from sentra_ats.patches.v1_0 import migrate_select_to_english
 
-	has_db = False
 	try:
 		import frappe
-		if getattr(frappe.local, "db", None) is not None:
-			has_db = True
-		else:
-			bench_sites = "/home/frappe/frappe-bench/sites"
-			if os.path.exists(bench_sites):
-				os.chdir(bench_sites)
-				frappe.init(site="hris.localhost")
-				frappe.connect()
-				has_db = getattr(frappe.local, "db", None) is not None
-	except Exception:
+		has_db = bool(getattr(frappe.local, "db", None))
+	except ImportError:
 		has_db = False
 
 	if has_db:
@@ -332,7 +323,8 @@ def test_guard_e_migrate_select_patch_idempotent():
 		from unittest.mock import MagicMock, patch
 
 		mock_db = MagicMock()
-		with patch.object(frappe, "db", mock_db):
+		mock_db.exists.return_value = False  # the Settings step needs a real site
+		with patch.dict(frappe.__dict__, {"db": mock_db}):  # frappe.db is unbound without a site
 			migrate_select_to_english.execute()
 			call_count_1 = mock_db.sql.call_count
 			assert call_count_1 > 0, "Patch should execute SQL updates"
@@ -480,7 +472,9 @@ def test_guard_h_consent_text_version_auto_increment():
 # Guard (i): Social Media scope & account runner isolation
 # =====================================================================
 
-def test_guard_i_social_media_scope_and_account_runner_isolation():
+def test_guard_i_social_media_scope_and_account_runner_isolation(site):
+	import frappe
+
 	from sentra_ats.bgc.runner import is_social_account
 
 	# 1. Social platforms detection based on requires_social_consent

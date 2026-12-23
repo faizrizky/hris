@@ -13,6 +13,8 @@ from sentra_ats.tasks import daily_retention_purge
 
 class TestBackgroundCheckPhase7(FrappeTestCase):
 	def setUp(self):
+		from sentra_ats.tests import reset_background_checks
+		reset_background_checks()
 		if not frappe.db.exists("Job Applicant Source", "Website"):
 			frappe.get_doc({"doctype": "Job Applicant Source", "source_name": "Website"}).insert(ignore_permissions=True)
 

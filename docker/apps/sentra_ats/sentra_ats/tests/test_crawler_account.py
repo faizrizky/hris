@@ -84,10 +84,10 @@ class TestCrawlerAccount(FrappeTestCase):
 		self.assertTrue(frappe.has_permission("Background Check Crawler Account", "read"))
 		self.assertTrue(frappe.has_permission("Background Check Crawler Account", "write"))
 
-		# HR Manager cannot read or write
+		# HR Manager runs ATS with the administrator's rights (sentra_ats.lock)
 		frappe.set_user(hr_user)
-		self.assertFalse(frappe.has_permission("Background Check Crawler Account", "read"))
-		self.assertFalse(frappe.has_permission("Background Check Crawler Account", "write"))
+		self.assertTrue(frappe.has_permission("Background Check Crawler Account", "read"))
+		self.assertTrue(frappe.has_permission("Background Check Crawler Account", "write"))
 
 		# BGC Officer cannot read or write
 		frappe.set_user(bgc_user)

@@ -52,7 +52,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      SITE: falah.localhost
+      SITE: ats-test.localhost # tes backend menolak site lain
+      SITE_NAME: ats-test.localhost
     defaults:
       run:
         working-directory: docker
@@ -79,6 +80,11 @@ jobs:
         run: |
           docker compose exec -T backend bench --site "$SITE" set-config allow_tests true
           docker compose exec -T backend bench --site "$SITE" run-tests --app sentra_ats
+          # Tes pytest; satu di antaranya membaca halaman cek CV dari sumbernya, yang tidak ikut ke image.
+          docker compose exec -T backend mkdir -p /home/frappe/frappe-bench/login-web/src/app/check-resume
+          docker compose cp login-web/src/app/check-resume/page.tsx backend:/home/frappe/frappe-bench/login-web/src/app/check-resume/page.tsx
+          docker compose exec -T -w /home/frappe/frappe-bench/sites -e ATS_TEST_SITE="$SITE" backend \
+            ../env/bin/python -m pytest -q -p no:cacheprovider -rs ../apps/sentra_ats/sentra_ats
       - name: Uji end-to-end (header, izin, Schemathesis, k6, axe, Lighthouse)
         run: |
           export CHROMEDRIVER="$CHROMEWEBDRIVER/chromedriver"

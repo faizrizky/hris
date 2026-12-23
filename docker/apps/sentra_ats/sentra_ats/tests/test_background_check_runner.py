@@ -10,6 +10,8 @@ from sentra_ats.bgc.runner import run_all_sources
 
 class TestBackgroundCheckRunner(FrappeTestCase):
 	def setUp(self):
+		from sentra_ats.tests import reset_background_checks
+		reset_background_checks()
 		if not frappe.db.exists("Job Applicant Source", "Website"):
 			frappe.get_doc({"doctype": "Job Applicant Source", "source_name": "Website"}).insert(ignore_permissions=True)
 
@@ -72,6 +74,15 @@ class TestBackgroundCheckRunner(FrappeTestCase):
 		Semua tab menghasilkan temuan yang sesuai spesifikasi,
 		permohonan perdata ber-severity Info, tingkat risiko otomatis Rendah, dan ringkasan terbentuk.
 		"""
+		# Other tests commit their settings, so say what this one needs.
+		frappe.set_user("Administrator")
+		settings = frappe.get_doc("Background Check Settings")
+		settings.mock_provider = 1
+		from sentra_ats.bgc.fetch import DEFAULT_BLOCKED_DOMAINS
+		settings.fetch_blocked_domains = "\n".join(DEFAULT_BLOCKED_DOMAINS)
+		settings.save()
+		frappe.set_user(self.hr_user)
+
 		res = initiate_background_check(self.applicant.name)
 		bgc_name = res["name"]
 		token = res["token"]
@@ -134,9 +145,9 @@ class TestBackgroundCheckRunner(FrappeTestCase):
 		self.assertTrue(bgc.summary_auto)
 		self.assertIn("Ronald Richard", bgc.summary_auto)
 		self.assertIn("UI/UX Designer", bgc.summary_auto)
-		self.assertIn("achievement", bgc.summary_auto.lower())
+		self.assertIn("prestasi", bgc.summary_auto.lower())  # ringkasan memakai bahasa kandidat (id)
 		# Perkara Info tidak masuk hitungan risiko
-		self.assertIn("case record", bgc.summary_auto.lower())
+		self.assertIn("catatan perkara", bgc.summary_auto.lower())
 
 	def test_runner_live_mode_with_mocked_network(self):
 		"""Pengujian runner saat mock_provider = 0:
@@ -154,8 +165,8 @@ class TestBackgroundCheckRunner(FrappeTestCase):
 		# 1. Pastikan mock_provider = 0 di Settings
 		settings = frappe.get_doc("Background Check Settings")
 		old_mock = settings.mock_provider
-		settings.mock_provider = 0
-		settings.save()
+		# Written directly: HR Manager cannot save the permlevel 1 fields a fresh site's defaults would need.
+		frappe.db.set_single_value("Background Check Settings", "mock_provider", 0)
 
 		try:
 			res = initiate_background_check(self.applicant.name)
@@ -259,8 +270,8 @@ class TestBackgroundCheckRunner(FrappeTestCase):
 
 		finally:
 			settings.reload()
-			settings.mock_provider = old_mock
-			settings.save()
+			from sentra_ats.tests import restore_settings
+			restore_settings(mock_provider=old_mock)
 
 	def test_runner_live_mode_fails_closed_when_redis_unavailable(self):
 		"""Pengujian fail-closed: pada mode live tanpa Redis, runner menandai sumber Failed dengan error_template 'Redis not available'."""
@@ -272,8 +283,8 @@ class TestBackgroundCheckRunner(FrappeTestCase):
 
 		settings = frappe.get_single("Background Check Settings")
 		old_mock = settings.mock_provider
-		settings.mock_provider = 0
-		settings.save()
+		# Written directly: HR Manager cannot save the permlevel 1 fields a fresh site's defaults would need.
+		frappe.db.set_single_value("Background Check Settings", "mock_provider", 0)
 
 		try:
 			# Simulasikan Redis tidak tersedia pada mode live
@@ -293,6 +304,6 @@ class TestBackgroundCheckRunner(FrappeTestCase):
 					self.assertEqual(sr.error_params, "{}")
 		finally:
 			settings.reload()
-			settings.mock_provider = old_mock
-			settings.save()
+			from sentra_ats.tests import restore_settings
+			restore_settings(mock_provider=old_mock)
 

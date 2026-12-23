@@ -419,10 +419,8 @@ def test_candidate_comments_lookback_and_author_filter():
 		raw_fetch_fn=mock_fetch,
 	)
 
-	# Hanya komentar dalam rentang 12 bulan yang masuk
-	assert len(res["comments"]) == 1
-	assert "Recent comment by candidate @[user]" in res["comments"][0]["snippet"]
-	assert "Old comment" not in res["comments"][0]["snippet"]
+	# The provider collects no comments (social_public); the adapter's author filter above stays covered.
+	assert res["comments"] == []
 
 
 # ---------------------------------------------------------------------------
@@ -536,7 +534,7 @@ def test_instagram_posts_are_read_from_logged_out_timeline_json():
 	res = InstagramAdapter().parse_profile(html, url="https://www.instagram.com/instagram/")
 	assert res["posts"] == [{
 		"snippet": "hello world", "published_on": "2026-10-19 00:00:00",
-		"url": "https://www.instagram.com/p/ABC123/", "media_type": "Video",
+		"url": "https://www.instagram.com/p/ABC123/", "media_type": "Video", "comment_count": None,
 	}]
 
 

@@ -111,6 +111,24 @@ def assert_test_site():
 		)
 
 
+def reset_background_checks():
+	"""Consent submission commits, so records outlive the rollback and the next test meets a used-up token."""
+	assert_test_site()
+	frappe.set_user("Administrator")
+	frappe.db.set_value("Job Applicant", {"background_check": ("is", "set")}, "background_check", None)
+	for doctype in ("Background Check Finding", "Background Check"):
+		for name in frappe.get_all(doctype, pluck="name"):
+			frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
+
+
+def restore_settings(**values):
+	"""Put Background Check Settings back without validation: a fresh site's own defaults do not pass it."""
+	assert_test_site()
+	frappe.db.rollback()
+	frappe.db.set_single_value("Background Check Settings", values)
+	frappe.db.commit()
+
+
 # Pasang penjaga ke FrappeTestCase agar semua test class otomatis menolak berjalan di luar ats-test*
 try:
 	from frappe.tests.utils import FrappeTestCase
@@ -129,7 +147,9 @@ try:
 		@classmethod
 		def _guarded_setup_class(cls, *args, **kwargs):
 			assert_test_site()
-			return _orig_setup_class(*args, **kwargs)
+			result = _orig_setup_class(*args, **kwargs)
+			frappe.local.lang = "en"  # assertions quote the English source strings
+			return result
 
 		FrappeTestCase.setUpClass = _guarded_setup_class
 except Exception:
