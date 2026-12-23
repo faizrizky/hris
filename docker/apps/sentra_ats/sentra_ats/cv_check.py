@@ -5,7 +5,6 @@
 a CV) and see the score on the same page once the queue has scored it. The candidate also lands in the opening's applicant
 list, like a candidate from the careers page. Guests are never trusted: every field and the file are checked here."""
 
-from __future__ import annotations
 
 import json
 import os

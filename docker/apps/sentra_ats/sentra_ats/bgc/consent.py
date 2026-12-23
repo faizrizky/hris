@@ -6,7 +6,6 @@ Sesuai kepatuhan UU PDP: tautan bertoken sekali pakai yang kedaluwarsa,
 pencatatan versi teks, IP, waktu, centang per sumber, dan penarikan persetujuan.
 """
 
-from __future__ import annotations
 
 import json
 import re
