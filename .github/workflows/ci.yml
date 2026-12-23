@@ -1,0 +1,89 @@
+name: CI HRIS
+
+# Tiap push: pemindaian keamanan, lalu stack ERPNext sementara (site baru + sentra_ats) untuk tes backend
+# dan uji end-to-end. Hanya backend dan halaman web; aplikasi mobile tidak dicek di sini.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: TruffleHog (rahasia yang masih hidup di riwayat git)
+        run: docker run --rm -v "$PWD:/repo" trufflesecurity/trufflehog:3.100.1@sha256:9c7a8325d43a4af2960d3f21d61a08981d8a1bf0542e007efa2e47097e386452 git file:///repo --results=verified --fail --no-update
+      - name: Semgrep
+        run: |
+          pipx install semgrep==1.188.0
+          semgrep scan --error --metrics=off --config p/python --config p/javascript --config p/typescript \
+            --config p/secrets --config p/github-actions --config p/dockerfile --exclude public/login --exclude login.html --exclude check_resume.html docker
+      - name: Trivy (paket rentan HIGH/CRITICAL yang sudah ada tambalannya)
+        run: >-
+          docker run --rm -v "$PWD:/src" aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 fs --scanners vuln
+          --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src/docker
+
+  login-web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docker/login-web
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: docker/login-web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SITE: falah.localhost
+    defaults:
+      run:
+        working-directory: docker
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - name: Bangun image (ERPNext + HRMS + sentra_ats)
+        run: |
+          ./build-image.sh
+          ./build-ats-image.sh ci
+          echo "CUSTOM_TAG=16-ats-ci" >> "$GITHUB_ENV"
+      - name: Nyalakan stack dan buat site
+        run: |
+          docker compose up -d db redis-cache redis-queue configurator create-site
+          test "$(docker compose wait create-site)" = 0 || { docker compose logs create-site; exit 1; }
+          docker compose up -d backend websocket frontend queue-short
+          timeout 120 bash -c 'until curl -sf http://127.0.0.1:8080/api/method/ping >/dev/null; do sleep 3; done'
+          docker compose exec -T backend bench --site "$SITE" install-app sentra_ats
+          docker compose exec -T backend bench --site "$SITE" migrate
+      - name: Tes backend
+        run: |
+          docker compose exec -T backend bench --site "$SITE" set-config allow_tests true
+          docker compose exec -T backend bench --site "$SITE" run-tests --app sentra_ats
+      - name: Uji end-to-end (header, izin, Schemathesis, k6, axe, Lighthouse)
+        run: |
+          export CHROMEDRIVER="$CHROMEWEBDRIVER/chromedriver"
+          export K6_CMD="docker run --rm -i --network host grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276"
+          ./ci/e2e.sh http://127.0.0.1:8080
+      - name: Log bila gagal
+        if: failure()
+        run: docker compose logs --tail 100 backend frontend

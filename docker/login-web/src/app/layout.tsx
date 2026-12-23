@@ -8,6 +8,7 @@ const brand = Nunito({ variable: "--font-brand", subsets: ["latin"], weight: ["7
 
 export const metadata: Metadata = {
   title: "Sigi | Login",
+  description: "Masuk ke Sigi untuk absensi, cuti, gaji, dan rekrutmen.",
   icons: { icon: "/assets/sentra_ats/images/favicon.png" },
 };
 

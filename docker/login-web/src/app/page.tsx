@@ -267,7 +267,7 @@ export default function LoginPage() {
         <section className="lp-card w-full max-w-[28rem] rounded-[1.375rem] bg-white px-6 py-8 shadow-[0_24px_60px_-28px_rgb(20_70_150/0.35)] sm:px-10">
           <div className="text-center">
             <Brand className="lp-card-logo justify-center gap-3 [&_img]:h-14 [&_span]:text-[2.4rem]" />
-            <h2 className="lp-welcome mt-5 text-[1.75rem] leading-tight font-bold tracking-tight">{t.welcome}</h2>
+            <h1 className="lp-welcome mt-5 text-[1.75rem] leading-tight font-bold tracking-tight">{t.welcome}</h1>
             <p className="lp-hint mt-2 text-base text-balance text-[#5b6b84]">
               {tenant && step !== "company" ? (
                 <>

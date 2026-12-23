@@ -1,0 +1,178 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "sigi-public",
+  "version": "1"
+ },
+ "paths": {
+  "/api/method/hris_get_app_update": {
+   "get": {
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/method/hris_get_langganan": {
+   "get": {
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/method/sentra_ats.web.job_opening_title": {
+   "get": {
+    "parameters": [
+     {
+      "name": "filters",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 200
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/method/sentra_ats.cv_check.config": {
+   "post": {
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "job": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "lang": {
+          "type": "string",
+          "maxLength": 200
+         }
+        },
+        "required": []
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/method/sentra_ats.cv_check.status": {
+   "post": {
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "lang": {
+          "type": "string",
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "token"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/method/sentra_ats.exit_questionnaire.submit": {
+   "post": {
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "reason": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "recommend": {
+          "type": "string",
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "token"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/method/sentra_ats.bgc.consent.submit_candidate_consent": {
+   "post": {
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "granted_sources": {},
+         "accounts": {}
+        },
+        "required": [
+         "token",
+         "granted_sources"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  }
+ }
+}

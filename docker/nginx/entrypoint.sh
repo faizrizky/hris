@@ -8,4 +8,8 @@ envsubst '${DEFAULT_SITE}' < /templates/hris/site-map.conf.template > /etc/nginx
 sed '/^nginx -g/d' /usr/local/bin/nginx-entrypoint.sh | bash
 sed -i 's|proxy_set_header Origin .*;|proxy_set_header Origin $hris_socket_origin;|' /etc/nginx/conf.d/frappe.conf
 grep -q 'proxy_set_header Origin $hris_socket_origin;' /etc/nginx/conf.d/frappe.conf
+# Berkas halaman login bernama sesuai isinya, jadi boleh disimpan browser setahun. Dipakai `expires`, bukan
+# add_header: add_header di dalam location membuang header keamanan yang diwarisi.
+sed -i '0,/location \/assets {/s||location /assets/sentra_ats/login/_next/static/ { expires 1y; try_files $uri =404; }\n\tlocation /assets {|' /etc/nginx/conf.d/frappe.conf
+grep -q 'login/_next/static/ { expires 1y;' /etc/nginx/conf.d/frappe.conf
 exec nginx -g 'daemon off;'

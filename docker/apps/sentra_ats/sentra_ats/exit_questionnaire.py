@@ -54,7 +54,7 @@ def create_link(interview: str):
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=30, seconds=600)
-def submit(token: str, reason: str = "", liked: str = "", improve: str = "", recommend: str = ""):
+def submit(token: str = "", reason: str = "", liked: str = "", improve: str = "", recommend: str = ""):
 	row = find(token)
 	if problem(row, now_datetime()):
 		frappe.throw(_("This link is invalid, expired or already used. Please contact the HR team."))

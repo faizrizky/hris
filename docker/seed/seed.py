@@ -2001,6 +2001,10 @@ if ronald_app:
                 update_modified=False,
             )
 
+# Hak karyawan (create/delete/field) ditetapkan sentra_ats; diulang di sini karena seed bisa jalan sesudah migrate.
+if "sentra_ats" in frappe.get_installed_apps():
+    from sentra_ats.employee_rights import setup_employee_rights
+    setup_employee_rights()
 frappe.db.commit()
 log("seed Sigi ATS & Background Check selesai")
 log("selesai")

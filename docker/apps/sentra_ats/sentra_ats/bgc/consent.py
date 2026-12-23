@@ -9,6 +9,7 @@ pencatatan versi teks, IP, waktu, centang per sumber, dan penarikan persetujuan.
 from __future__ import annotations
 
 import json
+import re
 import secrets
 from typing import Any
 
@@ -172,12 +173,11 @@ def parse_qs_first(query: str, key: str) -> str | None:
 	return vals[0] if vals else None
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True, methods=["POST"])
 def submit_candidate_consent(
-	token: str,
-	granted_sources: list[str] | str,
+	token: str = "",
+	granted_sources: list[str] | str = "[]",
 	accounts: list[dict[str, Any]] | str | None = None,
-	skck_file: str | None = None,
 	consent_language: str | None = None,
 ) -> dict[str, Any]:
 	"""Endpoint receiving consent submission from candidate Web Form."""
@@ -233,6 +233,8 @@ def submit_candidate_consent(
 			user = acc.get("username")
 			if not plat or not user:
 				continue
+			if re.search(r"[<>\"'`]", f"{plat}{user}"):
+				frappe.throw(_("Platform and username must not contain quotes or angle brackets."))
 			if plat in ("Instagram", "TikTok", "Facebook", "LinkedIn", "Threads"):
 				user = normalize_username(plat, user)
 				acc["username"] = user
@@ -273,11 +275,6 @@ def submit_candidate_consent(
 			acc.social_consent = 0
 		retained_accounts.append(acc)
 	bgc.accounts = retained_accounts
-
-	# Optional SKCK file
-	if skck_file:
-		bgc.skck_file = skck_file
-		bgc.skck_status = "Not checked"
 
 	# Get consent text version from Settings
 	settings = frappe.get_single("Background Check Settings")
@@ -378,6 +375,18 @@ def clean_bgc_cache(bgc_doc: Any) -> None:
 		pass
 
 
+def attachment_path(site_path: str, file_url: str) -> str | None:
+	"""Disk path of an uploaded file, or None when the URL points anywhere outside the site's file folders."""
+	import os
+
+	for prefix, folder in (("/files/", "public/files"), ("/private/files/", "private/files")):
+		if file_url.startswith(prefix):
+			root = os.path.realpath(os.path.join(site_path, folder))
+			path = os.path.realpath(os.path.join(root, file_url[len(prefix):]))
+			return path if path.startswith(root + os.sep) else None
+	return None
+
+
 def delete_file_record_and_disk(file_url: str | None) -> None:
 	"""Hapus dokumen File di database dan berkas fisik terkait di disk."""
 	if not file_url:
@@ -392,13 +401,8 @@ def delete_file_record_and_disk(file_url: str | None) -> None:
 		import os
 		site_path = frappe.get_site_path()
 		clean_url = file_url.strip()
-		if clean_url.startswith("/files/"):
-			disk_path = os.path.join(site_path, "public", clean_url.lstrip("/"))
-		elif clean_url.startswith("/private/files/"):
-			disk_path = os.path.join(site_path, clean_url.lstrip("/"))
-		else:
-			disk_path = os.path.join(site_path, "public", "files", os.path.basename(clean_url))
-		if os.path.exists(disk_path):
+		disk_path = attachment_path(site_path, clean_url)
+		if disk_path and os.path.exists(disk_path):
 			os.remove(disk_path)
 	except Exception:
 		pass

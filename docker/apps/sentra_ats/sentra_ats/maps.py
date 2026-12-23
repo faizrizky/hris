@@ -13,7 +13,7 @@ PATTERNS = (
 	r"@(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)",
 	r"[?&](?:q|ll|query|destination)=(-?\d{1,3}\.\d+)(?:,|%2C)\s*(-?\d{1,3}\.\d+)",
 )
-HOSTS = re.compile(r"^((www|maps)\.)?google\.[a-z.]+$|^(maps\.app\.)?goo\.gl$|^g\.co$")
+HOSTS = re.compile(r"^((www|maps)\.)?google\.(com(\.[a-z]{2})?|co\.[a-z]{2}|[a-z]{2})$|^(maps\.app\.)?goo\.gl$|^g\.co$")
 
 
 def parse(link):

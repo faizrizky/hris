@@ -304,7 +304,7 @@ def submit() -> dict[str, Any]:
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=POLLS_PER_10_MIN, seconds=600, methods=["POST"])
-def status(token: str, lang: str = "id") -> dict[str, Any]:
+def status(token: str = "", lang: str = "id") -> dict[str, Any]:
 	"""Progress, then the result. Only the browser that sent the CV holds the token, so nobody else's result is reachable."""
 	frappe.local.lang = lang if lang in ("id", "en") else "id"
 	applicant = frappe.cache.get_value(f"cvcheck:{token}") if token and len(token) < 80 else None

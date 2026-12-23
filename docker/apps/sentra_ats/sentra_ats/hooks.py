@@ -58,7 +58,8 @@ app_logo_url = "/assets/sentra_ats/images/logo.png"
 def _asset(path):
 	"""Asset URL with a content hash: the files keep their names and are served without cache headers."""
 	with open(os.path.join(os.path.dirname(__file__), "public", path), "rb") as f:
-		return f"/assets/sentra_ats/{path}?v={hashlib.md5(f.read()).hexdigest()[:8]}"
+		# cache busting, not security
+		return f"/assets/sentra_ats/{path}?v={hashlib.md5(f.read()).hexdigest()[:8]}"  # nosemgrep
 
 
 app_include_css = [

@@ -899,6 +899,9 @@ def after_migrate():
 	setup_site_wide_rules()
 	setup_branding()
 	open_all_for_hr_managers()
+	from sentra_ats.employee_rights import lock_self_approval, setup_employee_rights
+	setup_employee_rights()
+	lock_self_approval()
 	apply_module_lock()  # last: it must see the permissions set up above
 
 

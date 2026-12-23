@@ -31,7 +31,7 @@ def website_context(context):
 
 
 @frappe.whitelist(allow_guest=True)
-def job_opening_title(filters: str, **kwargs):
+def job_opening_title(filters: str = "", **kwargs):
 	"""Title of a published Job Opening, and nothing else, for the guest application form."""
 	title = frappe.db.get_value("Job Opening", {"name": filters, "publish": 1}, "job_title")
 	return {"job_title": title} if title else None
