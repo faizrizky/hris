@@ -1,6 +1,6 @@
 from pathlib import Path
+
 from sentra_ats.bgc.consent import attachment_path
-from pathlib import Path
 from sentra_ats.maps import google_host
 
 

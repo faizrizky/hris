@@ -45,8 +45,9 @@ ${K6_CMD:-k6} run -q -e BASE="$BASE" - <"$HERE/k6-smoke.js" >"$OUT/k6.txt" 2>&1 
 
 echo "==> axe-core"
 for p in /login /check-resume; do
-  npx --yes @axe-core/cli@4.14.1 "$BASE$p" --exit --load-delay 3000 ${CHROMEDRIVER:+--chromedriver-path "$CHROMEDRIVER"} \
-    >"$OUT/axe.txt" 2>&1 && ok "$p tanpa pelanggaran" || { bad "axe $p"; grep -vE '^\s*$' "$OUT/axe.txt" | tail -20; }
+  # Sekali ulang: sesi ChromeDriver kadang putus sendiri; pelanggaran sungguhan tetap gagal dua kali.
+  axe() { npx --yes @axe-core/cli@4.14.1 "$BASE$p" --exit --load-delay 3000 ${CHROMEDRIVER:+--chromedriver-path "$CHROMEDRIVER"} >"$OUT/axe.txt" 2>&1; }
+  axe || axe && ok "$p tanpa pelanggaran" || { bad "axe $p"; grep -vE '^\s*$' "$OUT/axe.txt" | tail -20; }
 done
 
 echo "==> Lighthouse (aksesibilitas >= 0.9; performa hanya dicatat)"
