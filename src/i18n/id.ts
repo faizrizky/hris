@@ -352,6 +352,7 @@ export const id = {
   "ab.izinN": "Izin ({n})",
   "ab.rekap": "Rekap bulanan",
   "ab.pilihBulan": "Pilih bulan",
+  "ab.kosongBulan": "Belum ada data absensi",
   "ab.alpha": "Alpha",
   "kor.Forgot check-in": "Lupa absen masuk",
   "kor.Forgot check-out": "Lupa absen keluar",
@@ -612,7 +613,6 @@ export const id = {
   "pd.tanggungan": "Tanggungan",
   "pd.nonTanggungan": "Non-tanggungan",
   "pd.nKontak": "{n} kontak",
-  "pd.tambahKontak": "Tambah kontak darurat",
   "doc.judul": "Dokumen Digital",
   "doc.unggah": "Unggah",
   "doc.total": "Total dokumen",
@@ -810,8 +810,7 @@ export const id = {
   "pe.keluargaTidakLengkap":
     "Isi nama setiap anggota keluarga, atau hapus barisnya",
   "pd.umur": "{n} th",
-  "pd.keluargaKosong": "Belum ada anggota keluarga. Tambahkan lewat Ubah Data.",
-  "pd.tambahKeluarga": "Tambah anggota keluarga",
+  "pd.keluargaKosong": "Belum ada anggota keluarga.",
   "pc.judulEdit": "Ajukan Perubahan Data",
   "pc.ajukan": "Ajukan Perubahan",
   "pc.catatanHr":
@@ -1114,8 +1113,8 @@ export const id = {
   "login.sesiJudul": "Sesi berakhir",
   "login.sesiPesan":
     "Perangkat ini sudah keluar dari akunmu. Penyebabnya bisa sesi habis, kamu login di perangkat lain, atau perangkat ini dikeluarkan lewat Keamanan. Masuk lagi untuk melanjutkan.",
-  "hm.aWajah": "Verifikasi wajah",
-  "fr.judul": "Verifikasi wajah",
+  "hm.aWajah": "Verifikasi Wajah",
+  "fr.judul": "Verifikasi Wajah",
   "fr.sub": "Pendaftaran wajah yang menunggu ditinjau",
   "fr.kosongJudul": "Tidak ada yang menunggu",
   "fr.kosongIsi": "Pendaftaran wajah baru dari karyawan muncul di sini.",
@@ -1340,7 +1339,7 @@ export const id = {
   "tur.a.lokasi.j": "Cek lokasi",
   "tur.a.lokasi":
     "Nyalakan GPS dan izinkan akses lokasi. Untuk Clock In kamu harus berada di dalam radius kantor, kecuali pada hari WFH. Clock Out bebas di mana saja.",
-  "tur.a.wajah.j": "Verifikasi wajah",
+  "tur.a.wajah.j": "Verifikasi Wajah",
   "tur.a.wajah":
     "Setelah lokasi sesuai, hadapkan wajah ke kamera di tempat terang. Lepas masker dan kacamata gelap, lalu ikuti petunjuk kedip atau toleh.",
   "tur.a.tombol.j": "Tombol lanjut",

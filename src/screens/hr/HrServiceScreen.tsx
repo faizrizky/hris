@@ -208,7 +208,10 @@ function Field({
             accessibilityLabel={label}
             onPress={() => setIsPickingChoice(true)}
           >
-            <Text style={value ? styles.inputText : styles.muted}>
+            <Text
+              style={[value ? styles.inputText : styles.muted, { flex: 1 }]}
+              numberOfLines={1}
+            >
               {field.choices.find((ch) => ch.value === value)?.label ??
                 t("hs.pickChoice")}
             </Text>

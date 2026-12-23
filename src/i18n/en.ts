@@ -344,6 +344,7 @@ export const en: Record<TranslationKey, string> = {
   "ab.izinN": "Leave ({n})",
   "ab.rekap": "Monthly summary",
   "ab.pilihBulan": "Choose a month",
+  "ab.kosongBulan": "No attendance records",
   "ab.alpha": "Absent",
   "kor.Forgot check-in": "Forgot check-in",
   "kor.Forgot check-out": "Forgot check-out",
@@ -605,7 +606,6 @@ export const en: Record<TranslationKey, string> = {
   "pd.tanggungan": "Dependent",
   "pd.nonTanggungan": "Not a dependent",
   "pd.nKontak": "{n} contacts",
-  "pd.tambahKontak": "Add emergency contact",
   "doc.judul": "Digital Documents",
   "doc.unggah": "Upload",
   "doc.total": "Total documents",
@@ -804,8 +804,7 @@ export const en: Record<TranslationKey, string> = {
   "pe.keluargaTidakLengkap":
     "Enter a name for every family member, or remove the row",
   "pd.umur": "{n} y/o",
-  "pd.keluargaKosong": "No family members yet. Add them from Edit Data.",
-  "pd.tambahKeluarga": "Add family member",
+  "pd.keluargaKosong": "No family members yet.",
   "pc.judulEdit": "Request a Data Change",
   "pc.ajukan": "Request Change",
   "pc.catatanHr":
@@ -1111,8 +1110,8 @@ export const en: Record<TranslationKey, string> = {
   "login.sesiJudul": "Session ended",
   "login.sesiPesan":
     "This device has been signed out of your account. The session may have expired, you signed in on another device, or this device was signed out from Security. Sign in again to continue.",
-  "hm.aWajah": "Face verification",
-  "fr.judul": "Face verification",
+  "hm.aWajah": "Face Verification",
+  "fr.judul": "Face Verification",
   "fr.sub": "Face registrations waiting for review",
   "fr.kosongJudul": "Nothing waiting",
   "fr.kosongIsi": "New face registrations from employees appear here.",
@@ -1338,7 +1337,7 @@ export const en: Record<TranslationKey, string> = {
   "tur.a.lokasi.j": "Location check",
   "tur.a.lokasi":
     "Turn on GPS and allow location access. To clock in you must be inside the office radius, except on WFH days. You can clock out anywhere.",
-  "tur.a.wajah.j": "Face verification",
+  "tur.a.wajah.j": "Face Verification",
   "tur.a.wajah":
     "Once the location is accepted, face the camera in good light. Remove masks and dark glasses, then follow the blink or turn prompts.",
   "tur.a.tombol.j": "Continue button",

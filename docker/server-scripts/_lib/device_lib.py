@@ -18,7 +18,12 @@ def dv_resolve(emp_name, emp_label, device_id, dev_name, platform):
                           fields=["name", "device_id", "status"], limit_page_length=50)
     for r in rows:
         if r.device_id == device_id:
-            frappe.db.set_value("Registered Device", r.name, "last_seen", frappe.utils.now_datetime())
+            # Permintaan berbarengan menulis baris yang sama dan MariaDB menolak yang belakangan (error 1020).
+            # last_seen hanya informasi; pemanggil belum menulis apa pun, jadi rollback aman.
+            try:
+                frappe.db.set_value("Registered Device", r.name, "last_seen", frappe.utils.now_datetime())
+            except Exception:
+                frappe.db.rollback()
             return r.status
     first = not [r for r in rows if r.status != "Rejected"]
     d = frappe.get_doc({"doctype": "Registered Device", "employee": emp_name, "device_id": device_id,

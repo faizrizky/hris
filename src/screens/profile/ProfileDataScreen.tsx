@@ -6,7 +6,6 @@ import { IconBox } from "@/components/IconBox";
 import type { ScreenProps } from "@/navigation/types";
 import {
   Image,
-  KeyboardAvoidingView,
   Linking,
   Pressable,
   StyleSheet,
@@ -31,7 +30,6 @@ import { ChangeSummary } from "@/screens/profile/ChangeSummary";
 import { translateServerLabel } from "@/i18n/serverLabels";
 import { goBackAnimated } from "@/navigation/navigationBack";
 import { useProfileData } from "@/hooks/useProfileData";
-import { AddPeople } from "./AddPeople";
 
 export function ProfileDataScreen({ navigation }: ScreenProps) {
   const {
@@ -146,19 +144,18 @@ export function ProfileDataScreen({ navigation }: ScreenProps) {
       ...k,
       relation: translateServerLabel("relation", k.relation),
     })),
-  ];
+    // Kontak utama yang belum diisi HR datang sebagai "—": jangan dihitung.
+  ].filter((k) => k.name && k.name !== "—");
 
   return (
     <View style={styles.container}>
       <Arcs />
       {header}
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView
           refreshControl={refreshControl}
           contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-        >
+          >
           <TourTarget id="p.fotoCard">
             <View style={[styles.card, styles.photoCard]}>
               {photoUri ? (
@@ -343,8 +340,7 @@ export function ProfileDataScreen({ navigation }: ScreenProps) {
               )}
             </View>
 
-            <AddPeople kind="family" profile={profile} onSaved={load} />
-          </View>
+            </View>
 
           <View style={[styles.card, { marginTop: 12 }]}>
             <View style={styles.cardHead}>
@@ -386,10 +382,8 @@ export function ProfileDataScreen({ navigation }: ScreenProps) {
               ))}
             </View>
 
-            <AddPeople kind="contacts" profile={profile} onSaved={load} />
-          </View>
+            </View>
         </ScrollView>
-      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -660,12 +654,5 @@ const makeStyles = (c: Palette) =>
       justifyContent: "center",
     },
 
-    addBtn: {
-      marginTop: 12,
-      paddingVertical: 11,
-      borderRadius: 12,
-      backgroundColor: c.chip,
-      alignItems: "center",
-    },
     addBtnText: { fontSize: 12, fontWeight: "700", color: c.accent },
   });

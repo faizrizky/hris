@@ -840,7 +840,8 @@ function profileParams(data: EditableProfile) {
   const clean = (x: string) => x.replace(/[|;]/g, " ").trim();
   return {
     phone: data.phone,
-    marital_status: data.maritalStatus,
+    // Kosong tidak dikirim: server menolak "" dan status tidak boleh ditebak.
+    marital_status: data.maritalStatus || undefined,
     personal_email: data.personalEmail,
     address: data.address,
     family: data.family
@@ -943,7 +944,7 @@ function mapProfile(r: ProfileRow): PersonalProfile {
       : (r.gender ?? "—"),
     maritalStatus: MARITAL_STATUSES[r.marital_status ?? ""]
       ? translate(MARITAL_STATUSES[r.marital_status ?? ""]!)
-      : (r.marital_status ?? "—"),
+      : r.marital_status || "—",
     religion: r.religion ?? "—",
     npwpMasked: "—",
     workEmail: r.company_email ?? "—",
@@ -962,7 +963,7 @@ function mapProfile(r: ProfileRow): PersonalProfile {
       phone: r.cell_number ?? "",
       personalEmail: r.personal_email ?? "",
       address: r.current_address ?? "",
-      maritalStatus: r.marital_status ?? "Single",
+      maritalStatus: r.marital_status ?? "",
       family: (r.family ?? []).map((m) => ({
         name: m.member_name,
         relation: m.relation ?? "Other",

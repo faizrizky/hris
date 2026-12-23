@@ -17,6 +17,8 @@ import { Skeleton } from "@/components/Skeleton";
 import { Palette } from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeContext";
 import { ErrorState } from "@/components/ErrorState";
+import { EmptyState } from "@/components/EmptyState";
+import { ICON } from "@/constants/icons";
 import {
   ATTENDANCE_STATUS_LABEL as STATUS_LABEL,
   ATTENDANCE_STATUS_TONE as STATUS_TONE,
@@ -30,7 +32,6 @@ import { PickerSheet } from "@/components/PickerSheet";
 export function AttendanceHistoryScreen({ navigation }: ScreenProps) {
   const {
     history,
-    records,
     month,
     setMonth,
     months,
@@ -193,7 +194,13 @@ export function AttendanceHistoryScreen({ navigation }: ScreenProps) {
                 </View>
               ))}
             </>
-          ) : null
+          ) : (
+            <EmptyState
+              icon={ICON.attendanceRate}
+              height={240}
+              title={t("ab.kosongBulan")}
+            />
+          )
         }
         renderItem={({ item }) => (
           <View style={styles.row}>
