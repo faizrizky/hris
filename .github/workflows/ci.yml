@@ -71,7 +71,7 @@ jobs:
       - name: Nyalakan stack dan buat site
         run: |
           docker compose up -d db redis-cache redis-queue configurator create-site
-          test "$(docker compose wait create-site)" = 0 || { docker compose logs create-site; exit 1; }
+          docker compose wait create-site || { docker compose logs create-site; exit 1; }
           docker compose up -d backend websocket frontend queue-short
           timeout 120 bash -c 'until curl -sf http://127.0.0.1:8080/api/method/ping >/dev/null; do sleep 3; done'
           docker compose exec -T backend bench --site "$SITE" install-app sentra_ats
@@ -85,6 +85,9 @@ jobs:
           docker compose cp login-web/src/app/check-resume/page.tsx backend:/home/frappe/frappe-bench/login-web/src/app/check-resume/page.tsx
           docker compose exec -T -w /home/frappe/frappe-bench/sites -e ATS_TEST_SITE="$SITE" backend \
             ../env/bin/python -m pytest -q -p no:cacheprovider -rs ../apps/sentra_ats/sentra_ats
+      - name: Data contoh dan Server Script
+        # Endpoint publik aplikasi berupa Server Script. Seed penuh karena site baru; sesudah tes supaya tes tetap di site bersih.
+        run: ./seed/seed.sh "$SITE" >/tmp/seed.log 2>&1 || { grep -v '^SEED_API_' /tmp/seed.log | tail -40; exit 1; }
       - name: Uji end-to-end (header, izin, Schemathesis, k6, axe, Lighthouse)
         run: |
           export CHROMEDRIVER="$CHROMEWEBDRIVER/chromedriver"
@@ -92,4 +95,7 @@ jobs:
           ./ci/e2e.sh http://127.0.0.1:8080
       - name: Log bila gagal
         if: failure()
-        run: docker compose logs --tail 100 backend frontend
+        run: |
+          docker compose logs --tail 100 create-site backend frontend
+          # Anotasi terbaca dari halaman run tanpa login, log lengkap tidak.
+          echo "::error::$(docker compose logs --tail 25 create-site backend 2>&1 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
