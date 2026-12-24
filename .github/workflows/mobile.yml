@@ -1,9 +1,8 @@
 name: HRIS Mobile
 
-# Aplikasi React Native (di luar docker/). Tiap push: pemindaian keamanan, typecheck, lint. Di cabang main-mobile,
-# bila semuanya lulus, berhenti menunggu persetujuan (Environment "production-mobile") lalu kirim EAS Update ke HP.
-# APK baru tetap dibuat manual (jatah build terbatas): eas build, lalu scripts/rilis-apk.sh.
-# Branch: main-mobile = prod Sigi. staging-mobile = staging falah; di sini hanya diperiksa, GitHub tidak bisa menjangkau servernya (VPN).
+# Aplikasi React Native (di luar docker/). Tiap push: pemindaian keamanan, typecheck, lint.
+# Branch: main-mobile = prod Sigi, staging-mobile = staging falah. Push tidak pernah merilis: prod dirilis per versi oleh
+# pemilik produk lewat scripts/rilis-prod.sh, yang menolak bila cek di sini belum hijau.
 on:
   push:
     branches-ignore: [main-web, staging-web]
@@ -14,8 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  # Di main-mobile tiap push punya antrean sendiri: run yang menunggu persetujuan tidak menahan atau dibatalkan push berikutnya.
-  group: mobile-${{ github.ref == 'refs/heads/main-mobile' && github.sha || github.ref }}
+  group: mobile-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -48,29 +46,3 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-
-  deploy:
-    needs: [scan, check]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main-mobile'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    environment: production-mobile
-    env:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Cocokkan dengan APK terbaru
-        # Update hanya sampai ke HP bila bagian native-nya sama persis dengan APK yang terpasang.
-        run: |
-          id="$(npx --yes eas-cli build:list --platform android --channel preview --status finished --limit 1 --json --non-interactive | jq -r '.[0].id')"
-          npx --yes eas-cli fingerprint:compare --build-id "$id" --environment preview --non-interactive | tee /tmp/fp.txt
-          grep -q '✅ .* matches ' /tmp/fp.txt || { echo "::error::Ada perubahan native sejak APK terakhir, jadi update tidak akan sampai ke HP. Buat APK baru dulu."; exit 1; }
-      - name: Kirim EAS Update
-        env:
-          PESAN: ${{ github.event.head_commit.message }}
-        run: ./scripts/kirim-update.sh "$(head -n 1 <<<"$PESAN")"
