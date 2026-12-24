@@ -5690,7 +5690,6 @@ Sort,Urutkan
 Only public https:// addresses are allowed.,Hanya alamat https:// publik yang diizinkan.
 Addresses inside the server's own network are not allowed.,Alamat di jaringan internal server tidak diizinkan.
 Invalid profile URL,Tautan profil tidak valid
-The CV could not be screened. Check that the file is a readable PDF or Word document, then screen again.,CV tidak dapat diskrining. Pastikan berkas berupa PDF atau dokumen Word yang dapat dibaca, lalu skrining ulang.
 The CV file is damaged or is not a real PDF or Word document. Please upload it again.,Berkas CV rusak atau bukan PDF atau dokumen Word yang sebenarnya. Silakan unggah ulang.
 Invalid CV file,Berkas CV tidak valid
 Attach the applicant's CV before creating a Resume Screening.,Lampirkan CV pelamar sebelum membuat Resume Screening.
