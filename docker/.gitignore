@@ -6,3 +6,6 @@
 # sudah mengabaikan pola .env, baris ini hanya untuk memperjelas maksud.
 .env
 .credentials.local
+
+# Keluaran uji e2e
+.schemathesis/

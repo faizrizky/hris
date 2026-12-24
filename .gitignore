@@ -6,6 +6,3 @@ web-build/
 .DS_Store
 .env
 graphify-out/
-
-# keluaran uji e2e
-.schemathesis/
