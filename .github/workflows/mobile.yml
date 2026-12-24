@@ -3,11 +3,12 @@ name: HRIS Mobile
 # Aplikasi React Native (di luar docker/). Tiap push: pemindaian keamanan, typecheck, lint. Di cabang main-mobile,
 # bila semuanya lulus, berhenti menunggu persetujuan (Environment "production-mobile") lalu kirim EAS Update ke HP.
 # APK baru tetap dibuat manual (jatah build terbatas): eas build, lalu scripts/rilis-apk.sh.
+# Branch: main-mobile = prod Sigi. staging-mobile = staging falah; di sini hanya diperiksa, GitHub tidak bisa menjangkau servernya (VPN).
 on:
   push:
-    branches-ignore: [main-web]
+    branches-ignore: [main-web, staging-web]
   pull_request:
-    branches-ignore: [main-web]
+    branches-ignore: [main-web, staging-web]
 
 permissions:
   contents: read

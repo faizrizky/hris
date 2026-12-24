@@ -4,11 +4,12 @@ name: HRIS Web
 # sentra_ats) untuk tes backend dan uji end-to-end. Di cabang main-web, bila semuanya lulus, berhenti menunggu
 # persetujuan (Environment "production-web") lalu rilis ke hrms.sigihr.tech.
 # Kembali ke versi lama: buka run lama di Actions, "Re-run" job deploy (database tidak ikut mundur).
+# Branch: main-web = prod Sigi. staging-web = staging falah; di sini hanya diperiksa, GitHub tidak bisa menjangkau servernya (VPN).
 on:
   push:
-    branches-ignore: [main-mobile]
+    branches-ignore: [main-mobile, staging-mobile]
   pull_request:
-    branches-ignore: [main-mobile]
+    branches-ignore: [main-mobile, staging-mobile]
 
 permissions:
   contents: read
