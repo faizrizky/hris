@@ -54,5 +54,9 @@
     "eslint": "^9.0.0",
     "eslint-config-expo": "~57.0.2",
     "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "plist": "^5.0.1",
+    "css-select": "^7.0.0"
   }
 }
