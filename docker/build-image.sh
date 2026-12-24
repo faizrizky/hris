@@ -36,7 +36,10 @@ fi
 
 CUSTOM_IMAGE="${CUSTOM_IMAGE:-hris-erpnext}"
 CUSTOM_TAG="${CUSTOM_TAG:-16}"
-FRAPPE_BRANCH="${FRAPPE_BRANCH:-version-16}"
+# Dipatok ke versi yang sekarang jalan di server. Image Frappe yang lebih baru mengubah nginx dan Socket.IO,
+# jadi naik versi berarti menyesuaikan docker-compose.yml dan nginx/entrypoint.sh, lalu diuji dulu.
+FRAPPE_BRANCH="${FRAPPE_BRANCH:-v16.51.0}"
+FRAPPE_DOCKER_REF="${FRAPPE_DOCKER_REF:-ca1826c21f7fa5c5b0ace69fd2ab297585154a52}"
 CLONE_DIR="$SCRIPT_DIR/.frappe_docker"
 APPS_JSON="$SCRIPT_DIR/apps.json"
 
@@ -68,14 +71,10 @@ fi
 # Containerfile dan berkas pendukungnya (resources/*.sh) hanya ada di repo
 # frappe_docker, jadi repo itu di-clone sebagai konteks build. Isinya tidak
 # perlu disimpan di git repo HRIS; sudah diabaikan lewat .gitignore.
-if [ ! -d "$CLONE_DIR/.git" ]; then
-  echo "==> Meng-clone frappe_docker sebagai konteks build..."
-  git clone --depth 1 https://github.com/frappe/frappe_docker "$CLONE_DIR"
-else
-  echo "==> Memperbarui clone frappe_docker yang sudah ada..."
-  git -C "$CLONE_DIR" fetch --depth 1 origin main
-  git -C "$CLONE_DIR" reset --hard origin/main
-fi
+echo "==> Menyiapkan frappe_docker ($FRAPPE_DOCKER_REF) sebagai konteks build..."
+[ -d "$CLONE_DIR/.git" ] || git clone --depth 1 https://github.com/frappe/frappe_docker "$CLONE_DIR"
+git -C "$CLONE_DIR" fetch --depth 1 origin "$FRAPPE_DOCKER_REF"
+git -C "$CLONE_DIR" reset --hard FETCH_HEAD
 
 # --- Build -----------------------------------------------------------------
 # apps.json dikirim sebagai --secret, bukan --build-arg. Ini anjuran resmi:
