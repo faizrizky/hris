@@ -2,7 +2,7 @@ import { useState, useEffect, useEffectEvent } from "react";
 import { USERNAME_STORAGE_KEY, useLoginPrefill } from "@/hooks/useLoginPrefill";
 import { hrisApi } from "@/services/api";
 import { useSession } from "@/services/session";
-import { describeError } from "@/services/api/http";
+import { ApiError, describeError } from "@/services/api/http";
 import { useT } from "@/i18n";
 import { useConfirm } from "@/components/ConfirmDialog";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -55,9 +55,12 @@ export function useLogin() {
     try {
       const employee = await hrisApi.login(credentials.u, credentials.p);
       setEmployee(employee);
-    } catch {
-      await deleteCredentials(); // password berubah atau sesi tidak valid: aktifkan lagi dengan password
-      setError(t("bio.gagalMasuk"));
+    } catch (e) {
+      // Hapus hanya bila password memang ditolak; sinyal jelek tidak boleh menghapusnya.
+      if (e instanceof ApiError && e.status === 401) {
+        await deleteCredentials();
+        setError(t("bio.gagalMasuk"));
+      } else setError(describeError(e));
     } finally {
       setIsLoading(false);
     }

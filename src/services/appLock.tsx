@@ -9,7 +9,14 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AppState, Pressable, StyleSheet, View } from "react-native";
+import {
+  AppState,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from "react-native";
 import { Text } from "@/components/Text";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -171,7 +178,7 @@ function LockScreen({
   }, []);
 
   const icon = kind === "wajah" ? "scan-outline" : "finger-print-outline";
-  return (
+  const screen = (
     <View
       style={[
         styles.screen,
@@ -195,6 +202,15 @@ function LockScreen({
         <Text style={styles.signOut}>{t("kunci.keluar")}</Text>
       </Pressable>
     </View>
+  );
+  // Android: harus Modal supaya menutupi popup yang masih terbuka. iOS tidak bisa menumpuk
+  // dua Modal dari akar, jadi tetap View biasa.
+  return Platform.OS === "android" ? (
+    <Modal visible statusBarTranslucent onRequestClose={() => {}}>
+      {screen}
+    </Modal>
+  ) : (
+    screen
   );
 }
 
