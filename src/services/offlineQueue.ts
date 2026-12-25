@@ -6,6 +6,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 const KEY = "hris.checkinQueue";
 
 export interface QueueItem {
+  owner?: string; // "site|karyawan" pembuatnya; item lama tanpa owner ikut pengguna yang sedang masuk
   clientId: string; // kunci unik: server tidak membuat check-in dobel
   logType: "IN" | "OUT";
   capturedMs: number; // jam terpercaya saat ditekan (epoch UTC ms); 0 bila tidak
@@ -26,6 +27,22 @@ export interface QueueItem {
 type Listener = (count: number) => void;
 const listeners = new Set<Listener>();
 let cache: QueueItem[] | null = null;
+let owner: string | null = null;
+
+// Antrean milik pengguna lain di HP yang sama tidak boleh terlihat apalagi terkirim.
+const mine = (list: QueueItem[]) =>
+  owner ? list.filter((x) => !x.owner || x.owner === owner) : [];
+
+// Hanya penolakan atas isi data yang permanen. Sesi habis, langganan nonaktif, atau
+// server sibuk dicoba lagi nanti supaya absen yang sah tidak terhapus.
+export const isPermanentRejection = (status: number) =>
+  status === 400 || status === 409 || status === 417;
+
+export async function setQueueOwner(next: string | null): Promise<void> {
+  owner = next;
+  const count = await getQueueCount();
+  listeners.forEach((p) => p(count));
+}
 
 async function readQueue(): Promise<QueueItem[]> {
   if (cache) return cache;
@@ -45,19 +62,19 @@ async function save(list: QueueItem[]): Promise<void> {
   } catch {
     // Tetap ada di memori selama aplikasi hidup.
   }
-  listeners.forEach((p) => p(list.length));
+  listeners.forEach((p) => p(mine(list).length));
 }
 
-export const getQueue = readQueue;
+export const getQueue = async () => mine(await readQueue());
 
 export async function getQueueCount(): Promise<number> {
-  return (await readQueue()).length;
+  return (await getQueue()).length;
 }
 
 export async function antre(item: QueueItem): Promise<void> {
   const list = await readQueue();
   if (list.some((x) => x.clientId === item.clientId)) return;
-  await save([...list, item]);
+  await save([...list, { ...item, owner: owner ?? undefined }]);
 }
 
 export async function removeFromQueue(clientId: string): Promise<void> {
