@@ -7,7 +7,8 @@ import { useLanguage } from "@/i18n";
 import { hrisApi } from "@/services/api";
 import { fetchPushToken } from "@/services/push";
 import { loadAnchor } from "@/services/trustedTime";
-import { getQueueCount } from "@/services/offlineQueue";
+import { getQueueCount, setQueueOwner } from "@/services/offlineQueue";
+import { siteHeaders } from "@/services/api/http";
 
 const QUEUE_SYNC_INTERVAL_MS = 30_000;
 
@@ -31,6 +32,8 @@ export function useSyncOfflineCheckins(employeeId: string | undefined) {
   }, []);
 
   useEffect(() => {
+    const site = siteHeaders()["X-Frappe-Site-Name"] ?? "";
+    void setQueueOwner(employeeId ? `${site}|${employeeId}` : null);
     if (!employeeId) return;
     const syncQueuedCheckins = () => {
       void getQueueCount().then((queuedCount) => {

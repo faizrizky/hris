@@ -67,6 +67,7 @@ import {
   antre,
   removeFromQueue,
   getQueueCount,
+  isPermanentRejection,
 } from "../offlineQueue";
 import {
   translateServerLabel,
@@ -1287,20 +1288,22 @@ async function sendCheckin(
 let isSyncing = false;
 
 // Mengirim antrean berurutan. Berhenti di galat jaringan (coba lagi nanti);
-// item yang ditolak server (4xx) dibuang supaya antrean tidak macet selamanya.
+// item yang isinya ditolak server dibuang supaya antrean tidak macet selamanya.
 async function syncQueue(): Promise<{ sent: number; remaining: number }> {
   if (isSyncing) return { sent: 0, remaining: await getQueueCount() };
   isSyncing = true;
   let isSubmitted = 0;
   try {
     for (const item of [...(await getQueue())]) {
+      // Pengguna bisa keluar/berganti di tengah pengiriman.
+      if (!(await getQueue()).some((x) => x.clientId === item.clientId)) break;
       try {
         await sendItem(item, true);
         await removeFromQueue(item.clientId);
         isSubmitted += 1;
       } catch (e) {
         if (e instanceof ApiError && e.status === 0) break;
-        if (e instanceof ApiError && e.status >= 400 && e.status < 500) {
+        if (e instanceof ApiError && isPermanentRejection(e.status)) {
           await removeFromQueue(item.clientId);
           continue;
         }
@@ -1474,6 +1477,7 @@ export const erpnextApi: HrisApi = {
       );
     }
     await post("/api/method/logout");
+    lastStatus = null; // jangan sampai status absen terbawa ke akun berikutnya
   },
 
   async getDocuments(): Promise<EmployeeDocument[]> {
