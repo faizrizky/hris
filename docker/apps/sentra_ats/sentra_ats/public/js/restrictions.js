@@ -44,6 +44,11 @@
 
 	$(document).on("app_ready", () => document.documentElement.classList.toggle("hris-restricted", restricted()));
 
+	// Yes/No boxes carry no indicator, so they get the information colour (css/dialog_colors.css).
+	$(document).on("shown.bs.modal", () => {
+		if (cur_dialog?.confirm_dialog) cur_dialog.header.find(".indicator").removeClass("hidden").addClass("blue");
+	});
+
 	// Lists start unfiltered and newest first, whatever was saved from an earlier visit (the filter inputs are hidden).
 	const list = frappe.views.ListView.prototype;
 	const setup_defaults = list.setup_defaults;
