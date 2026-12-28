@@ -37,13 +37,17 @@ export function getServerAddress(): string {
   return BASE_URL;
 }
 
+// Tanpa skema: https, kecuali alamat jaringan lokal (kata sandi tidak boleh lewat http di internet).
+const LOCAL_HOST = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[\w-]+\.local\b)/i;
+
 // Kosong = kembali ke alamat bawaan build. Mengembalikan alamat yang dipakai.
 export async function setServerAddress(
   input: string,
   site = "",
 ): Promise<string> {
   let url = input.trim().replace(/\/+$/, "");
-  if (url && !/^https?:\/\//i.test(url)) url = `http://${url}`;
+  if (url && !/^https?:\/\//i.test(url))
+    url = `${LOCAL_HOST.test(url) ? "http" : "https"}://${url}`;
   BASE_URL = url || DEFAULT_SERVER_ADDRESS;
   SITE = site;
   try {

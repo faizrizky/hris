@@ -6,17 +6,20 @@ limit = int(frappe.form_dict.get("limit") or 30)
 if limit > 100:
     limit = 100
 me = frappe.get_all("Employee", filters={"user_id": frappe.session.user, "status": "Active"},
-                    fields=["department"], limit_page_length=1)
+                    fields=["department", "branch"], limit_page_length=1)
 dept = me[0].department if me else None
+branch = me[0].branch if me else None
 today = frappe.utils.nowdate()
 result = []
 for a in frappe.get_all("HR Announcement", filters={"published": 1},
-                        fields=["name", "title", "content", "priority", "audience", "department", "published_on",
+                        fields=["name", "title", "content", "priority", "audience", "department", "branch", "published_on",
                                 "expires_on", "attachment", "owner"],
                         order_by="published_on desc", limit_page_length=300):
     if a.expires_on and str(a.expires_on) < today:
         continue
     if a.audience == "Department" and a.department != dept:
+        continue
+    if a.audience == "Branch" and a.branch != branch:
         continue
     html = a.content or ""
     text = html.replace("</p>", "\n").replace("<br>", "\n").replace("<br/>", "\n").replace("<br />", "\n")

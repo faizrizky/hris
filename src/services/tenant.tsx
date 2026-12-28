@@ -4,6 +4,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { translate } from "@/i18n";
+import { deleteCredentials } from "@/services/biometric";
 import {
   ApiError,
   DEFAULT_SERVER_ADDRESS,
@@ -19,6 +20,7 @@ const REGISTRY_URL = (
 const REGISTRY_SITE = process.env.EXPO_PUBLIC_REGISTRY_SITE ?? "";
 const TENANT_KEY = "hris.tenant";
 const LANGGANAN_KEY = "hris.langganan";
+const LAST_COMPANY_KEY = "hris.tenant.terakhir";
 const TIMEOUT_MS = 10_000;
 
 export type Fitur =
@@ -84,11 +86,15 @@ async function cariDiRegistry(kode: string): Promise<Tenant> {
     base_url: string | null;
     channel: string | null;
   };
+  const alamat = m.base_url || REGISTRY_URL;
   return {
     kode: m.kode,
     nama: m.nama_company,
     site: m.site,
-    baseUrl: m.base_url || REGISTRY_URL,
+    // Build yang memakai HTTPS tidak boleh diturunkan ke HTTP oleh isian registry.
+    baseUrl: REGISTRY_URL.startsWith("https://")
+      ? `https://${alamat.replace(/^https?:\/\//i, "")}`
+      : alamat,
     channel: m.channel ?? "",
   };
 }
@@ -162,6 +168,9 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
   const pilihCompany = async (kode: string) => {
     setAlasanKeluar(null);
     const t = await cariDiRegistry(kode.trim());
+    // Password tersimpan milik company sebelumnya tidak boleh terkirim ke company lain.
+    const last = await AsyncStorage.getItem(LAST_COMPANY_KEY).catch(() => null);
+    if (last && last !== t.kode) await deleteCredentials();
     await setServerAddress(t.baseUrl, t.site);
     const l = await ambilLangganan();
     await Promise.all([simpan(TENANT_KEY, t), simpan(LANGGANAN_KEY, l)]);
@@ -170,6 +179,8 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
   };
 
   const gantiCompany = async () => {
+    if (tenant)
+      await AsyncStorage.setItem(LAST_COMPANY_KEY, tenant.kode).catch(() => {});
     await setServerAddress("", "");
     await Promise.all([simpan(TENANT_KEY, null), simpan(LANGGANAN_KEY, null)]);
     setTenant(null);

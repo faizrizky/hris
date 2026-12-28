@@ -8,7 +8,6 @@ import { describeError } from "@/services/api/http";
 import { useT } from "@/i18n";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { goBackAnimated } from "@/navigation/navigationBack";
-import { saveAttachment } from "@/utils/attachment";
 import { toJpeg } from "@/utils/toJpeg";
 import { useProfilePhoto } from "@/hooks/useProfilePhoto";
 import { getFaceEmbedding } from "@/services/faceCheck";
