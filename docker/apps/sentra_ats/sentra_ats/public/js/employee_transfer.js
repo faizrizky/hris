@@ -28,3 +28,15 @@ function limit_properties(frm) {
 ["Employee Transfer", "Employee Promotion"].forEach((doctype) =>
 	frappe.ui.form.on(doctype, { refresh: limit_properties })
 );
+
+// Frappe hides an empty read-only field; an employee without a branch should still show the (empty) box.
+frappe.ui.form.on("Employee Transfer", {
+	refresh(frm) {
+		for (const fieldname of ["custom_branch", "custom_designation"]) {
+			const field = frm.fields_dict[fieldname];
+			if (!field) continue;
+			field.get_status = () => "Read";
+			field.refresh();
+		}
+	},
+});
