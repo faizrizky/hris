@@ -280,6 +280,19 @@ def arrange_requests(bootinfo):
 	items.insert(at, {**moved[0], "child": child})
 
 
+def hide_templates(bootinfo, user):
+	"""Template screens are for Administrator only. ATS keeps its screening template, which HR works with."""
+	from sentra_ats.lite.profile import filter_items
+
+	if user == "Administrator":
+		return
+	for sidebar in (bootinfo.get("module_sidebars") or {}).values():
+		templates = {i.get("label") for i in sidebar.get("items") or []
+			if (i.get("link_to") or "").endswith(" Template") and i.get("link_to") != "Resume Screening Template"}
+		if templates:
+			sidebar["items"] = filter_items(sidebar["items"], templates)
+
+
 def menu_limit(conf):
 	"""Site config `hris_menu_only` (HR roles) or `hris_menu_only_staff` (everyone else); admins always see everything."""
 	roles = set(frappe.get_roles())
@@ -292,6 +305,7 @@ def extend_bootinfo(bootinfo):
 	from sentra_ats.subscription import live_conf
 
 	conf = live_conf()
+	hide_templates(bootinfo, frappe.session.user)
 	if not conf.get("hris_menu_replace", 1):
 		prune_menus(bootinfo)  # also with the stock menus
 	if conf.get("hris_menu_replace", 1):  # on by default for every site; set 0 in site_config to get the stock menus back

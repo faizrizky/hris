@@ -19,6 +19,7 @@ update_website_context = ["sentra_ats.web.website_context"]
 # Locks a client site whose subscription is inactive (see sentra_ats.subscription).
 before_request = ["sentra_ats.session_log.before_request", "sentra_ats.subscription.before_request"]
 on_session_creation = ["sentra_ats.session_log.on_session_creation"]
+after_request = ["sentra_ats.roster.after_request"]
 
 has_permission = {
 	"Overtime Request": "sentra_ats.overtime.has_permission",
@@ -68,6 +69,8 @@ app_include_css = [
 	_asset("css/form_columns.css"),
 	_asset("css/footprint.css"),
 	_asset("css/accessibility.css"),
+	_asset("css/restrictions.css"),
+	_asset("css/dialog_colors.css"),
 ]
 app_include_js = [
 	_asset("js/hris_lite.js"),
@@ -80,6 +83,7 @@ app_include_js = [
 	_asset("js/bulk_upload.js"),
 	_asset("js/wfh_schedule.js"),
 	_asset("js/accessibility.js"),
+	_asset("js/restrictions.js"),
 ]
 
 # include js, css files in header of web template
@@ -108,6 +112,7 @@ doctype_js = {
 	"Shift Location": "public/js/shift_location.js",
 	"Exit Interview": "public/js/exit_interview.js",
 	"Employee Transfer": "public/js/employee_transfer.js",
+	"Employee Promotion": "public/js/employee_transfer.js",
 	"Task": "public/js/task.js",
 }
 
@@ -232,6 +237,8 @@ doc_events = {
 	"Employee Onboarding": {"on_update_after_submit": "sentra_ats.offboarding.on_onboarding_update"},
 	"Leave Application": {"validate": "sentra_ats.offboarding.validate_leave_before_relieving"},
 	"Employee Transfer": {"validate": "sentra_ats.employee_transfer.validate"},
+	"Employee Promotion": {"validate": "sentra_ats.employee_transfer.validate"},
+	"Exit Interview": {"validate": "sentra_ats.offboarding.link_separation"},
 	"Job Opening": {"validate": "sentra_ats.job_opening.validate"},
 	"Employee Separation": {"on_submit": "sentra_ats.offboarding.on_separation_submit",
 		"on_update_after_submit": "sentra_ats.offboarding.on_separation_update"},

@@ -205,6 +205,19 @@ def setup_custom_fields():
 
 	setup_bank_account_access()
 	setup_job_applicant_layout()
+	setup_exit_reference()
+
+
+def setup_exit_reference():
+	"""Exit interview reference taken from the employee's separation only (see offboarding.link_separation)."""
+	if not frappe.db.exists("DocType", "Exit Interview"):
+		return
+	create_custom_fields({"Exit Interview": [
+		{"fieldname": "custom_separation_doctype", "label": "Reference Document Type", "fieldtype": "Data",
+			"default": "Employee Separation", "read_only": 1, "no_copy": 1, "insert_after": "reference_document_name"},
+		{"fieldname": "custom_separation", "label": "Reference Document Name", "fieldtype": "Link",
+			"options": "Employee Separation", "no_copy": 1, "insert_after": "custom_separation_doctype"},
+	]}, update=True)
 
 
 def setup_job_applicant_layout():
@@ -894,6 +907,7 @@ def after_migrate():
 	backfill_employee_documents()
 	setup_offboarding()
 	setup_goal_form()
+	setup_offer_terms()
 	setup_subscription_access()
 	remove_legacy_langganan()
 	setup_site_wide_rules()
@@ -985,6 +999,18 @@ def setup_goal_form():
 
 	if frappe.db.exists("DocType", "Goal"):
 		make_property_setter("Goal", "kra", "read_only_depends_on", "eval: doc.parent_goal || !doc.appraisal_cycle", "Data")
+
+
+def setup_offer_terms():
+	"""Starting text for a job offer, one record per language; an existing record (edited by HR) is left alone."""
+	from sentra_ats.offer_terms import TERMS
+
+	if not frappe.db.exists("DocType", "Terms and Conditions"):
+		return
+	for title, terms in TERMS.items():
+		if not frappe.db.exists("Terms and Conditions", title):
+			frappe.get_doc({"doctype": "Terms and Conditions", "title": title, "hr": 1, "selling": 0, "buying": 0,
+				"terms": terms}).insert(ignore_permissions=True)
 
 
 def setup_offboarding():

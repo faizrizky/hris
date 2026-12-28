@@ -16,3 +16,4 @@ sentra_ats.patches.v1_0.add_threads_platform
 sentra_ats.patches.v1_0.rebuild_rekrutmen_workspace
 sentra_ats.patches.v1_0.cleanup_ats_number_cards
 sentra_ats.patches.v1_0.unlock_payroll_and_tax
+sentra_ats.patches.v1_0.menu_branch_shift_request

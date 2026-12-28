@@ -20,3 +20,13 @@ frappe.ui.form.on("Exit Interview", {
 		});
 	},
 });
+
+// The reference of an exit interview is the employee's separation.
+frappe.ui.form.on("Exit Interview", {
+	setup(frm) {
+		frm.set_query("custom_separation", () => ({ filters: { employee: frm.doc.employee, docstatus: ["!=", 2] } }));
+	},
+	employee(frm) {
+		frm.set_value("custom_separation", null);
+	},
+});

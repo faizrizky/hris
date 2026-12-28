@@ -1,0 +1,13 @@
+/* Framework pop-ups (error, information, warning, success) get a tinted header matching their indicator. */
+.modal-dialog .modal-header:has(.indicator) {
+	border-top: 4px solid var(--hris-dialog);
+	background: color-mix(in srgb, var(--hris-dialog) 12%, transparent);
+}
+.modal-header:has(.indicator) .modal-title {
+	color: var(--hris-dialog);
+}
+.modal-header:has(.indicator.red) { --hris-dialog: #d92d20; }
+.modal-header:has(.indicator.blue) { --hris-dialog: #2563eb; }
+.modal-header:has(.indicator.orange) { --hris-dialog: #d97706; }
+.modal-header:has(.indicator.yellow) { --hris-dialog: #b7791f; }
+.modal-header:has(.indicator.green) { --hris-dialog: #15803d; }

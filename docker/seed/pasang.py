@@ -48,6 +48,23 @@ def skema():
         frappe.db.commit()
         frappe.clear_cache(doctype="Registered Device")
         log("Registered Device: field tutorial_seen ditambahkan")
+    # Pengumuman untuk satu cabang (site lama: DocType sudah ada tanpa pilihan ini).
+    if frappe.db.exists("DocType", "HR Announcement") and not frappe.get_meta("HR Announcement").has_field("branch"):
+        doc = frappe.get_doc("DocType", "HR Announcement")
+        for field in doc.fields:
+            if field.fieldname == "audience":
+                field.options = "All Employees\nDepartment\nBranch"
+        at = next(n for n, field in enumerate(doc.fields) if field.fieldname == "department") + 1
+        doc.append("fields", dict(fieldname="branch", label="Branch", fieldtype="Link", options="Branch",
+                                  depends_on="eval:doc.audience=='Branch'", mandatory_depends_on="eval:doc.audience=='Branch'"))
+        doc.fields.insert(at, doc.fields.pop())
+        for n, field in enumerate(doc.fields, 1):
+            field.idx = n
+        doc.flags.ignore_permissions = True
+        doc.save()
+        frappe.db.commit()
+        frappe.clear_cache(doctype="HR Announcement")
+        log("HR Announcement: audience Branch ditambahkan")
 
 
 def menu():

@@ -16,10 +16,10 @@ def test_finished_separation_leaves_on_the_planned_day_never_in_the_past():
 	assert str(leave_date(None, "2026-12-09")) == "2026-12-09"
 
 
-def test_transfer_moves_only_department_designation_branch():
+def test_transfer_changes_only_the_listed_properties():
 	from sentra_ats.employee_transfer import outside
 
-	assert outside(["department", "branch", "designation"]) == []
+	assert outside(["department", "branch", "designation", "company", "employee_number"]) == []
 	assert outside(["designation", "relieving_date"]) == ["relieving_date"]
 
 
