@@ -206,6 +206,7 @@ def setup_custom_fields():
 	setup_bank_account_access()
 	setup_job_applicant_layout()
 	setup_exit_reference()
+	setup_transfer_fields()
 
 
 def setup_exit_reference():
@@ -217,6 +218,18 @@ def setup_exit_reference():
 			"default": "Employee Separation", "read_only": 1, "no_copy": 1, "insert_after": "reference_document_name"},
 		{"fieldname": "custom_separation", "label": "Reference Document Name", "fieldtype": "Link",
 			"options": "Employee Separation", "no_copy": 1, "insert_after": "custom_separation_doctype"},
+	]}, update=True)
+
+
+def setup_transfer_fields():
+	"""Where the employee sits now, shown next to Company and Department: the property table can change them."""
+	if not frappe.db.exists("DocType", "Employee Transfer"):
+		return
+	create_custom_fields({"Employee Transfer": [
+		{"fieldname": "custom_branch", "label": "Branch", "fieldtype": "Link", "options": "Branch",
+			"fetch_from": "employee.branch", "read_only": 1, "no_copy": 1, "insert_after": "company"},
+		{"fieldname": "custom_designation", "label": "Designation", "fieldtype": "Link", "options": "Designation",
+			"fetch_from": "employee.designation", "read_only": 1, "no_copy": 1, "insert_after": "department"},
 	]}, update=True)
 
 
