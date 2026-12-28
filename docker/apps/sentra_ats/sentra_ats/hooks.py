@@ -19,7 +19,6 @@ update_website_context = ["sentra_ats.web.website_context"]
 # Locks a client site whose subscription is inactive (see sentra_ats.subscription).
 before_request = ["sentra_ats.session_log.before_request", "sentra_ats.subscription.before_request"]
 on_session_creation = ["sentra_ats.session_log.on_session_creation"]
-after_request = ["sentra_ats.roster.after_request"]
 
 has_permission = {
 	"Overtime Request": "sentra_ats.overtime.has_permission",
@@ -316,7 +315,7 @@ override_whitelisted_methods = {
 # Request Events
 # ----------------
 # before_request = ["sentra_ats.utils.before_request"]
-after_request = ["sentra_ats.security.add_headers"]
+after_request = ["sentra_ats.security.add_headers", "sentra_ats.roster.after_request"]
 
 # Job Events
 # ----------

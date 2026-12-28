@@ -30,3 +30,9 @@ def test_roster_page_gets_the_style_once():
 def test_offer_terms_exist_in_both_languages():
 	assert len(TERMS) == 2
 	assert all("{{ company }}" in body for body in TERMS.values())
+
+
+def test_roster_hook_is_registered():
+	from sentra_ats import hooks
+
+	assert "sentra_ats.roster.after_request" in hooks.after_request

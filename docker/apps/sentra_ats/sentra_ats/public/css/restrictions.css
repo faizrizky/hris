@@ -3,6 +3,7 @@
 /* No filters on list pages. */
 html.hris-restricted .page-form .standard-filter-section,
 html.hris-restricted .page-form .filter-selector,
+html.hris-restricted .filter-section .restricted-button,
 html.hris-restricted .list-sidebar .list-group-by,
 html.hris-restricted .list-sidebar .list-tags {
 	display: none !important;

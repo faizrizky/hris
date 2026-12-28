@@ -23,6 +23,10 @@ frappe.ui.form.on("Exit Interview", {
 
 // The reference of an exit interview is the employee's separation.
 frappe.ui.form.on("Exit Interview", {
+	onload(frm) {
+		// Frappe does not fill the default of a read-only field on a new form.
+		if (frm.is_new()) frm.set_value("custom_separation_doctype", "Employee Separation");
+	},
 	setup(frm) {
 		frm.set_query("custom_separation", () => ({ filters: { employee: frm.doc.employee, docstatus: ["!=", 2] } }));
 	},
