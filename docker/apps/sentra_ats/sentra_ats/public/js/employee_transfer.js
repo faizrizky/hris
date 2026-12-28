@@ -10,9 +10,8 @@ function limit_properties(frm) {
 	if (!original) return;
 	button.data("limited", 1).off("click").on("click", (event) => {
 		if (!frm.doc.employee) return original(event);
-		// Employee meta first, so HRMS builds its dialog right away and its options can be replaced here.
-		frappe.model.with_doctype("Employee", () => {
-			original(event);
+		// HRMS opens its dialog later, so the options are replaced once it is shown.
+		$(document).one("shown.bs.modal", () => {
 			const property = cur_dialog?.fields_dict?.property;
 			if (!property) return;
 			const options = TRANSFER_FIELDS.map((value) => ({
@@ -22,6 +21,7 @@ function limit_properties(frm) {
 			property.df.options = options;
 			property.set_data(options);
 		});
+		original(event);
 	});
 }
 
