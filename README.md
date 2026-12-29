@@ -1,53 +1,68 @@
-# HRIS Mobile (Fase 1 — Mocking)
+# Sigi HRIS
 
-Prototype UI aplikasi HRIS mobile (iOS & Android) untuk Falah Inovasi Teknologi, dibangun dengan **React Native (Expo) + TypeScript**. Semua data di fase ini masih **dummy/in-memory** — belum terhubung ke ERPNext.
+HRIS multi-perusahaan: aplikasi karyawan di Android dan iOS, serta web HR di atas
+ERPNext / Frappe HR v16.
 
-## Scope fase ini
+Web: [hrms.sigihr.tech](https://hrms.sigihr.tech) · [sigihr.tech](https://sigihr.tech)
 
-Fitur Must-have (lihat dokumen `HRIS-Mobile-Scope-Prioritas.md` untuk detail prioritas lengkap):
+## Fitur
 
-- Login (mock — role ditentukan dari prefix email: `ess@`, `mss@`, `hr@`)
-- Clock in / clock out (tanpa GPS & face recognition dulu)
-- Riwayat absensi + filter status
-- Ajukan cuti/lembur/dinas luar + lihat sisa kuota
-- Approval pengajuan (khusus role `mss`/`hr`, tab "Approval" otomatis muncul)
-- Slip gaji (list + detail)
-- Profil diri
+| Aplikasi HP | Web HR |
+| --- | --- |
+| Absensi dengan GPS dan verifikasi wajah | Data karyawan, cabang, departemen, jabatan |
+| Cuti, lembur, dan persetujuannya | Shift, roster, dan kehadiran |
+| Slip gaji dan dokumen karyawan | Rekrutmen: screening CV dan background check |
+| Pengumuman, notifikasi, penilaian kinerja | Onboarding, mutasi, dan offboarding |
 
-Belum termasuk di fase ini (menyusul di fase berikutnya): integrasi REST API ERPNext, autentikasi asli, GPS, dan face recognition (ML Kit).
+## Teknologi
+
+- **Aplikasi:** React Native 0.86, Expo 57, TypeScript
+- **Backend:** ERPNext, Frappe HR, dan app sendiri [`sentra_ats`](docker/apps/sentra_ats)
+- **Halaman login:** Next.js ([`docker/login-web`](docker/login-web))
+- **Operasional:** Docker Compose, satu site per perusahaan
 
 ## Menjalankan
+
+Aplikasi HP, dengan data contoh (tanpa backend):
 
 ```bash
 npm install
 npx expo start
 ```
 
-Scan QR dengan Expo Go (kalau tidak pakai native module custom), atau `npm run ios` / `npm run android` kalau sudah setup simulator/emulator.
+Pindai QR dengan Expo Go. Push notification butuh APK sendiri
+(`eas build -p android --profile preview`).
 
-## Struktur folder
+Untuk memakai backend ERPNext, isi `.env`:
 
-```
-src/
-  navigation/     -> RootNavigator (bottom tabs + stack per fitur)
-  screens/        -> satu folder per modul (auth, home, attendance, leave, payroll, profile)
-  services/
-    types.ts      -> domain types + interface HrisApi (kontrak data)
-    mock/         -> implementasi HrisApi pakai data dummy (dipakai sekarang)
-    api/          -> titik ganti ke ERPNext asli nanti (lihat catatan di bawah)
-  theme/          -> warna, mengikuti mockup Design Canvas (accent #2490EF)
-  components/     -> Card, StatusBadge, PrimaryButton (dipakai di semua layar)
+```bash
+EXPO_PUBLIC_USE_ERPNEXT=1
+EXPO_PUBLIC_API_BASE_URL=http://<alamat-server>:8080
 ```
 
-## Cara lanjut ke Fase 2 (integrasi ERPNext)
+Backend lokal: ikuti [`docker/README.md`](docker/README.md).
 
-Semua layar memanggil data lewat `hrisApi` dari `src/services/api/index.ts`, bukan langsung ke mock. Supaya integrasi nanti tidak perlu mengubah layar sama sekali:
+## Struktur
 
-1. Buat `src/services/api/erpnextApi.ts` yang mengimplementasikan interface `HrisApi` (di `src/services/types.ts`) dengan call REST API ERPNext asli (auth, `/api/resource/Attendance`, `/api/resource/Leave Application`, `/api/resource/Salary Slip`, dll).
-2. Ganti isi `src/services/api/index.ts` dari `export const hrisApi = mockApi` menjadi `export const hrisApi = erpnextApi`.
-3. Tambahkan face recognition (ML Kit + model embedding, lihat catatan diskusi sebelumnya) di alur `ClockScreen` saat itu tiba gilirannya.
+```
+src/          aplikasi HP (screens, components, services)
+docker/       backend: app Frappe, seed, server script, skrip rilis
+scripts/      rilis ke prod dan pembaruan aplikasi
+```
 
-## Catatan
+## Branch dan rilis
 
-- Alias import `@/...` mengarah ke `src/` (dikonfigurasi lewat `babel-plugin-module-resolver`, lihat `babel.config.js`).
-- Warna & komponen mengikuti gaya di mockup Design Canvas (iOS Liquid Glass) — silakan sesuaikan lebih lanjut kalau ada perubahan desain final dari Figma.
+| Branch | Tujuan |
+| --- | --- |
+| `staging-web`, `staging-mobile` | Uji di staging |
+| `main-web`, `main-mobile` | Sumber rilis prod; hanya menerima merge dari staging |
+
+Rilis prod memakai [semantic versioning](https://semver.org) dan dijalankan
+pemilik produk:
+
+```bash
+./scripts/rilis-prod.sh web 1.2.3
+./scripts/rilis-prod.sh mobile 1.2.3
+```
+
+Catatan tiap rilis ada di [Releases](https://github.com/faizrizky/hris/releases).
