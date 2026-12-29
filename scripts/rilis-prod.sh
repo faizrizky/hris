@@ -58,7 +58,14 @@ else
   cd - >/dev/null
 fi
 
-if [ -n "$BARU" ]; then git tag -a "$TAG" -m "$TAG" "$SHA"; git push -q origin "refs/tags/$TAG"; fi
+if [ -n "$BARU" ]; then
+  # Catatan rilis = judul commit sejak versi sebelumnya; disimpan di tag, ditampilkan di GitHub Releases.
+  DARI="$(git rev-parse -q --verify "refs/tags/$BAGIAN-v$AKHIR^{commit}" || true)"
+  if [ "$BAGIAN" = web ]; then BERKAS=(docker scripts); else BERKAS=(. ':(exclude)docker'); fi
+  if [ -n "$DARI" ]; then RENTANG=("$DARI..$SHA"); else RENTANG=(-20 "$SHA"); fi
+  CATATAN="$(git log --no-merges --format='- %s' "${RENTANG[@]}" -- "${BERKAS[@]}")"
+  git tag -a "$TAG" -m "$TAG" -m "${CATATAN:-Tanpa perubahan kode.}" "$SHA"; git push -q origin "refs/tags/$TAG"
+fi
 if [ "$BAGIAN" = web ]; then
   echo "==> Server Script, menu, dan field di semua site"
   ssh -i "$DEPLOY_KEY" "$DEPLOY_HOST" "cd $DEPLOY_DIR && ./seed/seed.sh --skrip --semua"

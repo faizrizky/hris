@@ -1,0 +1,20 @@
+# Halaman GitHub Releases untuk tiap tag rilis prod; isinya pesan tag yang ditulis scripts/rilis-prod.sh.
+name: Release notes
+
+on:
+  push:
+    tags: ["web-v*", "mobile-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # checkout replaces an annotated tag with a lightweight one, which loses the message
+      - run: git fetch -f origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-from-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
