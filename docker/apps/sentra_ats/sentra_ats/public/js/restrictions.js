@@ -7,7 +7,8 @@
 		"Employee Separation Template", "Appraisal Template", "Email Template",
 	]);
 	const HIDDEN = {
-		Employee: ["current_address", "permanent_address", "current_accommodation_type", "permanent_accommodation_type"],
+		Employee: ["current_address", "permanent_address", "current_accommodation_type", "permanent_accommodation_type",
+			"leave_encashed"],
 		Company: ["address_html"],
 		"Exit Interview": ["ref_doctype", "reference_document_name"],
 		"Employee Transfer": ["create_new_employee_id", "new_company"],
