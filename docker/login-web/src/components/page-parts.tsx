@@ -47,13 +47,13 @@ export function JobFields({ t, edu, setEdu, titles }: { t: Record<keyof (typeof 
   return (
     <>
       <Section n={1} title={t.job} />
-      <Field label={`${t.position} *`} id="job_title" icon={<Briefcase />}><Input id="job_title" name="job_title" className={field} maxLength={80} placeholder="QA Engineer" list={titles && "titles"} required />
+      <Field label={`${t.position} *`} id="job_title" icon={<Briefcase />}><Input id="job_title" name="job_title" className={field} maxLength={80} placeholder={t.egPosition} list={titles && "titles"} required />
         {titles && <datalist id="titles">{titles.map((x) => <option key={x} value={x} />)}</datalist>}
       </Field>
-      <Field label={`${t.description} *`} id="job_description" hint={t.descriptionHint}><Textarea id="job_description" name="job_description" rows={5} maxLength={3000} className="rounded-[0.625rem] border-[1.5px] border-[#d8dde5] bg-white px-3 py-2.5 text-base placeholder:text-[#6b778c] md:text-base" required /></Field>
+      <Field label={`${t.description} *`} id="job_description" hint={t.descriptionHint}><Textarea id="job_description" name="job_description" placeholder={t.egDescription} rows={5} maxLength={3000} className="rounded-[0.625rem] border-[1.5px] border-[#d8dde5] bg-white px-3 py-2.5 text-base placeholder:text-[#6b778c] md:text-base" required /></Field>
       <Section n={2} title={t.criteria} hint={t.criteriaHint} />
-      <Field label={`${t.required} *`} id="required_skills" icon={<Sparkles />}><Input id="required_skills" name="required_skills" className={field} maxLength={600} placeholder="Manual Testing, SQL" required /></Field>
-      <Field label={t.preferred} id="preferred_skills" icon={<Sparkles />}><Input id="preferred_skills" name="preferred_skills" className={field} maxLength={600} placeholder="Selenium, Postman" /></Field>
+      <Field label={`${t.required} *`} id="required_skills" icon={<Sparkles />}><Input id="required_skills" name="required_skills" className={field} maxLength={600} placeholder={t.egRequired} required /></Field>
+      <Field label={t.preferred} id="preferred_skills" icon={<Sparkles />}><Input id="preferred_skills" name="preferred_skills" className={field} maxLength={600} placeholder={t.egPreferred} /></Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={`${t.education} *`} id="min_education" icon={<GraduationCap />}>
           <Select value={edu} onValueChange={setEdu}>
@@ -63,9 +63,9 @@ export function JobFields({ t, edu, setEdu, titles }: { t: Record<keyof (typeof 
         </Field>
         <Field label={`${t.years} *`} id="min_years_experience" icon={<Clock />}><Input id="min_years_experience" name="min_years_experience" type="number" min={0} max={40} step={0.5} defaultValue={2} className={field} required /></Field>
       </div>
-      <Field label={t.majors} id="education_majors" icon={<BookOpen />}><Input id="education_majors" name="education_majors" className={field} maxLength={600} placeholder="Teknik Informatika, Sistem Informasi" /></Field>
-      <Field label={t.titles} id="relevant_titles" icon={<Users />}><Input id="relevant_titles" name="relevant_titles" className={field} maxLength={600} placeholder="QA Engineer, Software Tester" /></Field>
-      <Field label={t.certs} id="certification_keywords" icon={<Award />}><Input id="certification_keywords" name="certification_keywords" className={field} maxLength={600} placeholder="ISTQB" /></Field>
+      <Field label={t.majors} id="education_majors" icon={<BookOpen />}><Input id="education_majors" name="education_majors" className={field} maxLength={600} placeholder={t.egMajors} /></Field>
+      <Field label={t.titles} id="relevant_titles" icon={<Users />}><Input id="relevant_titles" name="relevant_titles" className={field} maxLength={600} placeholder={t.egTitles} /></Field>
+      <Field label={t.certs} id="certification_keywords" icon={<Award />}><Input id="certification_keywords" name="certification_keywords" className={field} maxLength={600} placeholder={t.egCerts} /></Field>
     </>
   );
 }

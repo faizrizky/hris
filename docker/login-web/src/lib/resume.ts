@@ -43,6 +43,13 @@ export const status = (token: string, lang: Lang) => {
 export const T = {
   id: {
     title: "Check your Resume",
+    egPosition: "Staf Administrasi",
+    egDescription: "Contoh: mengelola dokumen, menyusun laporan, dan berkoordinasi dengan tim terkait.",
+    egRequired: "Microsoft Excel, Komunikasi",
+    egPreferred: "Bahasa Inggris, Google Workspace",
+    egMajors: "Manajemen, Akuntansi",
+    egTitles: "Staf Administrasi, Admin Kantor",
+    egCerts: "TOEFL, Sertifikat Kompetensi",
     subtitle: "Lihat skor CV Anda terhadap lowongan, langsung di halaman ini.",
     intro: "Masukkan lowongan yang Anda tuju, lalu CV Anda. Hasilnya tampil di sini; lowongan dan CV tersimpan di daftar kami.",
     introJob: "Kirim CV dan data di bawah. CV dinilai dengan kriteria yang sama dengan tim HR, dan Anda juga masuk ke daftar pelamar lowongan ini.",
@@ -95,6 +102,13 @@ export const T = {
   },
   en: {
     title: "Check your Resume",
+    egPosition: "Administrative Staff",
+    egDescription: "Example: manage documents, prepare reports and coordinate with related teams.",
+    egRequired: "Microsoft Excel, Communication",
+    egPreferred: "English, Google Workspace",
+    egMajors: "Management, Accounting",
+    egTitles: "Administrative Staff, Office Admin",
+    egCerts: "TOEFL, Competency Certificate",
     subtitle: "See how your resume scores against the job, right on this page.",
     intro: "Enter the job you are aiming for, then your resume. You see the score here, and the job and your resume are saved in our list.",
     introJob: "Send your resume and the details below. It is scored with the same criteria as the HR team, and you are added to the applicant list of this job.",
