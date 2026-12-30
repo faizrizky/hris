@@ -165,7 +165,7 @@ export default function CheckResume() {
               <Field label={`${t.name} *`} id="full_name" icon={<User />}><Input id="full_name" name="full_name" className={field} maxLength={60} autoComplete="name" required /></Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label={`${t.email} *`} id="email" icon={<Mail />}><Input id="email" name="email" type="email" className={field} maxLength={120} autoComplete="email" required /></Field>
-                <Field label={`${t.phone} *`} id="phone" icon={<Phone />}><Input id="phone" name="phone" type="tel" className={field} maxLength={20} placeholder="081234567890" autoComplete="tel" required /></Field>
+                <Field label={`${t.phone} *`} id="phone" icon={<Phone />}><Input id="phone" name="phone" type="tel" className={field} maxLength={20} placeholder={t.egPhone} autoComplete="tel" required /></Field>
               </div>
               <Field label={`${t.city} *`} id="city" icon={<MapPin />}><Input id="city" name="city" className={field} maxLength={60} autoComplete="address-level2" required /></Field>
               <Field label={`${t.cv.replace("{0}", String(job?.max_mb ?? cfg.max_mb))} *`} id="cv" icon={<Upload />}><Input id="cv" name="cv" type="file" accept=".pdf" className={`${field} cursor-pointer py-2.5 file:mr-3 file:rounded-md file:bg-[#e8f2fe] file:px-2.5 file:text-sm file:font-medium file:text-primary`} required /></Field>

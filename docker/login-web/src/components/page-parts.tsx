@@ -61,7 +61,7 @@ export function JobFields({ t, edu, setEdu, titles }: { t: Record<keyof (typeof 
             <SelectContent>{EDUCATION.map((e) => <SelectItem key={e} value={e}>{e}</SelectItem>)}</SelectContent>
           </Select>
         </Field>
-        <Field label={`${t.years} *`} id="min_years_experience" icon={<Clock />}><Input id="min_years_experience" name="min_years_experience" type="number" min={0} max={40} step={0.5} defaultValue={2} className={field} required /></Field>
+        <Field label={`${t.years} *`} id="min_years_experience" icon={<Clock />}><Input id="min_years_experience" name="min_years_experience" type="number" min={0} max={40} step={0.5} placeholder={t.egYears} className={field} required /></Field>
       </div>
       <Field label={t.majors} id="education_majors" icon={<BookOpen />}><Input id="education_majors" name="education_majors" className={field} maxLength={600} placeholder={t.egMajors} /></Field>
       <Field label={t.titles} id="relevant_titles" icon={<Users />}><Input id="relevant_titles" name="relevant_titles" className={field} maxLength={600} placeholder={t.egTitles} /></Field>
