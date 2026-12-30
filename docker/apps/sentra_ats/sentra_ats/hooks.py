@@ -119,6 +119,7 @@ doctype_list_js = {
 	"Additional Salary": "public/js/additional_salary_list.js",
 	"HRIS Subscription": "public/js/hris_subscription_list.js",
 	"Job Applicant": "public/js/job_applicant_list.js",
+	"Job Opening": "public/js/job_opening_list.js",
 	"Exit Interview": "public/js/exit_interview_list.js",
 }
 
@@ -373,5 +374,6 @@ website_route_rules = [
 	{"from_route": "/check-resume", "to_route": "check_resume"},
 	{"from_route": "/cv-check", "to_route": "check_resume"},
 	{"from_route": "/cek-cv", "to_route": "check_resume"},
+	{"from_route": "/job-form", "to_route": "job_form"},
 ]
 

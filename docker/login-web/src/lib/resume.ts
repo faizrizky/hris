@@ -14,8 +14,8 @@ export type Config = { job: JobInfo | null; unavailable?: boolean; guidance?: st
 
 export class LimitError extends Error {}
 
-async function post<T>(method: string, body: FormData): Promise<T> {
-  const res = await fetch(`/api/method/sentra_ats.cv_check.${method}`, { method: "POST", body, headers: { Accept: "application/json" }, credentials: "same-origin" });
+export async function post<T>(method: string, body: FormData, headers: Record<string, string> = {}): Promise<T> {
+  const res = await fetch(`/api/method/sentra_ats.${method}`, { method: "POST", body, headers: { Accept: "application/json", ...headers }, credentials: "same-origin" });
   if (res.status === 429) throw new LimitError();
   const json = await res.json().catch(() => ({}));
   if (json.message !== undefined) return json.message as T;
@@ -30,14 +30,14 @@ export const getConfig = (job: string, lang: Lang) => {
   const f = new FormData();
   f.set("job", job);
   f.set("lang", lang);
-  return post<Config>("config", f);
+  return post<Config>("cv_check.config", f);
 };
-export const submit = (f: FormData) => post<{ ok: boolean; token?: string; message?: string }>("submit", f);
+export const submit = (f: FormData) => post<{ ok: boolean; token?: string; message?: string }>("cv_check.submit", f);
 export const status = (token: string, lang: Lang) => {
   const f = new FormData();
   f.set("token", token);
   f.set("lang", lang);
-  return post<Status>("status", f);
+  return post<Status>("cv_check.status", f);
 };
 
 export const T = {
