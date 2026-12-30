@@ -30,5 +30,5 @@ DOCKER_BUILDKIT=1 docker build --quiet --build-arg "BASE_IMAGE=$IMAGE:$BASE_TAG"
 
 echo "==> Memeriksa isi image" >&2
 docker run --rm --entrypoint bash "$IMAGE:$TAG" -c \
-  'env/bin/python -c "import sentra_ats, playwright, scrapling, pdfplumber, rapidfuzz; print(\"sentra_ats dan dependensinya terpasang\")"' >&2
+  'command -v hunspell >/dev/null && env/bin/python -c "import sentra_ats, playwright, scrapling, pdfplumber, rapidfuzz; print(\"sentra_ats dan dependensinya terpasang\")"' >&2
 echo "$IMAGE:$TAG"

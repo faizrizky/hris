@@ -218,17 +218,21 @@ def trigger_screening_if_eligible(doc):
 		screening.job_applicant = doc.name
 		screening.resume_file = doc.resume_attachment
 		screening.status = "Queued"
+		screening.flags.queued_by_caller = True
 		screening.insert(ignore_permissions=True)
 
-	doc.db_set("resume_screening", screening.name)
-	doc.db_set("screening_status", "Queued")
+	enqueue_screening(screening.name, doc.name)
+
+
+def enqueue_screening(screening_name: str, applicant: str) -> None:
+	frappe.db.set_value("Job Applicant", applicant, {"resume_screening": screening_name, "screening_status": "Queued"})
 
 	# Masukkan ke background queue long
 	frappe.enqueue(
 		"sentra_ats.scoring.workflow.process_resume_screening",
 		queue="long",
 		enqueue_after_commit=True,  # the worker must find the saved document, or the job ends silently
-		screening_name=screening.name,
+		screening_name=screening_name,
 	)
 
 

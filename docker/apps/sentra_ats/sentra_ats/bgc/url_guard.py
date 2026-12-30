@@ -29,3 +29,18 @@ def problem(url, https_only=False):
 	if any(_internal(ip) for ip in ips):
 		return "Addresses inside the server's own network are not allowed."
 	return None
+
+
+def handle_from_link(username, template):
+	"""The handle in a pasted profile link of this platform; anything else is returned unchanged."""
+	value = (username or "").strip()
+	if not template or "://" not in template or not value:
+		return username
+	home = urlparse(template).hostname.removeprefix("www.")
+	link = urlparse(value if "://" in value else "https://" + value)
+	if (link.hostname or "").removeprefix("www.") != home:
+		return username
+	parts = [p for p in link.path.split("/") if p]
+	if len(parts) > 1 and parts[0] in ("in", "user", "u", "c"):
+		parts = parts[1:]
+	return parts[0].lstrip("@") if parts else username
