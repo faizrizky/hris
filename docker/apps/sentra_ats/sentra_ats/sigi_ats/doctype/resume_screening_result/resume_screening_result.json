@@ -66,11 +66,13 @@
   },
   {
    "fieldname": "reason_template",
+   "hidden": 1,
    "fieldtype": "Small Text",
    "label": "Reason Template"
   },
   {
    "fieldname": "reason_params",
+   "hidden": 1,
    "fieldtype": "Small Text",
    "label": "Reason Parameters"
   }
@@ -78,7 +80,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-10-18 00:00:00.000000",
+ "modified": "2026-12-30 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sigi ATS",
  "name": "Resume Screening Result",

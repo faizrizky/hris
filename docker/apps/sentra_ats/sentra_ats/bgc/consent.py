@@ -16,6 +16,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, get_url, now_datetime
 
+from sentra_ats.bgc.url_guard import handle_from_link
 from sentra_ats.sigi_ats.doctype.background_check_platform.background_check_platform import preset
 
 
@@ -236,6 +237,9 @@ def submit_candidate_consent(
 				frappe.throw(_("Platform and username must not contain quotes or angle brackets."))
 			if plat in ("Instagram", "TikTok", "Facebook", "LinkedIn", "Threads"):
 				user = normalize_username(plat, user)
+				acc["username"] = user
+			else:
+				user = handle_from_link(user, frappe.db.get_value("Background Check Platform", plat, "profile_url_template"))
 				acc["username"] = user
 			has_consent = 1 if (is_social_granted and acc.get("social_consent")) else 0
 			key = (plat, user)

@@ -641,6 +641,7 @@ Relevant job title matched: {titles},Judul jabatan relevan cocok: {titles}
 No relevant job titles found ({titles}),Tidak ada judul jabatan relevan yang cocok ({titles})
 Repeated words ('{repeated_word}'),Kata berulang ('{repeated_word}')
 Common typographical errors ({typos}),Kesalahan ketik umum ({typos})
+Spelling mistakes ({typo_total}): {typos},Salah ketik ({typo_total}): {typos}
 Found {long_sentence_count} sentences that are too long (> 40 words),Ditemukan {long_sentence_count} kalimat yang terlalu panjang (> 40 kata)
 Recruitment,Rekrutmen
 Recruitment Stages,Tahap Rekrutmen
@@ -5887,3 +5888,23 @@ Asset,Aset
 Asset Name,Nama Aset
 "Only Branch, Department, Employee Number, Designation and Company can be changed here.","Hanya Cabang, Departemen, Nomor Karyawan, Jabatan, dan Perusahaan yang dapat diubah di sini."
 The Employee Separation belongs to another employee.,Pemisahan Karyawan tersebut milik karyawan lain.
+Filled from the job opening. Change it to screen this batch with another template.,Terisi dari lowongan. Ubah untuk menyaring unggahan ini dengan templat lain.
+Screening Template {0} is not available.,Templat Penyaringan {0} tidak tersedia.
+CV Link,Tautan CV
+The file behind the link is larger than {0} MB.,Berkas di tautan tersebut lebih besar dari {0} MB.
+"The link could not be opened. Make sure it is public, or upload the file instead.","Tautan tidak dapat dibuka. Pastikan tautan bersifat publik, atau unggah berkasnya."
+The link does not give a PDF or Word file. Make sure it is shared with anyone who has the link.,Tautan tidak menghasilkan berkas PDF atau Word. Pastikan aksesnya dibagikan kepada siapa saja yang memiliki tautan.
+"Upload the CV, paste its link, or attach it to the Job Applicant first.","Unggah CV, tempel tautannya, atau lampirkan dahulu pada Pelamar."
+Upload CV,Unggah CV
+PDF or DOCX. Replaces the CV on the Job Applicant.,PDF atau DOCX. Menggantikan CV pada data Pelamar.
+"Or paste a public link to the CV, for example a shared Google Drive file.","Atau tempel tautan publik ke CV, misalnya berkas Google Drive yang dibagikan."
+Penalty points for '{0}' must be between 0 and {1}.,Poin penalti untuk '{0}' harus antara 0 dan {1}.
+Average years per job below this counts as job hopping (default 1.5).,"Rata-rata tahun per pekerjaan di bawah angka ini dihitung sering pindah kerja (bawaan 1,5)."
+Fewer measurable achievements than this counts as no impact (default 1).,Prestasi terukur kurang dari angka ini dihitung tanpa dampak (bawaan 1).
+Spelling mistakes above this percentage of the words (default 3).,Persentase kata salah ketik di atas angka ini (bawaan 3).
+More pages than this counts as too long (default 3).,Halaman lebih dari angka ini dihitung terlalu panjang (bawaan 3).
+Taken off the score when this red flag is found: 0 to {0} points.,Mengurangi skor bila tanda bahaya ini ditemukan: 0 sampai {0} poin.
+When this red flag counts as found.,Batas kapan tanda bahaya ini dianggap ditemukan.
+Choose a screening template.,Pilih template skrining.
+Fill In Job Form,Isi Formulir Lowongan
+Choose a company.,Pilih perusahaan.

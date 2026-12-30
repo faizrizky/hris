@@ -6,7 +6,7 @@ Mechanical heuristics:
 - Adjacent repeated words ("the the", "dan dan", "di di")
 - Double punctuation or punctuation spacing
 - All-caps word ratio outside standard acronyms
-- Common typographical errors (Indonesian & English)
+- Spelling: hunspell dictionaries (English and Indonesian) plus a list of common non-standard forms
 - Overly long sentences (> 40 words)
 """
 
@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 from typing import Any
 
 from sentra_ats.scoring.extract import ExtractionResult
@@ -47,6 +49,45 @@ SAFE_ACRONYMS = {
 	"S3", "SMA", "SMK", "D3", "D4", "GPA", "IPK", "TOEFL", "IELTS", "B2B", "B2C",
 	"AI", "ML", "ID", "EN", "IDR", "USD", "CV", "PT", "CV.", "PT."
 }
+
+
+# A word is wrong only when no dictionary knows it. Add a language by adding its hunspell package (Dockerfile.ats)
+# and its dictionary name here. One run per language: `-d a,b` would apply only the first one's affix rules.
+DICTIONARIES = ("en_US", "id_ID")
+
+# CV vocabulary the dictionaries do not have
+CV_TERMS = frozenset("""
+backend frontend fullstack devops dashboard onboarding offboarding wireframe wireframing mockup prototyping
+microservices microservice scrum agile ecommerce fintech edtech startup webinar roadmap workflow chatbot analytics
+usability frontliner payroll recruitment stakeholder stakeholders dataset datasets middleware serverless
+""".split())
+
+
+def unknown_words(words: list[str]) -> set[str] | None:
+	"""The words no dictionary accepts, or None when hunspell or one of its dictionaries is not installed."""
+	if not shutil.which("hunspell"):
+		return None
+	unknown = list(words)
+	for name in DICTIONARIES:
+		if not unknown:
+			break
+		try:
+			run = subprocess.run(["hunspell", "-d", name, "-i", "utf-8", "-l"], input="\n".join(unknown),
+				capture_output=True, text=True, encoding="utf-8", timeout=30, check=True)
+		except (OSError, subprocess.SubprocessError):
+			return None
+		unknown = run.stdout.split()
+	return set(unknown)
+
+
+def spelling_mistakes(text: str, known: set[str]) -> list[str]:
+	"""Misspelled words in reading order, repeats included. Only all-lowercase words are judged, so names,
+	brands and acronyms are left alone. shortcut: a typo in a capitalised word is missed."""
+	plain = re.sub(r"\S+@\S+|(?:https?://|www\.)\S+|\b\S+\.(?:com|id|io|net|org|co|dev|me)\b\S*", " ", text)
+	words = [w for w in (t.strip(".,;:!?()[]{}\"'*•|/-–—") for t in plain.split()) if re.fullmatch(r"[a-z]{3,}", w)]
+	words = [w for w in words if w not in known and w not in CV_TERMS]
+	unknown = unknown_words(sorted(set(words))) or set()
+	return [w for w in words if w in unknown]
 
 
 def evaluate(extraction: ExtractionResult, sections: dict[str, str], criteria: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -97,20 +138,30 @@ def evaluate(extraction: ExtractionResult, sections: dict[str, str], criteria: d
 		issues_detected.append(msg)
 		template_parts.append(msg)
 
-	# 4. Common typos
+	# 4. Spelling: the listed non-standard forms (which a dictionary may accept), then everything the dictionaries reject
 	typo_count = 0
-	typo_examples = []
+	typo_examples: list[str] = []
+	listed: set[str] = set()
 	for pattern, fix in COMMON_TYPOS.items():
 		found = re.findall(pattern, text, re.IGNORECASE)
 		if found:
 			typo_count += len(found)
 			typo_examples.append(f"{found[0]} -> {fix}")
+			listed.update(w.lower() for w in found)
+	# The job opening's own skill and title words are correct by definition
+	known = listed | {w for value in (criteria or {}).values() if isinstance(value, str) for w in re.findall(r"[a-z]{3,}", value.lower())}
+	misspelled = spelling_mistakes(text, known)
+	typo_count += len(misspelled)
+	typo_examples += list(dict.fromkeys(misspelled))
 
+	spelling_penalty = 0.0
 	if typo_count > 0:
-		penalties += min(typo_count * 3.0, 20.0)
-		typos_str = ", ".join(typo_examples[:2])
-		issues_detected.append(f"Common typographical errors ({typos_str})")
-		template_parts.append("Common typographical errors ({typos})")
+		# By share of the text, so a short CV full of mistakes is not scored like a long one with two
+		spelling_penalty = min(typo_count * 100.0 / word_count * 5.0, 60.0)
+		typos_str = ", ".join(typo_examples[:5])
+		issues_detected.append(f"Spelling mistakes ({typo_count}): {typos_str}")
+		template_parts.append("Spelling mistakes ({typo_total}): {typos}")
+		params["typo_total"] = typo_count
 		params["typos"] = typos_str
 
 	# 5. Long sentences
@@ -125,7 +176,7 @@ def evaluate(extraction: ExtractionResult, sections: dict[str, str], criteria: d
 	norm_factor = 100.0 / max(100, word_count)
 	scaled_penalty = penalties * (norm_factor ** 0.5)
 
-	final_score = max(20.0, min(100.0, 100.0 - scaled_penalty))
+	final_score = max(20.0, min(100.0, 100.0 - scaled_penalty - spelling_penalty))
 
 	if not issues_detected:
 		final_reason = "Writing quality is very good (clean punctuation, capitalization, and structure)."

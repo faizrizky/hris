@@ -245,7 +245,7 @@ def apps_to_hide(conf, roles):
 
 
 def hide_ats_setup(bootinfo, roles):
-	"""The Sigi ATS menu stays at its four working screens for everyone but admins, whatever rights they hold."""
+	"""The Sigi ATS menu stays at its working screens for everyone but admins, whatever rights they hold."""
 	from sentra_ats.lite.profile import filter_items
 	from sentra_ats.lock import ADMIN_ONLY
 

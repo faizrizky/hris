@@ -51,7 +51,8 @@ def _translated(issue: str | None) -> str | None:
 
 
 @frappe.whitelist(methods=["POST"])
-def start_bulk_upload(job_opening: str, file_urls: str | list, consent_confirmed: int = 0) -> dict[str, str]:
+def start_bulk_upload(job_opening: str, file_urls: str | list, consent_confirmed: int = 0,
+		screening_template: str | None = None) -> dict[str, str]:
 	"""Create a batch and start its chain. HR must confirm candidate consent first."""
 	frappe.has_permission("Job Applicant", "create", throw=True)
 	if not int(consent_confirmed or 0):
@@ -62,6 +63,8 @@ def start_bulk_upload(job_opening: str, file_urls: str | list, consent_confirmed
 	if not frappe.db.exists("Job Opening", job_opening):
 		frappe.throw(_("Job Opening {0} not found.").format(job_opening))
 	frappe.has_permission("Job Opening", "read", job_opening, throw=True)
+	if screening_template and not frappe.db.get_value("Resume Screening Template", screening_template, "enabled"):
+		frappe.throw(_("Screening Template {0} is not available.").format(screening_template))
 	urls = json.loads(file_urls) if isinstance(file_urls, str) else list(file_urls)
 	urls = [u for u in dict.fromkeys(urls) if isinstance(u, str) and u]
 	if not urls:
@@ -77,6 +80,7 @@ def start_bulk_upload(job_opening: str, file_urls: str | list, consent_confirmed
 
 	batch = frappe.new_doc("Resume Upload Batch")
 	batch.job_opening = job_opening
+	batch.screening_template = screening_template
 	batch.status = "Queued"
 	batch.total_files = len(urls)
 	batch.processed_files = 0
@@ -138,7 +142,7 @@ def process_upload_item(batch_name: str, item_name: str) -> None:
 	)
 	if not item or item.status not in ("Queued", "Processing"):
 		return
-	job_opening = frappe.db.get_value("Resume Upload Batch", batch_name, "job_opening")
+	job_opening, template = frappe.db.get_value("Resume Upload Batch", batch_name, ["job_opening", "screening_template"])
 	_set_item(item_name, status="Processing")
 	try:
 		extraction = extract_cv(resolve_file_path(item.file_url))
@@ -170,6 +174,8 @@ def process_upload_item(batch_name: str, item_name: str) -> None:
 		applicant.job_title = job_opening
 		applicant.resume_attachment = item.file_url
 		applicant.insert(ignore_permissions=True)
+		if template:  # set before the commit that releases the screening job; empty means the job opening's own
+			frappe.db.set_value("Resume Screening", {"job_applicant": applicant.name}, "template", template)
 		# Attach the uploaded file to the applicant it now belongs to
 		for file_name in frappe.get_all("File", filters={"file_url": item.file_url}, pluck="name"):
 			frappe.db.set_value("File", file_name, {

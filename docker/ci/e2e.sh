@@ -18,9 +18,10 @@ is 200 /api/method/ping
 is 200 /api/method/hris_get_app_update
 is 200 /api/method/hris_get_langganan
 is 403 /api/resource/Employee
+is 403 /api/method/sentra_ats.job_form.options
 is 403 "/api/resource/HR%20Announcement" -X POST -H 'Content-Type: application/json' -d '{}'
 # Parameter kosong harus dijawab wajar, bukan 500.
-for m in web.job_opening_title cv_check.status exit_questionnaire.submit bgc.consent.submit_candidate_consent; do
+for m in web.job_opening_title cv_check.status job_form.save exit_questionnaire.submit bgc.consent.submit_candidate_consent; do
   got="$(curl -s -o /dev/null -m 30 -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' "$BASE/api/method/sentra_ats.$m")"
   [ "$got" -lt 500 ] && ok "$m kosong -> $got" || bad "$m kosong -> $got"
 done

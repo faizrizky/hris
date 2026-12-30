@@ -45,6 +45,13 @@
 
 	$(document).on("app_ready", () => document.documentElement.classList.toggle("hris-restricted", restricted()));
 
+	// No "Remind Me" in the form menu (the Shift+R shortcut goes with it).
+	const toolbar = frappe.ui.form.Toolbar.prototype;
+	const add_remind_me = toolbar.add_remind_me;
+	toolbar.add_remind_me = function () {
+		if (!restricted()) add_remind_me.apply(this, arguments);
+	};
+
 	// Yes/No boxes carry no indicator, so they get the information colour (css/dialog_colors.css).
 	$(document).on("shown.bs.modal", () => {
 		if (cur_dialog?.confirm_dialog) cur_dialog.header.find(".indicator").removeClass("hidden").addClass("blue");
