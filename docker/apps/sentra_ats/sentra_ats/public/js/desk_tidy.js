@@ -4,7 +4,8 @@ const Form = frappe.ui.form.Form.prototype;
 for (const [method, at] of [["add_custom_button", 2], ["remove_custom_button", 1], ["change_custom_button_type", 1]]) {
 	const original = Form[method];
 	Form[method] = function (...args) {
-		const loose = !args[at] || args[at].startsWith("fa fa-");
+		// HRMS greys this one out for non-interviewers; a dropdown item cannot be disabled, so it stays a button.
+		const loose = args[0] !== __("Submit Feedback") && (!args[at] || args[at].startsWith("fa fa-"));
 		if (loose && !frappe.workflow?.get_state_fieldname(this.doctype)) args[at] = __("Actions");
 		return original.apply(this, args);
 	};
