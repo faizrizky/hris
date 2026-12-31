@@ -1,4 +1,4 @@
-// Paste a Google Maps link and the location is read from it, instead of searching the address on our map.
+// The location is found by searching a place or by pasting a Google Maps link, chosen in "Find the Location By".
 function sigi_pin(lat, lng, radius) {
 	const geometry = { type: "Point", coordinates: [lng, lat] };
 	return JSON.stringify({
@@ -25,22 +25,23 @@ frappe.ui.form.on("Shift Location", {
 				if (cur_frm === frm && !frm.doc.latitude) sigi_show_on_map(frm, coords.latitude, coords.longitude);
 			});
 
-		frm.add_custom_button(__("Paste Google Maps Link"), () => {
-			frappe.prompt(
-				{ fieldname: "link", fieldtype: "Data", label: __("Google Maps Link"), reqd: 1 },
-				({ link }) =>
-					frappe.call({ method: "sentra_ats.maps.resolve", args: { link } }).then(({ message }) => {
-						frm.set_value({
-							latitude: message.latitude,
-							longitude: message.longitude,
-							geolocation: sigi_pin(message.latitude, message.longitude, frm.doc.checkin_radius),
-						});
-						sigi_show_on_map(frm, message.latitude, message.longitude);
-						frappe.show_alert({ message: __("Location read from the link."), indicator: "green" });
-					}),
-				__("Google Maps Link"),
-				__("Read Location")
-			);
+		// Pasting reads the link at once, without leaving the box.
+		$(frm.fields_dict.maps_link?.wrapper)
+			.off("paste.sigi")
+			.on("paste.sigi", "input", (e) => setTimeout(() => $(e.target).trigger("change")));
+	},
+
+	maps_link(frm) {
+		const link = (frm.doc.maps_link || "").trim();
+		if (!link) return;
+		frappe.call({ method: "sentra_ats.maps.resolve", args: { link } }).then(({ message }) => {
+			frm.set_value({
+				latitude: message.latitude,
+				longitude: message.longitude,
+				geolocation: sigi_pin(message.latitude, message.longitude, frm.doc.checkin_radius),
+			});
+			sigi_show_on_map(frm, message.latitude, message.longitude);
+			frappe.show_alert({ message: __("Location read from the link."), indicator: "green" });
 		});
 	},
 });
