@@ -1,5 +1,6 @@
 import pytest
 
+from sentra_ats import menu
 from sentra_ats.menu import apps_to_hide, hide_apps
 
 
@@ -269,3 +270,12 @@ def test_arrange_requests_moves_overtime_drops_asset_and_renames_wfh(monkeypatch
 	shift = sidebars["Shift & Attendance"]["items"]
 	assert shift[0]["label"] == "WFH Request"
 	assert [i.get("link_to") or i["label"] for i in shift[1:]] == ["Overtime", "Overtime Request", "Overtime Type"]
+
+
+def test_shared_records_open_in_the_hr_menu_that_lists_them():
+	boot = {"dock": {"hrms": [{"link_to": "Recruitment"}, {"link_to": "HR Setup"}]},
+		"module_sidebars": {"Setup": {"items": [{"link_to": "Designation"}]}, "HR Setup": {"items": [{"link_to": "Designation"}]}},
+		"entity_module": {}, "canonical_shell": {"DocType": {"Designation": "Setup", "Branch": "Setup"}}}
+	menu.own_in_hr(boot)
+	assert boot["canonical_shell"]["DocType"] == {"Designation": "HR Setup", "Branch": "Setup"}  # not listed in HR: left alone
+	assert boot["entity_module"] == {"Designation": "HR Setup"}

@@ -94,6 +94,18 @@ def landing_parts(title, items):
 	return None
 
 
+def own_in_hr(bootinfo, owned=HR_OWNED):
+	"""The desk opens a record in the menu its server map names, ERPNext's for these shared ones. Name the HR menu that
+	lists each, so opening a Designation or Department from an HR form does not jump to Sigi General."""
+	sidebars = bootinfo.get("module_sidebars") or {}
+	menus = [e.get("link_to") for e in (bootinfo.get("dock") or {}).get("hrms") or []]
+	for doctype in owned:
+		home = next((m for m in menus if any(i.get("link_to") == doctype for i in (sidebars.get(m) or {}).get("items") or [])), None)
+		if home:
+			bootinfo.setdefault("entity_module", {})[doctype] = home
+			bootinfo.setdefault("canonical_shell", {}).setdefault("DocType", {})[doctype] = home
+
+
 def set_landing(bootinfo, apps=("erpnext", "hrms")):
 	"""`hris_landing` maps a menu's own route (slug) to where it should open (read by public/js/landing.js), and each
 	app tile opens its first menu that has a dashboard."""
@@ -317,6 +329,7 @@ def extend_bootinfo(bootinfo):
 		prune_menus(bootinfo)  # after the Roster link is added, before the landing pages are chosen
 		if limit := menu_limit(conf):
 			keep_only(bootinfo, limit)
+		own_in_hr(bootinfo)
 		set_landing(bootinfo)
 		rename_apps(bootinfo, conf.get("hris_menu_rename") or RENAMES)
 		hide_apps(bootinfo, apps_to_hide(conf, set(frappe.get_roles())))
