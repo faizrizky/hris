@@ -110,6 +110,7 @@ doctype_js = {
 	"Job Applicant": "public/js/job_applicant.js",
 	"Job Opening": "public/js/job_opening.js",
 	"Shift Location": "public/js/shift_location.js",
+	"Employee Attendance Tool": "public/js/employee_attendance_tool.js",
 	"Exit Interview": "public/js/exit_interview.js",
 	"Employee Transfer": "public/js/employee_transfer.js",
 	"Employee Promotion": "public/js/employee_transfer.js",
