@@ -229,6 +229,34 @@ def setup_transfer_fields():
 	]}, update=True)
 
 
+def setup_retirement_on_exit_tab():
+	"""HR reads the retirement date with the other leaving dates, not under Joining."""
+	frappe.clear_cache(doctype="Employee")
+	names = [f.fieldname for f in frappe.get_meta("Employee").fields]
+	if "date_of_retirement" not in names or "relieving_date" not in names:
+		return
+	names.remove("date_of_retirement")
+	names.insert(names.index("relieving_date") + 1, "date_of_retirement")
+	frappe.make_property_setter(
+		{
+			"doctype": "Employee",
+			"doctype_or_field": "DocType",
+			"property": "field_order",
+			"value": json.dumps(names),
+			"property_type": "Data",
+		}
+	)
+	frappe.clear_cache(doctype="Employee")
+
+
+def setup_one_exit_summary():
+	"""The interview is written up on Exit Interview; the second summary box on Employee Separation is hidden, not dropped."""
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	if frappe.get_meta("Employee Separation").has_field("exit_interview"):
+		make_property_setter("Employee Separation", "exit_interview", "hidden", 1, "Check")
+
+
 def setup_job_applicant_layout():
 	"""Susun bagian Resume di Job Applicant menjadi dua kolom:
 	kiri  = Link, Resume Score, Resume Screening
@@ -918,6 +946,8 @@ def after_migrate():
 	mute_mail_when_unconfigured()
 	setup_employee_form()
 	setup_approver_label()
+	setup_retirement_on_exit_tab()
+	setup_one_exit_summary()
 	setup_desk_menu()
 	backfill_employee_documents()
 	setup_offboarding()

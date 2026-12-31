@@ -1,14 +1,42 @@
 // Paste a Google Maps link and the location is read from it, instead of searching the address on our map.
+function sigi_pin(lat, lng, radius) {
+	const geometry = { type: "Point", coordinates: [lng, lat] };
+	return JSON.stringify({
+		type: "FeatureCollection",
+		features: [
+			{ type: "Feature", properties: { point_type: "circle", radius: radius || 100 }, geometry },
+			{ type: "Feature", properties: {}, geometry },
+		],
+	});
+}
+
+// The map is drawn a moment after the form; wait for it.
+function sigi_show_on_map(frm, lat, lng, tries = 0) {
+	const map = frm.fields_dict.geolocation?.map;
+	if (map) setTimeout(() => map.setView([lat, lng], 17), 500);
+	else if (tries < 25) setTimeout(() => sigi_show_on_map(frm, lat, lng, tries + 1), 300);
+}
+
 frappe.ui.form.on("Shift Location", {
 	refresh(frm) {
+		// A new record opens the map where the person is, not on the desk's default city. Only the view moves: the pin is theirs to place.
+		if (frm.is_new() && !frm.doc.latitude)
+			navigator.geolocation?.getCurrentPosition(({ coords }) => {
+				if (cur_frm === frm && !frm.doc.latitude) sigi_show_on_map(frm, coords.latitude, coords.longitude);
+			});
+
 		frm.add_custom_button(__("Paste Google Maps Link"), () => {
 			frappe.prompt(
 				{ fieldname: "link", fieldtype: "Data", label: __("Google Maps Link"), reqd: 1 },
 				({ link }) =>
 					frappe.call({ method: "sentra_ats.maps.resolve", args: { link } }).then(({ message }) => {
-						frm.set_value({ geolocation: "", latitude: message.latitude, longitude: message.longitude });
-						frm.dirty();
-						frappe.show_alert({ message: __("Location read from the link. Save to update the map."), indicator: "green" });
+						frm.set_value({
+							latitude: message.latitude,
+							longitude: message.longitude,
+							geolocation: sigi_pin(message.latitude, message.longitude, frm.doc.checkin_radius),
+						});
+						sigi_show_on_map(frm, message.latitude, message.longitude);
+						frappe.show_alert({ message: __("Location read from the link."), indicator: "green" });
 					}),
 				__("Google Maps Link"),
 				__("Read Location")
