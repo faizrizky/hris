@@ -94,16 +94,25 @@ def landing_parts(title, items):
 	return None
 
 
-def own_in_hr(bootinfo, owned=HR_OWNED):
-	"""The desk opens a record in the menu its server map names, ERPNext's for these shared ones. Name the HR menu that
-	lists each, so opening a Designation or Department from an HR form does not jump to Sigi General."""
+def stay_in_hr(bootinfo):
+	"""The desk switches menus to the one its server map names for a record, so following a link on an HR or ATS form
+	jumped to Sigi General, Users, Printing and so on. A record an HR menu lists opens there; any other record outside
+	our menus gets no owner at all, which keeps the menu already on screen."""
 	sidebars = bootinfo.get("module_sidebars") or {}
-	menus = [e.get("link_to") for e in (bootinfo.get("dock") or {}).get("hrms") or []]
-	for doctype in owned:
-		home = next((m for m in menus if any(i.get("link_to") == doctype for i in (sidebars.get(m) or {}).get("items") or [])), None)
+	dock = bootinfo.get("dock") or {}
+	hr = [e.get("link_to") for e in dock.get("hrms") or []]
+	ours = set(hr) | {e.get("link_to") for e in dock.get("sentra_ats") or []}
+	canonical = (bootinfo.get("canonical_shell") or {}).get("DocType") or {}
+	owners = bootinfo.get("entity_module") or {}
+	for doctype, shell in list(canonical.items()):
+		if shell in ours:
+			continue
+		home = next((m for m in hr if any(i.get("link_to") == doctype for i in (sidebars.get(m) or {}).get("items") or [])), None)
 		if home:
-			bootinfo.setdefault("entity_module", {})[doctype] = home
-			bootinfo.setdefault("canonical_shell", {}).setdefault("DocType", {})[doctype] = home
+			canonical[doctype] = owners[doctype] = home
+		else:
+			canonical.pop(doctype)
+			owners.pop(doctype, None)
 
 
 def set_landing(bootinfo, apps=("erpnext", "hrms")):
@@ -329,7 +338,7 @@ def extend_bootinfo(bootinfo):
 		prune_menus(bootinfo)  # after the Roster link is added, before the landing pages are chosen
 		if limit := menu_limit(conf):
 			keep_only(bootinfo, limit)
-		own_in_hr(bootinfo)
+		stay_in_hr(bootinfo)
 		set_landing(bootinfo)
 		rename_apps(bootinfo, conf.get("hris_menu_rename") or RENAMES)
 		hide_apps(bootinfo, apps_to_hide(conf, set(frappe.get_roles())))
