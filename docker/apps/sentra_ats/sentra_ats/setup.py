@@ -229,6 +229,62 @@ def setup_transfer_fields():
 	]}, update=True)
 
 
+def setup_retirement_on_exit_tab():
+	"""HR reads the retirement date with the other leaving dates, not under Joining."""
+	frappe.clear_cache(doctype="Employee")
+	names = [f.fieldname for f in frappe.get_meta("Employee").fields]
+	if "date_of_retirement" not in names or "relieving_date" not in names:
+		return
+	names.remove("date_of_retirement")
+	names.insert(names.index("relieving_date") + 1, "date_of_retirement")
+	frappe.make_property_setter(
+		{
+			"doctype": "Employee",
+			"doctype_or_field": "DocType",
+			"property": "field_order",
+			"value": json.dumps(names),
+			"property_type": "Data",
+		}
+	)
+	frappe.clear_cache(doctype="Employee")
+
+
+def setup_one_exit_summary():
+	"""The interview is written up on Exit Interview; the second summary box on Employee Separation is hidden, not dropped."""
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	if frappe.get_meta("Employee Separation").has_field("exit_interview"):
+		make_property_setter("Employee Separation", "exit_interview", "hidden", 1, "Check")
+
+
+def setup_shift_location_form():
+	"""Shift Location opens in full, and one dropdown picks between searching a place and pasting a Maps link."""
+	frappe.clear_cache(doctype="Shift Location")
+	if not frappe.get_meta("Shift Location").has_field("search_location"):
+		return  # the search box and map come from the seed
+	create_custom_fields({"Shift Location": [
+		{"fieldname": "location_method", "label": "Find the Location By", "fieldtype": "Select",
+			"options": "Search Place\nPaste Google Maps Link", "default": "Search Place",
+			"insert_after": "location_name", "no_copy": 1, "print_hide": 1},
+		{"fieldname": "maps_link", "label": "Google Maps Link", "fieldtype": "Data", "length": 1000,
+			"depends_on": 'eval:doc.location_method=="Paste Google Maps Link"', "insert_after": "location_method",
+			"description": "Paste the link copied from Google Maps; the map and coordinates follow.",
+			"no_copy": 1, "print_hide": 1},
+	]}, update=True)
+	names = [f.fieldname for f in frappe.get_meta("Shift Location").fields
+		if f.fieldname not in ("location_method", "maps_link")]
+	pos = names.index("search_location")
+	names[pos:pos] = ["location_method", "maps_link"]
+	for field, prop, value, kind in (
+		(None, "field_order", json.dumps(names), "Data"),
+		(None, "quick_entry", 0, "Check"),
+		("search_location", "depends_on", 'eval:doc.location_method!="Paste Google Maps Link"', "Data"),
+	):
+		frappe.make_property_setter({"doctype": "Shift Location", "doctype_or_field": "DocField" if field else "DocType",
+			"fieldname": field, "property": prop, "value": value, "property_type": kind})
+	frappe.clear_cache(doctype="Shift Location")
+
+
 def setup_job_applicant_layout():
 	"""Susun bagian Resume di Job Applicant menjadi dua kolom:
 	kiri  = Link, Resume Score, Resume Screening
@@ -886,12 +942,14 @@ def after_install():
 
 
 def setup_approver_label():
-	"""Label only: the Shift Request approver field and the Department table are shown as Shift/Overtime/WFH."""
+	"""Labels only: the Shift Request approver field and the Department table are shown as Shift/Overtime/WFH, and the
+	leave section whose one visible field is the colour is named for it."""
 	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
 	for dt in ("Employee", "Department"):
 		if frappe.get_meta(dt).has_field("shift_request_approver"):
 			make_property_setter(dt, "shift_request_approver", "label", "Shift/Overtime/WFH Request Approver", "Data")
+	make_property_setter("Leave Application", "sb_other_details", "label", "Roster Color", "Data")
 
 
 def after_migrate():
@@ -916,6 +974,9 @@ def after_migrate():
 	mute_mail_when_unconfigured()
 	setup_employee_form()
 	setup_approver_label()
+	setup_retirement_on_exit_tab()
+	setup_one_exit_summary()
+	setup_shift_location_form()
 	setup_desk_menu()
 	backfill_employee_documents()
 	setup_offboarding()

@@ -82,3 +82,10 @@ def setup():
 	add_permission("Employee", ADMIN, LEVEL)
 	for ptype in ("read", "write"):
 		update_permission_property("Employee", ADMIN, LEVEL, ptype, 1)
+
+
+def fill_employee_number(doc, method=None):
+	"""A site whose HR Settings makes the number mandatory refused to save employees created without one (a transfer
+	failed on submit). HRMS itself fills old records with the ID."""
+	if not doc.get("employee_number"):
+		doc.employee_number = doc.name

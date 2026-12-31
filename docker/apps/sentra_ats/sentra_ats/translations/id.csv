@@ -1460,7 +1460,7 @@ New Photo vs ID Card (%),Foto Baru vs Kartu Identitas (%)
 HR Decision,Keputusan SDM
 Decided By,Diputuskan Oleh
 Decided On,Diputuskan Pada
-Superseded,Digantikan
+Superseded,Diubah
 Match Scores,Skor Kecocokan
 Match with ID Card (%),Kecocokan dengan Kartu Identitas (%)
 Match with Profile Photo (%),Kecocokan dengan Foto Profil (%)
@@ -5908,3 +5908,13 @@ Choose a screening template.,Pilih template skrining.
 Fill In Job Form,Isi Formulir Lowongan
 Choose a company.,Pilih perusahaan.
 Upload resume (PDF or Word),Unggah resume (PDF atau Word),
+Roster Color,Warna Roster,
+Find the Location By,Cari Lokasi Dengan,
+Search Place,Cari Tempat,
+Paste Google Maps Link,Tempel Link Google Maps,
+Paste the link copied from Google Maps; the map and coordinates follow.,Tempel link yang disalin dari Google Maps; peta dan koordinat mengikuti.,
+Location read from the link.,Lokasi terbaca dari link.,
+Before You Mark Attendance,Sebelum Menandai Kehadiran,
+Attendance marked here is not checked against face or location.,Kehadiran yang ditandai di sini tidak diverifikasi dengan wajah maupun lokasi.,
+It applies to every employee you select at once and counts in reports and payroll.,Berlaku untuk semua karyawan yang dipilih sekaligus dan dihitung di laporan serta penggajian.,
+Use it only for corrections or when employees cannot clock in from their phones.,Gunakan hanya untuk koreksi atau saat karyawan tidak bisa absen dari ponsel.,
