@@ -31,34 +31,28 @@ CUSTOM_FIELDS = {
 			"insert_after": "screening_template",
 		},
 		{
-			"fieldname": "min_years_experience",
-			"label": "Minimum Experience (Years)",
-			"fieldtype": "Float",
-			"insert_after": "min_education",
-		},
-		{
-			"fieldname": "column_break_screening",
-			"fieldtype": "Column Break",
-			"insert_after": "min_years_experience",
-		},
-		{
 			"fieldname": "education_majors",
 			"label": "Education Majors",
 			"fieldtype": "Small Text",
 			"description": "Separate with comma or new line",
-			"insert_after": "resume_screening",
+			"insert_after": "min_education",
+		},
+		{
+			"fieldname": "min_years_experience",
+			"label": "Minimum Experience (Years)",
+			"fieldtype": "Float",
+			"insert_after": "education_majors",
 		},
 		{
 			"fieldname": "relevant_titles",
 			"label": "Relevant Job Titles",
 			"fieldtype": "Small Text",
 			"description": "Separate with comma or new line",
-			"insert_after": "education_majors",
+			"insert_after": "min_years_experience",
 		},
 		{
-			"fieldname": "section_break_skills",
-			"label": "Skills & Certifications",
-			"fieldtype": "Section Break",
+			"fieldname": "column_break_screening",
+			"fieldtype": "Column Break",
 			"insert_after": "relevant_titles",
 		},
 		{
@@ -66,7 +60,7 @@ CUSTOM_FIELDS = {
 			"label": "Required Skills",
 			"fieldtype": "Small Text",
 			"description": "One skill per line",
-			"insert_after": "section_break_skills",
+			"insert_after": "column_break_screening",
 		},
 		{
 			"fieldname": "preferred_skills",
@@ -196,6 +190,8 @@ BANK_FIELDS = {
 
 def setup_custom_fields():
 	create_custom_fields(CUSTOM_FIELDS, update=True)
+	# The "Skills & Certifications" heading is gone; create_custom_fields never removes a field.
+	frappe.delete_doc_if_exists("Custom Field", "Job Opening-section_break_skills")
 	create_custom_fields(BANK_FIELDS, update=True)
 	create_custom_fields(
 		{"User": [{"fieldname": "custom_menu_color", "label": "Menu Color", "fieldtype": "Data", "insert_after": "desk_theme", "hidden": 1, "no_copy": 1}]},
