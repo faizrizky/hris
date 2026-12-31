@@ -31,34 +31,28 @@ CUSTOM_FIELDS = {
 			"insert_after": "screening_template",
 		},
 		{
-			"fieldname": "min_years_experience",
-			"label": "Minimum Experience (Years)",
-			"fieldtype": "Float",
-			"insert_after": "min_education",
-		},
-		{
-			"fieldname": "column_break_screening",
-			"fieldtype": "Column Break",
-			"insert_after": "min_years_experience",
-		},
-		{
 			"fieldname": "education_majors",
 			"label": "Education Majors",
 			"fieldtype": "Small Text",
 			"description": "Separate with comma or new line",
-			"insert_after": "resume_screening",
+			"insert_after": "min_education",
+		},
+		{
+			"fieldname": "min_years_experience",
+			"label": "Minimum Experience (Years)",
+			"fieldtype": "Float",
+			"insert_after": "education_majors",
 		},
 		{
 			"fieldname": "relevant_titles",
 			"label": "Relevant Job Titles",
 			"fieldtype": "Small Text",
 			"description": "Separate with comma or new line",
-			"insert_after": "education_majors",
+			"insert_after": "min_years_experience",
 		},
 		{
-			"fieldname": "section_break_skills",
-			"label": "Skills & Certifications",
-			"fieldtype": "Section Break",
+			"fieldname": "column_break_screening",
+			"fieldtype": "Column Break",
 			"insert_after": "relevant_titles",
 		},
 		{
@@ -66,7 +60,7 @@ CUSTOM_FIELDS = {
 			"label": "Required Skills",
 			"fieldtype": "Small Text",
 			"description": "One skill per line",
-			"insert_after": "section_break_skills",
+			"insert_after": "column_break_screening",
 		},
 		{
 			"fieldname": "preferred_skills",
@@ -196,6 +190,8 @@ BANK_FIELDS = {
 
 def setup_custom_fields():
 	create_custom_fields(CUSTOM_FIELDS, update=True)
+	# The "Skills & Certifications" heading is gone; create_custom_fields never removes a field.
+	frappe.delete_doc_if_exists("Custom Field", "Job Opening-section_break_skills")
 	create_custom_fields(BANK_FIELDS, update=True)
 	create_custom_fields(
 		{"User": [{"fieldname": "custom_menu_color", "label": "Menu Color", "fieldtype": "Data", "insert_after": "desk_theme", "hidden": 1, "no_copy": 1}]},
@@ -241,10 +237,13 @@ def setup_job_applicant_layout():
 	frappe.clear_cache(doctype="Job Applicant")
 	names = [f.fieldname for f in frappe.get_meta("Job Applicant").fields]
 	block = [
+		"resume_attachment",
+		"resume_preview_html",
+		"open_resume_button",
 		"resume_score",
 		"resume_screening",
 		"column_break_screening",
-		"resume_attachment",
+		"resume_link",
 		"screening_status",
 		"background_check",
 		"section_break_cover",
@@ -252,10 +251,10 @@ def setup_job_applicant_layout():
 		"bgc_risk_level",
 		"bgc_conclusion",
 	]
-	if "open_resume_button" not in names or any(b not in names for b in block):
+	if "section_break_6" not in names or any(b not in names for b in block):
 		return
 	names = [n for n in names if n not in block]
-	pos = names.index("open_resume_button") + 1
+	pos = names.index("section_break_6") + 1  # the Resume section
 	names[pos:pos] = block
 	frappe.make_property_setter(
 		{
@@ -338,6 +337,7 @@ def setup_job_application_form():
 
 	for dt in ("Job Applicant", "Interview"):
 		make_property_setter(dt, "resume_link", "label", "Portfolio Link", "Data")
+	make_property_setter("Job Applicant", "resume_attachment", "label", "Resume", "Data")
 
 
 NUMBER_CARDS = [

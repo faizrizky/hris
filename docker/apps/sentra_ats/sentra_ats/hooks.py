@@ -83,6 +83,7 @@ app_include_js = [
 	_asset("js/wfh_schedule.js"),
 	_asset("js/accessibility.js"),
 	_asset("js/restrictions.js"),
+	_asset("js/desk_tidy.js"),
 ]
 
 # include js, css files in header of web template

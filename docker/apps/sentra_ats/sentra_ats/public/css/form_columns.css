@@ -41,3 +41,12 @@
 .form-footer .timeline-actions .action-btn.btn-secondary {
 	display: none;
 }
+
+/* The CV field reads as an input you click, not as a small "Attach" button. */
+.frappe-control[data-fieldname="resume_attachment"] .btn-attach {
+	width: 100%;
+	height: var(--input-height, 28px);
+	justify-content: flex-start;
+	text-align: left;
+	background: var(--control-bg);
+}

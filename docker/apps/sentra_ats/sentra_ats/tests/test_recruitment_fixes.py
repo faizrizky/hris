@@ -42,6 +42,13 @@ def test_applicant_stage_only_moves_forward(monkeypatch, current, new, moves):
 	assert bool(db.sets) is moves
 
 
+def test_a_rejected_applicant_stays_rejected(monkeypatch):
+	db = FakeDb({("Job Applicant", "A", "recruitment_stage"): "Rejected", ("Job Applicant", "A", "status"): "Rejected"})
+	monkeypatch.setattr(frappe, "db", db, raising=False)
+	workflow.advance_stage("A", "Screening")
+	assert not db.sets
+
+
 def _as(monkeypatch, user, roles, employees, own="EMP-1"):
 	"""`employees` answers frappe.get_all for the team lookups: (filter key) -> names."""
 	monkeypatch.setattr(frappe, "get_roles", lambda u=None: roles, raising=False)

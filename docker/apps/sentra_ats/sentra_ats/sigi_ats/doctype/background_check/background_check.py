@@ -136,6 +136,13 @@ class BackgroundCheck(Document):
 					if tmpl:
 						acc.profile_url = tmpl.replace("{username}", acc.username.strip().lstrip("@"))
 
+	def after_insert(self):
+		# Added from its own form, not only through the applicant's button
+		if self.job_applicant:
+			from sentra_ats.scoring.workflow import advance_stage
+
+			advance_stage(self.job_applicant, "Background Check")
+
 	def on_update(self):
 		# Penarikan persetujuan -> Hapus semua temuan (Finding), folder crawl, dan cache Redis
 		if self.consent_status == "Withdrawn":

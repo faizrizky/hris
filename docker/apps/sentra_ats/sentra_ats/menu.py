@@ -94,6 +94,27 @@ def landing_parts(title, items):
 	return None
 
 
+def stay_in_hr(bootinfo):
+	"""The desk switches menus to the one its server map names for a record, so following a link on an HR or ATS form
+	jumped to Sigi General, Users, Printing and so on. A record an HR menu lists opens there; any other record outside
+	our menus gets no owner at all, which keeps the menu already on screen."""
+	sidebars = bootinfo.get("module_sidebars") or {}
+	dock = bootinfo.get("dock") or {}
+	hr = [e.get("link_to") for e in dock.get("hrms") or []]
+	ours = set(hr) | {e.get("link_to") for e in dock.get("sentra_ats") or []}
+	canonical = (bootinfo.get("canonical_shell") or {}).get("DocType") or {}
+	owners = bootinfo.get("entity_module") or {}
+	for doctype, shell in list(canonical.items()):
+		if shell in ours:
+			continue
+		home = next((m for m in hr if any(i.get("link_to") == doctype for i in (sidebars.get(m) or {}).get("items") or [])), None)
+		if home:
+			canonical[doctype] = owners[doctype] = home
+		else:
+			canonical.pop(doctype)
+			owners.pop(doctype, None)
+
+
 def set_landing(bootinfo, apps=("erpnext", "hrms")):
 	"""`hris_landing` maps a menu's own route (slug) to where it should open (read by public/js/landing.js), and each
 	app tile opens its first menu that has a dashboard."""
@@ -317,6 +338,7 @@ def extend_bootinfo(bootinfo):
 		prune_menus(bootinfo)  # after the Roster link is added, before the landing pages are chosen
 		if limit := menu_limit(conf):
 			keep_only(bootinfo, limit)
+		stay_in_hr(bootinfo)
 		set_landing(bootinfo)
 		rename_apps(bootinfo, conf.get("hris_menu_rename") or RENAMES)
 		hide_apps(bootinfo, apps_to_hide(conf, set(frappe.get_roles())))

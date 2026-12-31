@@ -1,5 +1,6 @@
 import pytest
 
+from sentra_ats import menu
 from sentra_ats.menu import apps_to_hide, hide_apps
 
 
@@ -269,3 +270,14 @@ def test_arrange_requests_moves_overtime_drops_asset_and_renames_wfh(monkeypatch
 	shift = sidebars["Shift & Attendance"]["items"]
 	assert shift[0]["label"] == "WFH Request"
 	assert [i.get("link_to") or i["label"] for i in shift[1:]] == ["Overtime", "Overtime Request", "Overtime Type"]
+
+
+def test_links_from_hr_menus_do_not_jump_outside_hr():
+	boot = {"dock": {"hrms": [{"link_to": "Recruitment"}, {"link_to": "HR Setup"}], "sentra_ats": [{"link_to": "Sigi ATS"}]},
+		"module_sidebars": {"Setup": {"items": [{"link_to": "Designation"}]}, "HR Setup": {"items": [{"link_to": "Designation"}]}},
+		"entity_module": {"Company": "Setup"},
+		"canonical_shell": {"DocType": {"Designation": "Setup", "Company": "Setup", "Job Applicant": "Recruitment", "Resume Screening": "Sigi ATS"}}}
+	menu.stay_in_hr(boot)
+	# listed in HR: opens there. Not listed: no owner, the menu on screen stays. HR's and ATS's own: untouched.
+	assert boot["canonical_shell"]["DocType"] == {"Designation": "HR Setup", "Job Applicant": "Recruitment", "Resume Screening": "Sigi ATS"}
+	assert boot["entity_module"] == {"Designation": "HR Setup"}
