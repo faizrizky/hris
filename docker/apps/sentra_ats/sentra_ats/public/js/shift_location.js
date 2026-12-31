@@ -20,10 +20,13 @@ function sigi_show_on_map(frm, lat, lng, tries = 0) {
 frappe.ui.form.on("Shift Location", {
 	refresh(frm) {
 		// A new record opens the map where the person is, not on the desk's default city. Only the view moves: the pin is theirs to place.
-		if (frm.is_new() && !frm.doc.latitude)
-			navigator.geolocation?.getCurrentPosition(({ coords }) => {
-				if (cur_frm === frm && !frm.doc.latitude) sigi_show_on_map(frm, coords.latitude, coords.longitude);
-			});
+		if (frm.is_new() && !frm.doc.latitude) {
+			const show = (lat, lng) => {
+				if (cur_frm === frm && !frm.doc.latitude) sigi_show_on_map(frm, lat, lng);
+			};
+			show(-6.1754, 106.8272); // Jakarta until, or unless, the browser gives a position (never over plain HTTP)
+			navigator.geolocation?.getCurrentPosition(({ coords }) => show(coords.latitude, coords.longitude));
+		}
 
 		// Pasting reads the link at once, without leaving the box.
 		$(frm.fields_dict.maps_link?.wrapper)
