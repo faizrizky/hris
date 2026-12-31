@@ -226,6 +226,7 @@ def trigger_screening_if_eligible(doc):
 
 def enqueue_screening(screening_name: str, applicant: str) -> None:
 	frappe.db.set_value("Job Applicant", applicant, {"resume_screening": screening_name, "screening_status": "Queued"})
+	advance_stage(applicant, "Screening")  # as soon as it is screened, whatever the outcome
 
 	# Masukkan ke background queue long
 	frappe.enqueue(
@@ -343,12 +344,10 @@ def _process_resume_screening(screening_name: str):
 		applicant.db_set("screening_status", "Needs Review")
 		return
 
-	# 6. Salin hasil ke Job Applicant dan transisi stage ke 'Screening'
+	# 6. Salin hasil ke Job Applicant dan stage sudah 'Screening' sejak antre
 	applicant.db_set("resume_screening", screening.name)
 	applicant.db_set("resume_score", screening.total_score)
 	applicant.db_set("screening_status", "Done")
-	if applicant.get("recruitment_stage") in ("New Applied", None):
-		applicant.db_set("recruitment_stage", "Screening")
 
 	# Beri tahu form Job Applicant yang sedang terbuka agar memuat ulang sendiri
 	frappe.publish_realtime(
@@ -490,6 +489,8 @@ STAGES = ("New Applied", "Screening", "Background Check", "Interview", "Offer", 
 def advance_stage(applicant: str, stage: str) -> None:
 	"""A stage only moves forward: saving an old interview after the offer must not pull the applicant back."""
 	current = frappe.db.get_value("Job Applicant", applicant, "recruitment_stage")
+	if current == "Rejected" and frappe.db.get_value("Job Applicant", applicant, "status") == "Rejected":
+		return
 	if current in STAGES and STAGES.index(current) >= STAGES.index(stage):
 		return
 	frappe.db.set_value("Job Applicant", applicant, "recruitment_stage", stage)
