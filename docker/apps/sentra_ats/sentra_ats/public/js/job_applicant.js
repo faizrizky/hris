@@ -25,10 +25,11 @@ function sentra_ats_wait_for_screening(frm) {
 frappe.ui.form.on("Job Applicant", {
 	after_save(frm) {
 		if (frm.doc.resume_attachment) sentra_ats_wait_for_screening(frm);
-		else frm.fields_dict.resume_attachment?.$input?.text(__("Upload resume (PDF or Word)"));
 	},
 
 	refresh(frm) {
+		if (!frm.doc.resume_attachment) frm.fields_dict.resume_attachment?.$input?.text(__("Upload resume (PDF or Word)"));
+
 		if (["Queued", "Screening"].includes(frm.doc.screening_status)) {
 			frm.dashboard.set_headline(__("Resume screening in progress..."), "blue");
 			sentra_ats_wait_for_screening(frm);
