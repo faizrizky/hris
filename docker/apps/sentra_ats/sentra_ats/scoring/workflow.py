@@ -181,6 +181,11 @@ def on_job_applicant_update(doc, method=None):
 	if doc.status == "Rejected" and doc.get("recruitment_stage") != "Rejected":
 		doc.db_set("recruitment_stage", "Rejected")
 
+	if doc.get("resume_link") and doc.has_value_changed("resume_link"):
+		# Interviews copy the link when they are made; one added later must reach the open ones too
+		frappe.db.set_value("Interview", {"job_applicant": doc.name, "docstatus": 0, "resume_link": ("is", "not set")},
+			"resume_link", doc.resume_link)
+
 	trigger_screening_if_eligible(doc)
 
 

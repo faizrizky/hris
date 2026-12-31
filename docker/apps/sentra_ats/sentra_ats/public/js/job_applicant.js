@@ -25,6 +25,7 @@ function sentra_ats_wait_for_screening(frm) {
 frappe.ui.form.on("Job Applicant", {
 	after_save(frm) {
 		if (frm.doc.resume_attachment) sentra_ats_wait_for_screening(frm);
+		else frm.fields_dict.resume_attachment?.$input?.text(__("Upload resume (PDF or Word)"));
 	},
 
 	refresh(frm) {
