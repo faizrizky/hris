@@ -886,6 +886,10 @@ def after_install():
 
 
 def setup_approver_label():
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter as set_property
+
+	# Its only field HR sees is the leave's colour
+	set_property("Leave Application", "sb_other_details", "label", "Roster Color", "Data")
 	"""Label only: the Shift Request approver field and the Department table are shown as Shift/Overtime/WFH."""
 	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
