@@ -84,9 +84,10 @@ jobs:
         run: |
           docker compose exec -T backend bench --site "$SITE" set-config allow_tests true
           docker compose exec -T backend bench --site "$SITE" run-tests --app sentra_ats
-          # Tes pytest; satu di antaranya membaca halaman cek CV dari sumbernya, yang tidak ikut ke image.
+          # Tes pytest; sebagian membaca halaman cek CV dan Server Script dari sumbernya, yang tidak ikut ke image.
           docker compose exec -T backend mkdir -p /home/frappe/frappe-bench/login-web/src/app/check-resume
           docker compose cp login-web/src/app/check-resume/page.tsx backend:/home/frappe/frappe-bench/login-web/src/app/check-resume/page.tsx
+          docker compose cp server-scripts backend:/home/frappe/frappe-bench/server-scripts
           docker compose exec -T -w /home/frappe/frappe-bench/sites -e ATS_TEST_SITE="$SITE" backend \
             ../env/bin/python -m pytest -q -p no:cacheprovider -rs ../apps/sentra_ats/sentra_ats
       - name: Data contoh dan Server Script

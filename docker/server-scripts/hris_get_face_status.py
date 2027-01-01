@@ -15,8 +15,12 @@ act = fl_active(emp)
 pend = frappe.get_all("Face Enrollment", filters={"employee": emp, "status": "Pending"}, fields=["name"], limit_page_length=1)
 last = frappe.get_all("Face Enrollment", filters={"employee": emp}, fields=["name", "status", "hr_note"],
                       order_by="creation desc", limit_page_length=1)
+# Wajah Active yang masih diterima hris_checkin tetap "active" walau ada pengajuan baru: aplikasi menahan Clock In saat "pending".
+usable = act and not (act.needs_reenroll and act.grace_until
+                      and frappe.utils.getdate(frappe.utils.nowdate()) > frappe.utils.getdate(act.grace_until))
 if pend:
-    state = "pending"
+    state = "active" if usable else "pending"
+    grace = str(act.grace_until) if act and act.grace_until else None
 elif act:
     state = "needs_reenroll" if act.needs_reenroll else "active"
     grace = str(act.grace_until) if act.grace_until else None
