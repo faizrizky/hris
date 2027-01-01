@@ -11,8 +11,7 @@ import {
 } from "@/services/types";
 import {
   isValidEmail,
-  findShortcomings,
-  completenessPercent,
+  completeness,
   isValidPhone,
 } from "@/utils/ProfileCompleteness";
 import { useT } from "@/i18n";
@@ -44,8 +43,10 @@ export function useProfileEdit({
   }, [employee, attempt]);
   const update = (patch: Partial<EditableProfile>) =>
     setDraft((prev) => (prev ? { ...prev, ...patch } : prev));
-  const percent = draft ? completenessPercent(draft) : 0;
-  const shortcomings = draft ? findShortcomings(draft) : [];
+  const { percent, missing } =
+    profile && draft
+      ? completeness({ ...profile, editable: draft })
+      : { percent: 0, missing: 0 };
   const hasInvalidEmail =
     !!draft?.personalEmail && !isValidEmail(draft.personalEmail);
   const [datePickerTarget, setDatePickerTarget] = useState<number | null>(null);
@@ -163,7 +164,7 @@ export function useProfileEdit({
     setAttempt,
     update,
     percent,
-    shortcomings,
+    missing,
     hasInvalidEmail,
     datePickerTarget,
     setDatePickerTarget,

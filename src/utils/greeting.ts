@@ -73,10 +73,11 @@ export function getShiftInfo(
   clock: ClockState | null,
   locationName: string,
 ): string {
-  if (!clock?.shiftStart || !clock.shiftEnd) return translate("hm.shift");
+  if (!clock) return "";
+  if (!clock.shiftStart || !clock.shiftEnd) return translate("hm.shift");
   return translate("hm.shiftInfo", {
     mulai: dot(clock.shiftStart),
     selesai: dot(clock.shiftEnd),
     lokasi: locationName,
-  });
+  }).replace(/\s*·\s*$/, "");
 }

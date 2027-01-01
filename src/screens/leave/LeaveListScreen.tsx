@@ -17,6 +17,7 @@ import { useTheme } from "@/theme/ThemeContext";
 import { useSession } from "@/services/session";
 import { ErrorState } from "@/components/ErrorState";
 import { useT } from "@/i18n";
+import { useWebMenu } from "@/services/webMenu";
 import { EmptyState } from "@/components/EmptyState";
 import { goBackOrHome } from "@/navigation/navigationBack";
 import { useLeaveList } from "@/hooks/useLeaveList";
@@ -27,6 +28,7 @@ import {
 } from "./LeaveCards";
 
 export function LeaveListScreen({ navigation }: ScreenProps) {
+  const { canOpen } = useWebMenu();
   const { balances, requests, errorMessage, retryLoad } = useLeaveList();
   const { employee } = useSession();
   const insets = useSafeAreaInsets();
@@ -67,23 +69,32 @@ export function LeaveListScreen({ navigation }: ScreenProps) {
         ListHeaderComponent={
           <>
             <>
-              <LeaveBalanceCard balances={balances} isLoading={isLoading} />
+              {canOpen("LeaveRequest", "cuti") && (
+                <>
+                  <LeaveBalanceCard balances={balances} isLoading={isLoading} />
 
-              <View style={styles.actionGrid}>
-                <Pressable
-                  style={styles.actionCard}
-                  onPress={() =>
-                    navigation.navigate("LeaveRequest", {
-                      kind: "cuti",
-                      n: Date.now(),
-                    })
-                  }
-                >
-                  <Ionicons name="add-circle-outline" size={20} color="#fff" />
-                  <Text style={styles.actionTitle}>{t("cl.ajukanCuti")}</Text>
-                </Pressable>
-              </View>
-
+                  <View style={styles.actionGrid}>
+                    <Pressable
+                      style={styles.actionCard}
+                      onPress={() =>
+                        navigation.navigate("LeaveRequest", {
+                          kind: "cuti",
+                          n: Date.now(),
+                        })
+                      }
+                    >
+                      <Ionicons
+                        name="add-circle-outline"
+                        size={20}
+                        color="#fff"
+                      />
+                      <Text style={styles.actionTitle}>
+                        {t("cl.ajukanCuti")}
+                      </Text>
+                    </Pressable>
+                  </View>
+                </>
+              )}
               <Text style={styles.sectionTitle}>{t("cl.pengajuanSaya")}</Text>
             </>
           </>

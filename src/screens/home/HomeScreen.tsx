@@ -14,10 +14,12 @@ import { Arcs } from "@/components/Arcs";
 import { Palette } from "@/theme/colors";
 import { useTheme, useThemeMode } from "@/theme/ThemeContext";
 import { useSession } from "@/services/session";
+import { useWebMenu } from "@/services/webMenu";
 import { useTenant, type Fitur } from "@/services/tenant";
 import { LinearGradient } from "expo-linear-gradient";
 import { getShiftInfo, employeeGreeting } from "@/utils/greeting";
 import { formatLongDate, formatJam } from "@/utils/date";
+import { tabOrder } from "@/navigation/tabOrder";
 import { useT, getActiveLanguage } from "@/i18n";
 import { EmploymentSlice, type HrServiceKind } from "@/services/types";
 import { ICON } from "@/constants/icons";
@@ -88,6 +90,32 @@ const MENU_FITUR: Partial<Record<string, Fitur>> = {
   documentReview: "dokumen",
 };
 
+// Layar tujuan tiap menu; tampil bila layar itu ada di menu web akun ini (lihat navigation/webMenu.ts).
+const MENU_ROUTE: Record<string, [route: string, kind?: string]> = {
+  attendance: ["Clock"],
+  requestLeave: ["LeaveRequest", "cuti"],
+  requestOvertime: ["LeaveRequest", "lembur"],
+  wfh: ["LeaveRequest", "wfh"],
+  shiftRequest: ["HrService", "shift_request"],
+  leaveEncashment: ["HrService", "leave_encashment"],
+  grievance: ["HrService", "grievance"],
+  onboarding: ["HrService", "onboarding"],
+  training: ["HrService", "training"],
+  payslip: ["PayslipList"],
+  appraisal: ["Appraisal"],
+  history: ["History"],
+  correction: ["AttendanceCorrection"],
+  overtimeList: ["Overtime"],
+  tax: ["TaxDetail"],
+  approval: ["Approval"],
+  employees: ["StaffList"],
+  teamAttendance: ["StaffAttendance"],
+  offlineReview: ["OfflineReview"],
+  documentReview: ["DocumentReview"],
+  profileReview: ["ProfileChangeReview"],
+  faceReview: ["FaceReview"],
+};
+
 export function HomeScreen() {
   const {
     now,
@@ -103,6 +131,7 @@ export function HomeScreen() {
   } = useHome();
   const t = useT();
   const { punyaFitur } = useTenant();
+  const { canOpen } = useWebMenu();
   const { employee } = useSession();
   const insets = useSafeAreaInsets();
   const isDark = useThemeMode().mode === "dark";
@@ -131,7 +160,7 @@ export function HomeScreen() {
               n: employment.reduce((n, s) => n + s.count, 0),
             })
           : t("umum.memuat")
-        : getShiftInfo(clock, clock?.workLocation ?? t("ab.kantor"));
+        : getShiftInfo(clock, clock?.workLocation ?? "");
 
   const feedTitle =
     employee.role === "mss"
@@ -176,6 +205,8 @@ export function HomeScreen() {
 
   const canApprove = employee.role === "mss" || employee.role === "hr";
 
+  const feedRoute = canApprove ? "Approval" : "LeaveList";
+
   // Atasan/HR membuka Inbox Approval; karyawan membuka daftar pengajuannya.
   const openFeed = (id: string) => {
     if (canApprove) navigation.navigate("Approval");
@@ -206,12 +237,11 @@ export function HomeScreen() {
     navigation.navigate("HrService", { kind });
   // Tujuan yang sudah jadi tab di bar bawah tidak diulang di menu. Tab kedua
   // bergantung peran: Absensi (karyawan), Approval (mss), Absensi Kry (hr).
+  const tabs = tabOrder(employee.role, canOpen);
   const alreadyInTabs = new Set([
     "payslip",
-    ...(employee.role === "mss" ? ["approval"] : []),
-    ...(employee.role === "mss" || employee.role === "hr"
-      ? []
-      : ["attendance"]),
+    ...(tabs.includes("Approval") ? ["approval"] : []),
+    ...(tabs.includes("Absensi") ? ["attendance"] : []),
   ]);
   const allMenuItems: ItemMenu[] = [
     ...(canApprove
@@ -366,7 +396,11 @@ export function HomeScreen() {
       : []),
   ].filter((m) => {
     const f = MENU_FITUR[m.key];
-    return !alreadyInTabs.has(m.key) && (!f || punyaFitur(f));
+    return (
+      !alreadyInTabs.has(m.key) &&
+      (!f || punyaFitur(f)) &&
+      canOpen(...(MENU_ROUTE[m.key] ?? [m.key]))
+    );
   });
   const menuSections = MENU_SECTIONS.map((section) => ({
     ...section,
@@ -472,7 +506,9 @@ export function HomeScreen() {
             <Pressable
               style={[styles.heroCta, isAttendanceDone && styles.heroCtaDone]}
               onPress={() =>
-                navigation.navigate(isAttendanceDone ? "History" : "Clock")
+                navigation.navigate(
+                  isAttendanceDone && canOpen("History") ? "History" : "Clock",
+                )
               }
             >
               {isAttendanceDone ? (
@@ -503,30 +539,34 @@ export function HomeScreen() {
             value={attendanceRate}
             isLoading={isLoading}
           />
-          <StatCard
-            iconBg={c.ok.bg}
-            ink={c.ok.ink}
-            icon="calendar-outline"
-            label={t("hm.sisaCuti")}
-            value={
-              leaveBalance
-                ? `${leaveBalance.remaining} ${t(`unit.${leaveBalance.unit}`)}`
-                : "–"
-            }
-            isLoading={isLoading}
-          />
-          <StatCard
-            iconBg={c.warn.bg}
-            ink={c.warn.ink}
-            icon="moon-outline"
-            label={t("hm.jamLembur")}
-            value={
-              overtime
-                ? `${overtime.remaining} ${t(`unit.${overtime.unit}`)}`
-                : "–"
-            }
-            isLoading={isLoading}
-          />
+          {canOpen("LeaveRequest", "cuti") && (
+            <StatCard
+              iconBg={c.ok.bg}
+              ink={c.ok.ink}
+              icon="calendar-outline"
+              label={t("hm.sisaCuti")}
+              value={
+                leaveBalance
+                  ? `${leaveBalance.remaining} ${t(`unit.${leaveBalance.unit}`)}`
+                  : "–"
+              }
+              isLoading={isLoading}
+            />
+          )}
+          {canOpen("Overtime") && (
+            <StatCard
+              iconBg={c.warn.bg}
+              ink={c.warn.ink}
+              icon="moon-outline"
+              label={t("hm.jamLembur")}
+              value={
+                overtime
+                  ? `${overtime.remaining} ${t(`unit.${overtime.unit}`)}`
+                  : "–"
+              }
+              isLoading={isLoading}
+            />
+          )}
           <StatCard
             iconBg={c.bad.bg}
             ink={c.bad.ink}
@@ -556,70 +596,75 @@ export function HomeScreen() {
             </View>
           </View>
         ))}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>{feedTitle}</Text>
-          <Pressable
-            onPress={() =>
-              navigation.navigate(
-                employee.role === "ess" ? "LeaveList" : "Approval",
-              )
-            }
-          >
-            <Text style={styles.sectionLink}>{t("hm.lihatSemua")}</Text>
-          </Pressable>
-        </View>
+        {canOpen(feedRoute) && (
+          <>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>{feedTitle}</Text>
+              <Pressable onPress={() => navigation.navigate(feedRoute)}>
+                <Text style={styles.sectionLink}>{t("hm.lihatSemua")}</Text>
+              </Pressable>
+            </View>
 
-        <Card style={styles.feedCard}>
-          {isLoading
-            ? [0, 1, 2].map((i) => (
-                <View
-                  key={i}
-                  style={[styles.feedRow, i < 2 && styles.feedRowDivider]}
+            <Card style={styles.feedCard}>
+              {isLoading
+                ? [0, 1, 2].map((i) => (
+                    <View
+                      key={i}
+                      style={[styles.feedRow, i < 2 && styles.feedRowDivider]}
+                    >
+                      <Skeleton width={36} height={36} radius={12} />
+                      <View style={{ flex: 1, minWidth: 0, gap: 7 }}>
+                        <Skeleton width="68%" height={12} radius={4} />
+                        <Skeleton width="88%" height={10} radius={4} />
+                      </View>
+                      <Skeleton width={56} height={20} radius={8} />
+                    </View>
+                  ))
+                : null}
+              {!isLoading && (notifications ?? []).length === 0 ? (
+                <EmptyState
+                  height={230}
+                  icon={employee.role === "ess" ? ICON.leave : ICON.approval}
+                  title={
+                    employee.role === "ess"
+                      ? t("hm.kosongEss")
+                      : t("hm.kosongMgr")
+                  }
+                  text={
+                    employee.role === "ess"
+                      ? t("hm.kosongEssIsi")
+                      : t("hm.kosongMgrIsi")
+                  }
+                />
+              ) : null}
+              {(notifications ?? []).map((n, i) => (
+                <Pressable
+                  key={n.id}
+                  onPress={() => openFeed(n.id)}
+                  style={[
+                    styles.feedRow,
+                    i < (notifications?.length ?? 0) - 1 &&
+                      styles.feedRowDivider,
+                  ]}
                 >
-                  <Skeleton width={36} height={36} radius={12} />
-                  <View style={{ flex: 1, minWidth: 0, gap: 7 }}>
-                    <Skeleton width="68%" height={12} radius={4} />
-                    <Skeleton width="88%" height={10} radius={4} />
+                  <View style={styles.feedAvatar}>
+                    <Text style={styles.feedAvatarText}>{n.initials}</Text>
                   </View>
-                  <Skeleton width={56} height={20} radius={8} />
-                </View>
-              ))
-            : null}
-          {!isLoading && (notifications ?? []).length === 0 ? (
-            <EmptyState
-              height={230}
-              icon={employee.role === "ess" ? ICON.leave : ICON.approval}
-              title={
-                employee.role === "ess" ? t("hm.kosongEss") : t("hm.kosongMgr")
-              }
-              text={
-                employee.role === "ess"
-                  ? t("hm.kosongEssIsi")
-                  : t("hm.kosongMgrIsi")
-              }
-            />
-          ) : null}
-          {(notifications ?? []).map((n, i) => (
-            <Pressable
-              key={n.id}
-              onPress={() => openFeed(n.id)}
-              style={[
-                styles.feedRow,
-                i < (notifications?.length ?? 0) - 1 && styles.feedRowDivider,
-              ]}
-            >
-              <View style={styles.feedAvatar}>
-                <Text style={styles.feedAvatarText}>{n.initials}</Text>
-              </View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={styles.feedTitle}>{n.title}</Text>
-                <Text style={styles.feedSub}>{n.subtitle}</Text>
-              </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={styles.feedTitle}>{n.title}</Text>
+                    <Text style={styles.feedSub}>{n.subtitle}</Text>
+                  </View>
 
-              <StatusBadge label={n.badge} tone={n.tone} variant="compact" />
-            </Pressable>
-          ))}
-        </Card>
+                  <StatusBadge
+                    label={n.badge}
+                    tone={n.tone}
+                    variant="compact"
+                  />
+                </Pressable>
+              ))}
+            </Card>
+          </>
+        )}
       </ScrollView>
     </View>
   );

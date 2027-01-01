@@ -2,6 +2,7 @@
 // Kunci teks tiap langkah: "tur.<key>.j" (judul) dan "tur.<key>" (isi).
 import type { TranslationKey } from "@/i18n/id";
 import { tabOrder } from "@/navigation/tabOrder";
+import type { CanOpen } from "@/navigation/webMenu";
 import type { Fitur } from "@/services/tenant";
 import type { Role } from "@/services/types";
 
@@ -18,7 +19,7 @@ export type TourSectionId = (typeof TOUR_SECTIONS)[number]["id"];
 export interface TourRoute {
   tab: "Beranda" | "Profil";
   screen?: string; // kosong = halaman utama tab
-  params?: object;
+  params?: { kind?: string };
 }
 
 export interface TourStep {
@@ -42,7 +43,7 @@ const step = (
   text: `tur.${key}` as TranslationKey,
 });
 
-const home = (screen?: string, params?: object): TourRoute => ({
+const home = (screen?: string, params?: { kind?: string }): TourRoute => ({
   tab: "Beranda",
   screen,
   params,
@@ -53,10 +54,12 @@ export function buildTour({
   section,
   role,
   has,
+  canOpen,
 }: {
   section: TourSectionId | null; // null = seluruh tutorial
   role: Role;
   has: (fitur: Fitur) => boolean;
+  canOpen: CanOpen;
 }): TourStep[] {
   const when = (isOn: boolean, ...steps: TourStep[]) => (isOn ? steps : []);
   const form = (kind: string) => home("LeaveRequest", { kind });
@@ -138,7 +141,7 @@ export function buildTour({
         step("i.verifProfil", home("ProfileChangeReview")),
         step("i.verifWajah", home("FaceReview")),
       ),
-      ...tabOrder(role).map((route): TourStep => ({
+      ...tabOrder(role, canOpen).map((route): TourStep => ({
         target: `tab:${route}`,
         route: home(),
         isFixed: true,
@@ -155,13 +158,16 @@ export function buildTour({
     ],
   };
 
+  const isOpen = ({ route }: TourStep) =>
+    !route?.screen || canOpen(route.screen, route.params?.kind);
+
   const done: TourStep = {
     target: null,
     route: null,
     title: "tour.doneTitle",
     text: "tour.done",
   };
-  if (section) return [...sections[section], done];
+  if (section) return [...sections[section].filter(isOpen), done];
   const welcome: TourStep = {
     target: null,
     route: null,
@@ -179,5 +185,5 @@ export function buildTour({
     step("i.notifikasi", home("Notifications")),
     step("k.biometrik", profile("ProfileSecurity"), "k.biometrik"),
   ];
-  return [welcome, ...highlights, done];
+  return [welcome, ...highlights.filter(isOpen), done];
 }

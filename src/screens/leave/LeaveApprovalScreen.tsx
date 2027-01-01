@@ -19,6 +19,7 @@ import { LEAVE_TYPE_LABEL, LEAVE_TYPE_TONE } from "@/constants/statusLabels";
 import { useSession } from "@/services/session";
 import { ErrorState } from "@/components/ErrorState";
 import { useT } from "@/i18n";
+import { useWebMenu } from "@/services/webMenu";
 import { AttachmentList } from "./AttachmentList";
 import { EmptyState } from "@/components/EmptyState";
 import { ICON } from "@/constants/icons";
@@ -32,12 +33,15 @@ export function LeaveApprovalScreen({ navigation }: ScreenProps) {
     isBusy,
     triggerRef,
     errorMessage,
-    pendingData,
-    pendingDocs,
+    pendingData: dataCount,
+    pendingDocs: docsCount,
     load,
     decide,
     approveAll,
   } = useLeaveApproval();
+  const { canOpen } = useWebMenu();
+  const pendingData = canOpen("ProfileChangeReview") ? dataCount : 0;
+  const pendingDocs = canOpen("DocumentReview") ? docsCount : 0;
   const { employee } = useSession();
   const insets = useSafeAreaInsets();
   const c = useTheme();

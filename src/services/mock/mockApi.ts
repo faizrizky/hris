@@ -3,6 +3,7 @@
 // yang sama, lalu ganti export di src/services/api/index.ts. Komponen layar
 // tidak perlu diubah sama sekali.
 
+import { WEB_MENU } from "@/navigation/webMenu";
 import {
   AttendanceCorrectionRequest,
   AttendanceRecord,
@@ -328,6 +329,10 @@ export const mockApi: HrisApi = {
         : MOCK_STAFF.filter((s) => s.manager === caller?.fullName);
 
     return { totalActive: TOTAL_ACTIVE_EMPLOYEES, items };
+  },
+
+  async getWebMenu(): Promise<string[]> {
+    return Object.values(WEB_MENU).flat();
   },
 
   async getEmploymentSummary(

@@ -281,3 +281,27 @@ def test_links_from_hr_menus_do_not_jump_outside_hr():
 	# listed in HR: opens there. Not listed: no owner, the menu on screen stays. HR's and ATS's own: untouched.
 	assert boot["canonical_shell"]["DocType"] == {"Designation": "HR Setup", "Job Applicant": "Recruitment", "Resume Screening": "Sigi ATS"}
 	assert boot["entity_module"] == {"Designation": "HR Setup"}
+
+
+def test_overtime_listed_under_leaves_survives_its_move(monkeypatch):
+	monkeypatch.setattr(menu.frappe, "get_roles", lambda *a: ["Employee"])
+	limit = menu.menu_limit({"hris_menu_only_staff": {"Leaves": ["Leave Application", "Overtime Request"], "Shift & Attendance": ["Attendance"]}})
+	assert limit["Shift & Attendance"] == ["Attendance", "Overtime Request"]
+	assert menu.menu_limit({"hris_menu_only_staff": {"Leaves": ["Leave Application"]}}) == {"Leaves": ["Leave Application"]}
+
+
+def test_visible_links_lists_only_entries_reachable_on_the_desk():
+	link = lambda name, **kw: {"label": name, "link_to": name, "type": "Link", **kw}
+	boot = {
+		"app_data": [
+			{"app_name": "hrms", "dock": [{"link_to": "Leaves"}]},
+			{"app_name": "erpnext", "on_apps_screen": False, "dock": [{"link_to": "Stock"}]},
+		],
+		"module_sidebars": {
+			"Leaves": {"items": [{"type": "Section Break", "label": "Setup"}, link("Leave Application"), link("Leave Type", hidden=1),
+				{"type": "Link", "link_type": "URL", "url": "/hr/roster"}]},
+			"Stock": {"items": [link("Item")]},
+			"Payroll": {"items": [link("Salary Slip")]},  # a menu without a tile on the dock
+		},
+	}
+	assert menu.visible_links(boot) == ["/hr/roster", "Leave Application"]

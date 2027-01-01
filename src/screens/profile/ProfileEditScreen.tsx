@@ -69,7 +69,7 @@ export function ProfileEditScreen({ navigation }: ScreenProps) {
     setAttempt,
     update,
     percent,
-    shortcomings,
+    missing,
     hasInvalidEmail,
     datePickerTarget,
     setDatePickerTarget,
@@ -199,13 +199,7 @@ export function ProfileEditScreen({ navigation }: ScreenProps) {
               <View style={[styles.fill, { width: `${percent}%` }]} />
             </View>
             <Text style={styles.hint}>
-              {shortcomings.length === 0
-                ? t("pe.lengkap")
-                : t("pe.tersisa", {
-                    daftar: shortcomings
-                      .map((k) => k.title.toLowerCase())
-                      .join(t("pe.dan")),
-                  })}
+              {missing === 0 ? t("pe.lengkap") : t("pd.perluN", { n: missing })}
             </Text>
           </View>
 
@@ -218,7 +212,11 @@ export function ProfileEditScreen({ navigation }: ScreenProps) {
               />
               <LockedRow
                 label={t("pe.nik")}
-                value={profile?.nikMasked ?? "—"}
+                value={
+                  profile && profile.nikMasked !== "—"
+                    ? profile.nikMasked
+                    : t("pd.belumDiisi")
+                }
               />
             </View>
             <Text style={styles.note}>{t("pe.catatanKunci")}</Text>

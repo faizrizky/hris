@@ -5,6 +5,7 @@ import type { AppNavigation } from "@/navigation/types";
 import { useActivePolling } from "@/hooks/useActivePolling";
 import { hrisApi } from "@/services/api";
 import { useSession } from "@/services/session";
+import { useWebMenu } from "@/services/webMenu";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useT } from "@/i18n";
 import {
@@ -36,6 +37,7 @@ export function useHome() {
   const isSplashDone = useContext(SplashDoneContext);
   const { isLocked } = useAppLock();
   const { employee } = useSession();
+  const { refreshMenu } = useWebMenu();
   const [now, setNow] = useState(() => new Date());
   const navigation = useNavigation<AppNavigation>();
   const [notifications, setNotifications] = useState<FeedItem[] | null>(null);
@@ -93,6 +95,7 @@ export function useHome() {
   const load = useCallback(() => {
     if (!employee) return;
     setErrorMessage(null);
+    refreshMenu();
     Promise.all([
       hrisApi.getFeed(employee.id, employee.role),
       hrisApi.getClockState(employee.id),
@@ -116,7 +119,7 @@ export function useHome() {
         },
       )
       .catch((e) => setErrorMessage(describeError(e)));
-  }, [employee]);
+  }, [employee, refreshMenu]);
   useFocusEffect(load);
   // Beranda sudah terpasang di balik layar pembuka/kunci: pengingat baru muncul setelah Beranda benar-benar terlihat.
   useFocusEffect(
