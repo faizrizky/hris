@@ -16,7 +16,7 @@ RUN ln -sfn /home/frappe/frappe-bench/apps/sentra_ats/sentra_ats/public assets/s
 
 USER root
 RUN env/bin/python -m playwright install-deps chromium \
- && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng \
+ && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng hunspell hunspell-en-us hunspell-id \
  && rm -rf /var/lib/apt/lists/*
 
 USER frappe

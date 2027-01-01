@@ -11,6 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { RadialGlow } from "@/components/RadialGlow";
 import { Arcs } from "@/components/Arcs";
 import { useTenant } from "@/services/tenant";
+import { useWebMenu } from "@/services/webMenu";
 import { Skeleton } from "@/components/Skeleton";
 import { Palette } from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeContext";
@@ -39,6 +40,8 @@ export function ProfileScreen({ navigation }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const t = useT();
   const { punyaFitur } = useTenant();
+  const { canOpen } = useWebMenu();
+  const hasDocs = punyaFitur("dokumen") && canOpen("ProfileDocs");
   const c = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
   const refreshControl = usePullRefresh(reload);
@@ -140,12 +143,16 @@ export function ProfileScreen({ navigation }: ScreenProps) {
             label={t("profil.masaKerja")}
           />
           <View style={styles.statDivider} />
-          <Stat
-            value={`${leave?.remaining ?? "–"}`}
-            label={t("profil.sisaCuti")}
-            isLoading={balances === null}
-          />
-          <View style={styles.statDivider} />
+          {canOpen("LeaveRequest", "cuti") && (
+            <>
+              <Stat
+                value={`${leave?.remaining ?? "–"}`}
+                label={t("profil.sisaCuti")}
+                isLoading={balances === null}
+              />
+              <View style={styles.statDivider} />
+            </>
+          )}
           <Stat
             value={employee.kpiScore.toFixed(1).replace(".", ",")}
             label={t("profil.skorKpi")}
@@ -162,9 +169,9 @@ export function ProfileScreen({ navigation }: ScreenProps) {
               title={t("profil.dataPribadi")}
               subtitle={t("profil.dataPribadiSub")}
               onPress={() => navigation.navigate("ProfileData")}
-              isLast={!punyaFitur("dokumen")}
+              isLast={!hasDocs}
             />
-            {punyaFitur("dokumen") && (
+            {hasDocs && (
               <MenuRow
                 iconBg={c.ok.bg}
                 ink={c.ok.ink}

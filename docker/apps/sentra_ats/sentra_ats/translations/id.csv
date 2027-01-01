@@ -527,7 +527,6 @@ SerpAPI,SerpAPI,
 Severity,Tingkat Keparahan,
 Signed Consent Document,Dokumen Persetujuan Bertanda Tangan,
 Skill relevance,Relevansi Keahlian,
-Skills & Certifications,Keahlian & Sertifikasi,
 Skills match evaluation complete.,Evaluasi kesesuaian keahlian selesai.,
 Skills section not found,Bagian keahlian tidak ditemukan,
 Skipped,Dilewati,
@@ -641,6 +640,7 @@ Relevant job title matched: {titles},Judul jabatan relevan cocok: {titles}
 No relevant job titles found ({titles}),Tidak ada judul jabatan relevan yang cocok ({titles})
 Repeated words ('{repeated_word}'),Kata berulang ('{repeated_word}')
 Common typographical errors ({typos}),Kesalahan ketik umum ({typos})
+Spelling mistakes ({typo_total}): {typos},Salah ketik ({typo_total}): {typos}
 Found {long_sentence_count} sentences that are too long (> 40 words),Ditemukan {long_sentence_count} kalimat yang terlalu panjang (> 40 kata)
 Recruitment,Rekrutmen
 Recruitment Stages,Tahap Rekrutmen
@@ -1460,7 +1460,7 @@ New Photo vs ID Card (%),Foto Baru vs Kartu Identitas (%)
 HR Decision,Keputusan SDM
 Decided By,Diputuskan Oleh
 Decided On,Diputuskan Pada
-Superseded,Digantikan
+Superseded,Diubah
 Match Scores,Skor Kecocokan
 Match with ID Card (%),Kecocokan dengan Kartu Identitas (%)
 Match with Profile Photo (%),Kecocokan dengan Foto Profil (%)
@@ -5674,7 +5674,6 @@ Send this link to the employee,Kirim tautan ini ke karyawan
 "Valid until {0}. It works once, and a new link replaces this one.","Berlaku sampai {0}. Hanya dapat dipakai sekali, dan tautan baru menggantikan yang ini."
 Copy,Salin
 Answered On,Dijawab Pada
-A transfer can only change the Department, Designation or Branch.,"Mutasi hanya dapat mengubah Departemen, Jabatan, atau Cabang."
 The undersigned:,Yang bertanda tangan di bawah ini:
 Head of Human Resources,Kepala Departemen SDM
 hereby certifies that:,dengan ini menerangkan bahwa:
@@ -5690,7 +5689,6 @@ Sort,Urutkan
 Only public https:// addresses are allowed.,Hanya alamat https:// publik yang diizinkan.
 Addresses inside the server's own network are not allowed.,Alamat di jaringan internal server tidak diizinkan.
 Invalid profile URL,Tautan profil tidak valid
-The CV could not be screened. Check that the file is a readable PDF or Word document, then screen again.,CV tidak dapat diskrining. Pastikan berkas berupa PDF atau dokumen Word yang dapat dibaca, lalu skrining ulang.
 The CV file is damaged or is not a real PDF or Word document. Please upload it again.,Berkas CV rusak atau bukan PDF atau dokumen Word yang sebenarnya. Silakan unggah ulang.
 Invalid CV file,Berkas CV tidak valid
 Attach the applicant's CV before creating a Resume Screening.,Lampirkan CV pelamar sebelum membuat Resume Screening.
@@ -5881,10 +5879,42 @@ Low Risk,Risiko Rendah,
 Platform and username must not contain quotes or angle brackets.,Platform dan nama pengguna tidak boleh berisi tanda kutip atau tanda kurung sudut.
 You are not permitted to access this resource.,Anda tidak diizinkan mengakses data ini.
 Password,Kata Sandi
-"A transfer can only change the Department, Designation or Branch.","Mutasi hanya dapat mengubah Departemen, Jabatan, atau Cabang."
 "This job opening has no screening template, so uploaded CVs cannot be scored. Choose one under Screening Criteria.","Lowongan ini belum punya template penyaringan, sehingga CV yang diunggah tidak bisa dinilai. Pilih satu di Kriteria Penyaringan."
 Cancelled because the employee left on {0}.,Dibatalkan karena karyawan sudah keluar pada {0}.
 Leave cannot start after the employee's last working day ({0}).,Cuti tidak boleh dimulai setelah hari kerja terakhir karyawan ({0}).
 "The CV could not be screened. Check that the file is a readable PDF or Word document, then screen again.","CV tidak bisa disaring. Pastikan berkasnya PDF atau dokumen Word yang dapat dibaca, lalu saring lagi."
 Asset,Aset
 Asset Name,Nama Aset
+"Only Branch, Department, Employee Number, Designation and Company can be changed here.","Hanya Cabang, Departemen, Nomor Karyawan, Jabatan, dan Perusahaan yang dapat diubah di sini."
+The Employee Separation belongs to another employee.,Pemisahan Karyawan tersebut milik karyawan lain.
+Filled from the job opening. Change it to screen this batch with another template.,Terisi dari lowongan. Ubah untuk menyaring unggahan ini dengan templat lain.
+Screening Template {0} is not available.,Templat Penyaringan {0} tidak tersedia.
+CV Link,Tautan CV
+The file behind the link is larger than {0} MB.,Berkas di tautan tersebut lebih besar dari {0} MB.
+"The link could not be opened. Make sure it is public, or upload the file instead.","Tautan tidak dapat dibuka. Pastikan tautan bersifat publik, atau unggah berkasnya."
+The link does not give a PDF or Word file. Make sure it is shared with anyone who has the link.,Tautan tidak menghasilkan berkas PDF atau Word. Pastikan aksesnya dibagikan kepada siapa saja yang memiliki tautan.
+"Upload the CV, paste its link, or attach it to the Job Applicant first.","Unggah CV, tempel tautannya, atau lampirkan dahulu pada Pelamar."
+Upload CV,Unggah CV
+PDF or DOCX. Replaces the CV on the Job Applicant.,PDF atau DOCX. Menggantikan CV pada data Pelamar.
+"Or paste a public link to the CV, for example a shared Google Drive file.","Atau tempel tautan publik ke CV, misalnya berkas Google Drive yang dibagikan."
+Penalty points for '{0}' must be between 0 and {1}.,Poin penalti untuk '{0}' harus antara 0 dan {1}.
+Average years per job below this counts as job hopping (default 1.5).,"Rata-rata tahun per pekerjaan di bawah angka ini dihitung sering pindah kerja (bawaan 1,5)."
+Fewer measurable achievements than this counts as no impact (default 1).,Prestasi terukur kurang dari angka ini dihitung tanpa dampak (bawaan 1).
+Spelling mistakes above this percentage of the words (default 3).,Persentase kata salah ketik di atas angka ini (bawaan 3).
+More pages than this counts as too long (default 3).,Halaman lebih dari angka ini dihitung terlalu panjang (bawaan 3).
+Taken off the score when this red flag is found: 0 to {0} points.,Mengurangi skor bila tanda bahaya ini ditemukan: 0 sampai {0} poin.
+When this red flag counts as found.,Batas kapan tanda bahaya ini dianggap ditemukan.
+Choose a screening template.,Pilih template skrining.
+Fill In Job Form,Isi Formulir Lowongan
+Choose a company.,Pilih perusahaan.
+Upload resume (PDF or Word),Unggah resume (PDF atau Word),
+Roster Color,Warna Roster,
+Find the Location By,Cari Lokasi Dengan,
+Search Place,Cari Tempat,
+Paste Google Maps Link,Tempel Link Google Maps,
+Paste the link copied from Google Maps; the map and coordinates follow.,Tempel link yang disalin dari Google Maps; peta dan koordinat mengikuti.,
+Location read from the link.,Lokasi terbaca dari link.,
+Before You Mark Attendance,Sebelum Menandai Kehadiran,
+Attendance marked here is not checked against face or location.,Kehadiran yang ditandai di sini tidak diverifikasi dengan wajah maupun lokasi.,
+It applies to every employee you select at once and counts in reports and payroll.,Berlaku untuk semua karyawan yang dipilih sekaligus dan dihitung di laporan serta penggajian.,
+Use it only for corrections or when employees cannot clock in from their phones.,Gunakan hanya untuk koreksi atau saat karyawan tidak bisa absen dari ponsel.,

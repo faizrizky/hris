@@ -47,6 +47,7 @@ import { ProfileUploadScreen } from "@/screens/profile/ProfileUploadScreen";
 import { ProfileSecurityScreen } from "@/screens/profile/ProfileSecurityScreen";
 import { ProfilePasswordScreen } from "@/screens/profile/ProfilePasswordScreen";
 import { RevealScope } from "@/components/Reveal";
+import { MenuGuard } from "@/components/MenuGuard";
 import { TourOverlay } from "@/components/Tour";
 import { HrServiceScreen } from "@/screens/hr/HrServiceScreen";
 import { TutorialScreen } from "@/screens/profile/TutorialScreen";
@@ -62,8 +63,12 @@ const revealLayout = ({
   route,
 }: {
   children: React.ReactElement;
-  route: { key: string };
-}) => <RevealScope routeKey={route.key}>{children}</RevealScope>;
+  route: { key: string; name: string; params?: object };
+}) => (
+  <RevealScope routeKey={route.key}>
+    <MenuGuard route={route}>{children}</MenuGuard>
+  </RevealScope>
+);
 
 // Stack kecil di dalam tab Absensi (Clock -> History) dan tab Cuti
 // (List -> Request) supaya tetap 1 tab tapi bisa navigasi berjenjang.

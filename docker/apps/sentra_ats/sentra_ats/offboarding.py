@@ -279,3 +279,14 @@ def setup():
 		pf.save(ignore_permissions=True)
 	else:
 		frappe.get_doc({"doctype": "Print Format", "name": LETTER, **values}).insert(ignore_permissions=True)
+
+
+def link_separation(doc, method=None):
+	"""The Employee Separation picked on an exit interview also fills HRMS's own reference fields."""
+	name = doc.get("custom_separation")
+	if name:
+		if frappe.db.get_value("Employee Separation", name, "employee") != doc.employee:
+			frappe.throw(_("The Employee Separation belongs to another employee."))
+		doc.ref_doctype, doc.reference_document_name = "Employee Separation", name
+	elif doc.ref_doctype == "Employee Separation":
+		doc.ref_doctype = doc.reference_document_name = None

@@ -1,6 +1,13 @@
 // Copyright (c) 2026, HRIS Team and contributors
 // For license information, please see license.txt
 
+// Frappe labels every User link with doc.full_name, which on this form is the candidate, not the reviewer.
+const default_user_label = frappe.form.link_formatters["User"];
+frappe.form.link_formatters["User"] = (value, doc, df) =>
+	value && doc && doc.doctype === "Background Check"
+		? frappe.user_info(value).fullname || value
+		: default_user_label(value, doc, df);
+
 // Digital footprint tabs: theme badges and tokens only (public/css/footprint.css), so light and dark both fit.
 const bgc_footprint = {
 	esc: (v) => frappe.utils.escape_html(v == null ? "" : String(v)),

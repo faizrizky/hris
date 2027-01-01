@@ -11,6 +11,7 @@ from frappe.model.document import Document
 from frappe.utils import getdate, now_datetime, nowdate
 
 from sentra_ats.bgc.analysis.risk import calculate_risk_level
+from sentra_ats.bgc.url_guard import handle_from_link
 from sentra_ats.bgc.url_guard import problem as url_problem
 from sentra_ats.i18n import render
 
@@ -48,9 +49,21 @@ class BackgroundCheck(Document):
 		# Hitung ulang saat form dibuka agar memakai host yang sedang dipakai pengguna
 		self.set_consent_link()
 
+	def record_reviewer(self):
+		"""Who at HR handled this check, and when: its creator first, then whoever writes the conclusion or final risk."""
+		if not getattr(frappe.local, "request", None) or frappe.session.user == "Guest":
+			return  # the candidate's consent page and background jobs are not a review
+		if not self.reviewed_by or self.has_value_changed("hr_conclusion") or self.has_value_changed("risk_level_final"):
+			self.reviewed_by = frappe.session.user
+			self.reviewed_on = now_datetime()
+
 	def validate(self):
 		self.set_consent_link()
+		self.record_reviewer()
 		for acc in self.accounts:
+			handle = handle_from_link(acc.username, frappe.db.get_value("Background Check Platform", acc.platform, "profile_url_template"))
+			if handle != acc.username:
+				acc.username, acc.profile_url = handle, None
 			if acc.profile_url and (reason := url_problem(acc.profile_url, https_only=True)):
 				frappe.throw(_(reason) + f" ({acc.profile_url})", title=_("Invalid profile URL"))
 		# Validasi status SKCK kedaluwarsa
@@ -122,6 +135,13 @@ class BackgroundCheck(Document):
 					tmpl = frappe.db.get_value("Background Check Platform", acc.platform, "profile_url_template")
 					if tmpl:
 						acc.profile_url = tmpl.replace("{username}", acc.username.strip().lstrip("@"))
+
+	def after_insert(self):
+		# Added from its own form, not only through the applicant's button
+		if self.job_applicant:
+			from sentra_ats.scoring.workflow import advance_stage
+
+			advance_stage(self.job_applicant, "Background Check")
 
 	def on_update(self):
 		# Penarikan persetujuan -> Hapus semua temuan (Finding), folder crawl, dan cache Redis

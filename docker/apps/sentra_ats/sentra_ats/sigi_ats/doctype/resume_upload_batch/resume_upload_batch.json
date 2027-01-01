@@ -6,6 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "job_opening",
+  "screening_template",
   "status",
   "column_break_1",
   "total_files",
@@ -25,6 +26,13 @@
    "label": "Job Opening",
    "options": "Job Opening",
    "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "screening_template",
+   "fieldtype": "Link",
+   "label": "Screening Template",
+   "options": "Resume Screening Template",
    "read_only": 1
   },
   {
@@ -90,7 +98,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-03 00:00:00.000000",
+ "modified": "2026-12-30 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sigi ATS",
  "name": "Resume Upload Batch",

@@ -1,0 +1,71 @@
+/* Framework pop-ups (error, information, warning, success): a neutral card with one soft status icon.
+   Dialogs without a status keep a hidden indicator, so those stay untouched. */
+.modal-content:has(> .modal-header .indicator:not(.hidden)) {
+	border: 1px solid var(--border-color);
+	border-radius: 16px;
+	box-shadow: 0 24px 48px -16px rgb(15 23 42 / 0.28);
+}
+.modal-header:has(.indicator:not(.hidden)) {
+	border-bottom: 0;
+	border-radius: 16px 16px 0 0;
+	padding: 20px 20px 0;
+}
+.modal-header:has(.indicator:not(.hidden)) .title-section {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.modal-header:has(.indicator:not(.hidden)) .modal-title {
+	color: var(--heading-color);
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+.modal-header .indicator:not(.hidden) {
+	--status: #64748b;
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	margin: 0;
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--status) 12%, transparent);
+}
+.modal-header .indicator:not(.hidden)::before {
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	border-radius: 0;
+	background: var(--status);
+	-webkit-mask: var(--status-icon, var(--icon-info)) center / contain no-repeat;
+	mask: var(--status-icon, var(--icon-info)) center / contain no-repeat;
+}
+.modal-header .indicator {
+	--icon-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8h.01'/%3E%3C/svg%3E");
+	--icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v5M12 16h.01'/%3E%3C/svg%3E");
+	--icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E");
+}
+.modal-header .indicator.red:not(.hidden) { --status: #dc4c43; --status-icon: var(--icon-alert); }
+.modal-header .indicator.orange:not(.hidden),
+.modal-header .indicator.yellow:not(.hidden) { --status: #c27803; --status-icon: var(--icon-alert); }
+.modal-header .indicator.green:not(.hidden) { --status: #12805c; --status-icon: var(--icon-check); }
+.modal-header .indicator.blue:not(.hidden) { --status: #0a80f3; }
+/* The message lines up under the title, not under the icon. */
+.modal-header:has(.indicator:not(.hidden)) + .modal-body {
+	padding: 4px 24px 24px 68px;
+}
+.modal-header:has(.indicator:not(.hidden)) + .modal-body .msgprint {
+	padding: 0;
+	color: color-mix(in srgb, var(--text-color) 78%, transparent);
+	font-size: 14px;
+	line-height: 1.55;
+}
+.modal-header:has(.indicator:not(.hidden)) ~ .modal-footer {
+	border-top: 0;
+	padding: 0 20px 20px;
+}
+/* An earlier message's button leaves its empty footer behind. */
+.modal-header:has(.indicator:not(.hidden)) ~ .modal-footer:not(:has(button:not(.hide, .hidden))) {
+	display: none;
+}

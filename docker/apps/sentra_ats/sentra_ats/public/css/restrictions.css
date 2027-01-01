@@ -1,0 +1,33 @@
+/* For every account except Administrator (class set by js/restrictions.js). Cosmetic only. */
+
+/* No filters on list pages. */
+html.hris-restricted .page-form .standard-filter-section,
+html.hris-restricted .page-form .filter-selector,
+html.hris-restricted .filter-section .restricted-button,
+html.hris-restricted .list-sidebar .list-group-by,
+html.hris-restricted .list-sidebar .list-tags {
+	display: none !important;
+}
+html.hris-restricted .frappe-list .filterable {
+	pointer-events: none;
+}
+
+/* Company is set by the account: reports, dashboards and dialogs cannot change it either. */
+html.hris-restricted .page-form [data-fieldname="company"],
+html.hris-restricted .modal [data-fieldname="company"] {
+	pointer-events: none;
+	opacity: 0.65;
+}
+
+/* A locked link reads as plain text: nothing to open. */
+html.hris-restricted .control-value a,
+html.hris-restricted .grid-static-col a,
+html.hris-restricted .like-disabled-input a {
+	pointer-events: none;
+	color: inherit !important;
+	text-decoration: none !important;
+}
+html.hris-restricted .control-value .btn-open,
+html.hris-restricted .like-disabled-input .btn-open {
+	display: none !important;
+}

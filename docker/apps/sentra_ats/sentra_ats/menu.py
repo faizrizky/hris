@@ -94,6 +94,27 @@ def landing_parts(title, items):
 	return None
 
 
+def stay_in_hr(bootinfo):
+	"""The desk switches menus to the one its server map names for a record, so following a link on an HR or ATS form
+	jumped to Sigi General, Users, Printing and so on. A record an HR menu lists opens there; any other record outside
+	our menus gets no owner at all, which keeps the menu already on screen."""
+	sidebars = bootinfo.get("module_sidebars") or {}
+	dock = bootinfo.get("dock") or {}
+	hr = [e.get("link_to") for e in dock.get("hrms") or []]
+	ours = set(hr) | {e.get("link_to") for e in dock.get("sentra_ats") or []}
+	canonical = (bootinfo.get("canonical_shell") or {}).get("DocType") or {}
+	owners = bootinfo.get("entity_module") or {}
+	for doctype, shell in list(canonical.items()):
+		if shell in ours:
+			continue
+		home = next((m for m in hr if any(i.get("link_to") == doctype for i in (sidebars.get(m) or {}).get("items") or [])), None)
+		if home:
+			canonical[doctype] = owners[doctype] = home
+		else:
+			canonical.pop(doctype)
+			owners.pop(doctype, None)
+
+
 def set_landing(bootinfo, apps=("erpnext", "hrms")):
 	"""`hris_landing` maps a menu's own route (slug) to where it should open (read by public/js/landing.js), and each
 	app tile opens its first menu that has a dashboard."""
@@ -245,7 +266,7 @@ def apps_to_hide(conf, roles):
 
 
 def hide_ats_setup(bootinfo, roles):
-	"""The Sigi ATS menu stays at its four working screens for everyone but admins, whatever rights they hold."""
+	"""The Sigi ATS menu stays at its working screens for everyone but admins, whatever rights they hold."""
 	from sentra_ats.lite.profile import filter_items
 	from sentra_ats.lock import ADMIN_ONLY
 
@@ -280,18 +301,61 @@ def arrange_requests(bootinfo):
 	items.insert(at, {**moved[0], "child": child})
 
 
+def hide_templates(bootinfo, user):
+	"""Template screens are for Administrator only. ATS keeps its screening template, which HR works with."""
+	from sentra_ats.lite.profile import filter_items
+
+	if user == "Administrator":
+		return
+	for sidebar in (bootinfo.get("module_sidebars") or {}).values():
+		templates = {i.get("label") for i in sidebar.get("items") or []
+			if (i.get("link_to") or "").endswith(" Template") and i.get("link_to") != "Resume Screening Template"}
+		if templates:
+			sidebar["items"] = filter_items(sidebar["items"], templates)
+
+
 def menu_limit(conf):
 	"""Site config `hris_menu_only` (HR roles) or `hris_menu_only_staff` (everyone else); admins always see everything."""
 	roles = set(frappe.get_roles())
 	if "System Manager" in roles:
 		return None
-	return conf.get("hris_menu_only" if roles & {"HR User", "HR Manager"} else "hris_menu_only_staff")
+	limit = conf.get("hris_menu_only" if roles & {"HR User", "HR Manager"} else "hris_menu_only_staff")
+	if limit and "Overtime Request" in limit.get("Leaves", ()):
+		# arrange_requests has moved the entry to this menu by now; a site may still list it under Leaves
+		limit = {**limit, "Shift & Attendance": [*limit.get("Shift & Attendance", ()), "Overtime Request"]}
+	return limit
+
+
+def visible_links(bootinfo) -> list[str]:
+	"""Targets (doctype, page or url) of every menu entry left on the user's desk."""
+	sidebars = bootinfo.get("module_sidebars") or {}
+	links = set()
+	for app in bootinfo.get("app_data") or []:
+		if app.get("on_apps_screen") is False:
+			continue
+		for tile in app.get("dock") or []:
+			for item in (sidebars.get(tile.get("link_to")) or {}).get("items") or []:
+				if item.get("type") != "Section Break" and not item.get("hidden"):
+					links.add(item.get("link_to") or item.get("url"))
+	return sorted(filter(None, links))
+
+
+@frappe.whitelist()
+def get_my_menu() -> list[str]:
+	"""The caller's website menu, for the mobile app: read from the very payload the desk page loads, so the two cannot
+	differ. A Website User has no desk, hence no menu."""
+	import frappe.sessions
+
+	if frappe.db.get_value("User", frappe.session.user, "user_type") != "System User":
+		return []
+	return visible_links(frappe.sessions.get())
 
 
 def extend_bootinfo(bootinfo):
 	from sentra_ats.subscription import live_conf
 
 	conf = live_conf()
+	hide_templates(bootinfo, frappe.session.user)
 	if not conf.get("hris_menu_replace", 1):
 		prune_menus(bootinfo)  # also with the stock menus
 	if conf.get("hris_menu_replace", 1):  # on by default for every site; set 0 in site_config to get the stock menus back
@@ -303,6 +367,7 @@ def extend_bootinfo(bootinfo):
 		prune_menus(bootinfo)  # after the Roster link is added, before the landing pages are chosen
 		if limit := menu_limit(conf):
 			keep_only(bootinfo, limit)
+		stay_in_hr(bootinfo)
 		set_landing(bootinfo)
 		rename_apps(bootinfo, conf.get("hris_menu_rename") or RENAMES)
 		hide_apps(bootinfo, apps_to_hide(conf, set(frappe.get_roles())))

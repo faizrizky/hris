@@ -518,3 +518,10 @@ def test_guard_h_rule_templates_translated():
 	for t in sorted(templates):
 		assert t in translations, f"Missing id.csv translation: {t!r}"
 		assert set(re.findall(r"\{\w+\}", t)) == set(re.findall(r"\{\w+\}", translations[t])), t
+
+
+def test_id_csv_rows_are_quoted_correctly():
+	"""A comma in an unquoted sentence splits the row, and Frappe logs "Error in translation file"."""
+	with open(ID_CSV_PATH, encoding="utf-8") as f:
+		bad = [row for row in csv.reader(f) if len(row) not in (2, 3)]
+	assert not bad, bad

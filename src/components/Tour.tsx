@@ -29,6 +29,7 @@ import { navigationRef } from "@/navigation/navigationRef";
 import { hrisApi } from "@/services/api";
 import { useSession } from "@/services/session";
 import { useTenant } from "@/services/tenant";
+import { useWebMenu } from "@/services/webMenu";
 import { Palette, primaryButtonStyle } from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeContext";
 import {
@@ -101,9 +102,12 @@ const finishTour = () => {
 export function useStartTour() {
   const { employee } = useSession();
   const { punyaFitur } = useTenant();
+  const { canOpen } = useWebMenu();
   return (section: TourSectionId | null) => {
     if (!employee || activeTour) return;
-    setTour(buildTour({ section, role: employee.role, has: punyaFitur }));
+    setTour(
+      buildTour({ section, role: employee.role, has: punyaFitur, canOpen }),
+    );
   };
 }
 

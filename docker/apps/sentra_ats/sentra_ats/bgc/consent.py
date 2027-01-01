@@ -16,12 +16,15 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, get_url, now_datetime
 
+from sentra_ats.bgc.url_guard import handle_from_link
 from sentra_ats.sigi_ats.doctype.background_check_platform.background_check_platform import preset
 
 
 @frappe.whitelist()
 def initiate_background_check(applicant_name: str, candidate_language: str = "id") -> dict[str, Any]:
 	"""Start background check button on Job Applicant."""
+	from sentra_ats.scoring.workflow import advance_stage
+
 	if not frappe.db.exists("Job Applicant", applicant_name):
 		frappe.throw(_("Job Applicant {0} not found.").format(applicant_name))
 
@@ -67,7 +70,7 @@ def initiate_background_check(applicant_name: str, candidate_language: str = "id
 		bgc.insert(ignore_permissions=True)
 
 	# Update recruitment_stage on Job Applicant
-	applicant.db_set("recruitment_stage", "Background Check")
+	advance_stage(applicant.name, "Background Check")  # a check started late must not pull the stage back
 	applicant.db_set("background_check", bgc.name)
 
 	send_consent_email(bgc)
@@ -236,6 +239,9 @@ def submit_candidate_consent(
 				frappe.throw(_("Platform and username must not contain quotes or angle brackets."))
 			if plat in ("Instagram", "TikTok", "Facebook", "LinkedIn", "Threads"):
 				user = normalize_username(plat, user)
+				acc["username"] = user
+			else:
+				user = handle_from_link(user, frappe.db.get_value("Background Check Platform", plat, "profile_url_template"))
 				acc["username"] = user
 			has_consent = 1 if (is_social_granted and acc.get("social_consent")) else 0
 			key = (plat, user)

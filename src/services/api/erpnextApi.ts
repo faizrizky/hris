@@ -1804,6 +1804,13 @@ export const erpnextApi: HrisApi = {
     };
   },
 
+  async getWebMenu(): Promise<string[]> {
+    const res = await get<{ message: string[] }>(
+      "/api/method/sentra_ats.menu.get_my_menu",
+    );
+    return res.message;
+  },
+
   async getEmploymentSummary(): Promise<EmploymentSlice[] | null> {
     const res = await get<{
       message: { label: string; count: number }[] | null;

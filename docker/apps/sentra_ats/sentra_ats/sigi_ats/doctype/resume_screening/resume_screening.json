@@ -16,6 +16,8 @@
   "designation",
   "source",
   "template",
+  "cv_upload",
+  "resume_url",
   "section_break_status",
   "status",
   "total_score",
@@ -122,6 +124,24 @@
    "in_list_view": 1,
    "label": "Screening Template",
    "options": "Resume Screening Template"
+  },
+  {
+   "depends_on": "eval:doc.__islocal",
+   "fieldname": "cv_upload",
+   "fieldtype": "Attach",
+   "label": "Upload CV",
+   "no_copy": 1,
+   "description": "PDF or DOCX. Replaces the CV on the Job Applicant."
+  },
+  {
+   "depends_on": "eval:doc.__islocal || doc.resume_url",
+   "fieldname": "resume_url",
+   "fieldtype": "Data",
+   "label": "CV Link",
+   "length": 500,
+   "no_copy": 1,
+   "set_only_once": 1,
+   "description": "Or paste a public link to the CV, for example a shared Google Drive file."
   },
   {
    "fieldname": "section_break_status",
@@ -324,7 +344,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-01 00:00:00.000000",
+ "modified": "2026-12-30 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sigi ATS",
  "name": "Resume Screening",

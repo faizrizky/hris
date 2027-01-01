@@ -1,9 +1,9 @@
-"""A transfer moves an employee between departments, designations and branches; any other change goes through the Employee form."""
+"""A transfer or promotion changes where someone sits in the company; any other change goes through the Employee form."""
 
 import frappe
 from frappe import _
 
-ALLOWED = ("department", "designation", "branch")
+ALLOWED = ("branch", "department", "employee_number", "designation", "company")
 
 
 def outside(fieldnames):
@@ -11,5 +11,6 @@ def outside(fieldnames):
 
 
 def validate(doc, method=None):
-	if outside([d.fieldname for d in doc.transfer_details]):
-		frappe.throw(_("A transfer can only change the Department, Designation or Branch."))
+	table = "promotion_details" if doc.doctype == "Employee Promotion" else "transfer_details"
+	if frappe.session.user != "Administrator" and outside([d.fieldname for d in doc.get(table)]):
+		frappe.throw(_("Only Branch, Department, Employee Number, Designation and Company can be changed here."))

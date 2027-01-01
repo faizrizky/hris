@@ -91,10 +91,14 @@ def clean_job(form: dict) -> tuple[dict[str, Any] | None, str | None]:
 	return out, None
 
 
+def description_html(text: str) -> str:
+	return "".join(f"<p>{frappe.utils.escape_html(line)}</p>" for line in text.split("\n") if line.strip())
+
+
 def public_opening(job: dict[str, Any]) -> str | None:
 	"""The job opening for what a guest typed: the same text reuses its opening, otherwise a new unpublished one is made
 	(tagged, so HR can filter them). None when no template is set up or the site's daily limit is reached."""
-	body = "".join(f"<p>{frappe.utils.escape_html(line)}</p>" for line in job["description"].split("\n") if line.strip())
+	body = description_html(job["description"])
 	filters = {k: job[k] for k in ("job_title", "required_skills", "preferred_skills", "education_majors", "relevant_titles",
 		"certification_keywords", "min_education", "min_years_experience")}
 	filters.update({"description": body, "_user_tags": ("like", f"%{TAG}%")})

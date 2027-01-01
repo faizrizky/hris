@@ -1,7 +1,7 @@
 // Copies the static export (out/) into the sentra_ats app so Frappe serves it on every site:
 //   out/index.html -> sentra_ats/www/login.html   (overrides frappe/www/login.html: the last installed app wins)
 //   out/**         -> sentra_ats/public/login/    (served at /assets/sentra_ats/login, the build's assetPrefix)
-// The Check your Resume page is installed the same way: out/check-resume.html -> www/check_resume.html.
+// The Check your Resume page and the job form are installed the same way (check-resume.html, job-form.html).
 // Run with `npm run release`; commit the result, since deploy.sh ships only committed files.
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -19,9 +19,9 @@ cpSync(out, publicDir, { recursive: true, filter: (src) => !src.endsWith(".html"
 
 // Frappe renders www pages with Jinja; raw keeps the bundle's braces literal. </body> stops Frappe from wrapping
 // the page in its base template.
-for (const [from, to] of [["index.html", "login.html"], ["check-resume.html", "check_resume.html"]]) {
+for (const [from, to] of [["index.html", "login.html"], ["check-resume.html", "check_resume.html"], ["job-form.html", "job_form.html"]]) {
   const html = readFileSync(join(out, from), "utf8");
   if (!html.includes("</body>")) throw new Error(`${from} has no </body>`);
   writeFileSync(join(app, "www", to), `{% raw %}${html}{% endraw %}\n`);
 }
-console.log("login and check-resume pages installed into sentra_ats (www/, public/login/)");
+console.log("login, check-resume and job-form pages installed into sentra_ats (www/, public/login/)");

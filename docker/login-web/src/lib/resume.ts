@@ -14,8 +14,8 @@ export type Config = { job: JobInfo | null; unavailable?: boolean; guidance?: st
 
 export class LimitError extends Error {}
 
-async function post<T>(method: string, body: FormData): Promise<T> {
-  const res = await fetch(`/api/method/sentra_ats.cv_check.${method}`, { method: "POST", body, headers: { Accept: "application/json" }, credentials: "same-origin" });
+export async function post<T>(method: string, body: FormData, headers: Record<string, string> = {}): Promise<T> {
+  const res = await fetch(`/api/method/sentra_ats.${method}`, { method: "POST", body, headers: { Accept: "application/json", ...headers }, credentials: "same-origin" });
   if (res.status === 429) throw new LimitError();
   const json = await res.json().catch(() => ({}));
   if (json.message !== undefined) return json.message as T;
@@ -30,19 +30,28 @@ export const getConfig = (job: string, lang: Lang) => {
   const f = new FormData();
   f.set("job", job);
   f.set("lang", lang);
-  return post<Config>("config", f);
+  return post<Config>("cv_check.config", f);
 };
-export const submit = (f: FormData) => post<{ ok: boolean; token?: string; message?: string }>("submit", f);
+export const submit = (f: FormData) => post<{ ok: boolean; token?: string; message?: string }>("cv_check.submit", f);
 export const status = (token: string, lang: Lang) => {
   const f = new FormData();
   f.set("token", token);
   f.set("lang", lang);
-  return post<Status>("status", f);
+  return post<Status>("cv_check.status", f);
 };
 
 export const T = {
   id: {
     title: "Check your Resume",
+    egPosition: "Contoh: Staf Administrasi",
+    egDescription: "Contoh: mengelola dokumen, menyusun laporan, dan berkoordinasi dengan tim terkait.",
+    egRequired: "Contoh: Microsoft Excel, Komunikasi",
+    egPreferred: "Contoh: Bahasa Inggris, Google Workspace",
+    egMajors: "Contoh: Manajemen, Akuntansi",
+    egTitles: "Contoh: Staf Administrasi, Admin Kantor",
+    egCerts: "Contoh: TOEFL, Sertifikat Kompetensi",
+    egYears: "Contoh: 2",
+    egPhone: "Contoh: 081234567890",
     subtitle: "Lihat skor CV Anda terhadap lowongan, langsung di halaman ini.",
     intro: "Masukkan lowongan yang Anda tuju, lalu CV Anda. Hasilnya tampil di sini; lowongan dan CV tersimpan di daftar kami.",
     introJob: "Kirim CV dan data di bawah. CV dinilai dengan kriteria yang sama dengan tim HR, dan Anda juga masuk ke daftar pelamar lowongan ini.",
@@ -95,6 +104,15 @@ export const T = {
   },
   en: {
     title: "Check your Resume",
+    egPosition: "Example: Administrative Staff",
+    egDescription: "Example: manage documents, prepare reports and coordinate with related teams.",
+    egRequired: "Example: Microsoft Excel, Communication",
+    egPreferred: "Example: English, Google Workspace",
+    egMajors: "Example: Management, Accounting",
+    egTitles: "Example: Administrative Staff, Office Admin",
+    egCerts: "Example: TOEFL, Competency Certificate",
+    egYears: "Example: 2",
+    egPhone: "Example: 081234567890",
     subtitle: "See how your resume scores against the job, right on this page.",
     intro: "Enter the job you are aiming for, then your resume. You see the score here, and the job and your resume are saved in our list.",
     introJob: "Send your resume and the details below. It is scored with the same criteria as the HR team, and you are added to the applicant list of this job.",

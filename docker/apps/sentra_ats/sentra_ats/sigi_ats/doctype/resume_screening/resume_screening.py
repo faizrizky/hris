@@ -26,6 +26,18 @@ class ResumeScreening(Document):
 				frappe.db.get_value("Resume Screening Template", self.template, "hide_penalty_points"),
 			)
 
+	def before_insert(self):
+		from sentra_ats.scoring.cv_source import attach_given_cv
+
+		attach_given_cv(self)
+
+	def after_insert(self):
+		# Added by hand: nothing else would queue it before the hourly sweep
+		if not self.flags.queued_by_caller:
+			from sentra_ats.scoring.workflow import enqueue_screening
+
+			enqueue_screening(self.name, self.job_applicant)
+
 	def validate(self):
 		self.check_file_and_duplicates()
 		for row in self._reason_rows():
@@ -40,7 +52,7 @@ class ResumeScreening(Document):
 		if not self.is_new():
 			return
 		if not self.resume_file:
-			frappe.throw(_("Attach the applicant's CV before creating a Resume Screening."), title=_("CV required"))
+			frappe.throw(_("Upload the CV, paste its link, or attach it to the Job Applicant first."), title=_("CV required"))
 		if self.job_applicant and frappe.db.exists("Resume Screening", {"job_applicant": self.job_applicant}):
 			frappe.throw(_("{0} already has a Resume Screening. Open it and use Screen Again.").format(self.job_applicant), title=_("Duplicate screening"))
 

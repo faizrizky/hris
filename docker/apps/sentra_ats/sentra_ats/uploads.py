@@ -33,6 +33,15 @@ def check(doc):
 		frappe.throw(_("The file is damaged or is not a real PDF or Word document. Please upload it again."), title=_("Invalid file"))
 
 
+def is_linked_photo(doc) -> bool:
+	"""Saving an Employee copies its photo to the linked account (ERPNext), which only that account's owner or a
+	System Manager may attach to. Allow exactly that file, for someone who may edit the employee."""
+	if doc.attached_to_doctype != "User" or not doc.file_url:
+		return False
+	employee = frappe.db.get_value("Employee", {"user_id": doc.attached_to_name, "image": doc.file_url}, "name")
+	return bool(employee) and frappe.has_permission("Employee", "write", doc=employee)
+
+
 from frappe.core.doctype.file.file import File
 
 
@@ -40,4 +49,11 @@ class SigiFile(File):
 	def before_insert(self):
 		# Frappe's own before_insert parses the PDF; hooks run after it, so check here first.
 		check(self)
+		# Judged before Frappe's own before_insert, which may rename the file it saves.
+		self.flags.linked_photo = is_linked_photo(self)
 		super().before_insert()
+
+	def validate_attachment_references(self):
+		if self.flags.linked_photo:
+			self.flags.ignore_permissions = True
+		super().validate_attachment_references()

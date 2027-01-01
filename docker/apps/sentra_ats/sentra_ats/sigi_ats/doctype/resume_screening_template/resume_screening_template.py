@@ -24,8 +24,7 @@ ALL_METRICS = [m[0] for m in DEFAULT_METRIC_WEIGHTS]
 DEFAULT_PENALTY_RULES = [
 	("Job Hopping", 15, 1.5, 0),
 	("No Impact", 10, 1, 0),
-	# Our grammar check is a small typo list, not a real grammar checker: keep its weight low
-	("Grammar", 3, 3, 0),
+		("Grammar", 10, 3, 0),
 	("Brevity", 5, 3, 1000),
 ]
 DEFAULT_TIERS = [
@@ -82,8 +81,10 @@ class ResumeScreeningTemplate(Document):
 			if row.rule in seen:
 				frappe.throw(_("Red flag '{0}' appears more than once.").format(row.rule))
 			seen.add(row.rule)
-			if not 0 <= (row.points or 0) <= 100:
-				frappe.throw(_("Penalty points for '{0}' must be between 0 and 100.").format(row.rule))
+			row.points = abs(row.points or 0)  # "-15" and "15" both mean: take off up to 15
+			limit = next((points for rule, points, *_rest in DEFAULT_PENALTY_RULES if rule == row.rule), 100)
+			if row.points > limit:
+				frappe.throw(_("Penalty points for '{0}' must be between 0 and {1}.").format(_(row.rule), limit))
 
 		for row in self.knockout_rules or []:
 			if row.condition == "Minimum education level" and not parse_degree_level(row.value or ""):

@@ -90,7 +90,8 @@
    "fieldname": "declared_by",
    "fieldtype": "Select",
    "label": "Declared By",
-   "options": "Candidate\nHR"
+   "options": "Candidate\nHR",
+   "hidden": 1
   },
   {
    "default": "Public page",
@@ -98,7 +99,8 @@
    "fieldtype": "Select",
    "label": "Connection Method",
    "options": "Public page\nLogged-in session\nData export\nOAuth",
-   "read_only": 1
+   "read_only": 1,
+   "hidden": 1
   },
   {
    "columns": 1,
@@ -121,19 +123,22 @@
    "fieldtype": "Select",
    "label": "Post Access",
    "options": "API\nManual review only\nNot supported",
-   "read_only": 1
+   "read_only": 1,
+   "hidden": 1
   },
   {
    "fieldname": "identity_reasons_template",
    "fieldtype": "Small Text",
    "label": "Identity Match Reasons Template",
-   "read_only": 1
+   "read_only": 1,
+   "hidden": 1
   },
   {
    "fieldname": "identity_reasons_params",
    "fieldtype": "Small Text",
    "label": "Identity Match Reasons Parameters",
-   "read_only": 1
+   "read_only": 1,
+   "hidden": 1
   },
   {
    "default": "0",
@@ -141,7 +146,8 @@
    "fieldname": "social_consent",
    "fieldtype": "Check",
    "label": "Social Media Consent",
-   "read_only": 1
+   "read_only": 1,
+   "depends_on": "eval:doc.social_consent || ['Instagram','Facebook','TikTok','LinkedIn','Threads','Twitter/X','X'].includes(doc.platform)"
   },
   {
    "fieldname": "social_consent_attested_by",
@@ -160,7 +166,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-10-19 00:00:00.000000",
+ "modified": "2026-12-30 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sigi ATS",
  "name": "Background Check Account",

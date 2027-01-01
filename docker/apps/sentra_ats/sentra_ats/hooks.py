@@ -68,6 +68,8 @@ app_include_css = [
 	_asset("css/form_columns.css"),
 	_asset("css/footprint.css"),
 	_asset("css/accessibility.css"),
+	_asset("css/restrictions.css"),
+	_asset("css/dialog_colors.css"),
 ]
 app_include_js = [
 	_asset("js/hris_lite.js"),
@@ -80,6 +82,8 @@ app_include_js = [
 	_asset("js/bulk_upload.js"),
 	_asset("js/wfh_schedule.js"),
 	_asset("js/accessibility.js"),
+	_asset("js/restrictions.js"),
+	_asset("js/desk_tidy.js"),
 ]
 
 # include js, css files in header of web template
@@ -106,8 +110,10 @@ doctype_js = {
 	"Job Applicant": "public/js/job_applicant.js",
 	"Job Opening": "public/js/job_opening.js",
 	"Shift Location": "public/js/shift_location.js",
+	"Employee Attendance Tool": "public/js/employee_attendance_tool.js",
 	"Exit Interview": "public/js/exit_interview.js",
 	"Employee Transfer": "public/js/employee_transfer.js",
+	"Employee Promotion": "public/js/employee_transfer.js",
 	"Task": "public/js/task.js",
 }
 
@@ -115,6 +121,7 @@ doctype_list_js = {
 	"Additional Salary": "public/js/additional_salary_list.js",
 	"HRIS Subscription": "public/js/hris_subscription_list.js",
 	"Job Applicant": "public/js/job_applicant_list.js",
+	"Job Opening": "public/js/job_opening_list.js",
 	"Exit Interview": "public/js/exit_interview_list.js",
 }
 
@@ -226,12 +233,15 @@ doc_events = {
 	"User": {"validate": "sentra_ats.menu_color.validate_user", "after_insert": "sentra_ats.company_scope.on_user_insert",
 		"on_update": "sentra_ats.employee_account.on_user_update"},
 	"Employee Checkin": {"after_insert": "sentra_ats.attendance_live.on_checkin"},
-	"Employee": {"validate": ["sentra_ats.bank.mirror_to_employee", "sentra_ats.hr_compliance.validate_employee", "sentra_ats.employee_form.validate", "sentra_ats.offboarding.validate_employee"],
+	"Employee": {"before_validate": "sentra_ats.employee_form.fill_employee_number",
+		"validate": ["sentra_ats.bank.mirror_to_employee", "sentra_ats.hr_compliance.validate_employee", "sentra_ats.employee_form.validate", "sentra_ats.offboarding.validate_employee"],
 		"on_update": ["sentra_ats.employee_account.sync_company_permission", "sentra_ats.offboarding.on_employee_left"]},
 	"Task": {"on_update": "sentra_ats.offboarding.on_task_update"},
 	"Employee Onboarding": {"on_update_after_submit": "sentra_ats.offboarding.on_onboarding_update"},
 	"Leave Application": {"validate": "sentra_ats.offboarding.validate_leave_before_relieving"},
 	"Employee Transfer": {"validate": "sentra_ats.employee_transfer.validate"},
+	"Employee Promotion": {"validate": "sentra_ats.employee_transfer.validate"},
+	"Exit Interview": {"validate": "sentra_ats.offboarding.link_separation"},
 	"Job Opening": {"validate": "sentra_ats.job_opening.validate"},
 	"Employee Separation": {"on_submit": "sentra_ats.offboarding.on_separation_submit",
 		"on_update_after_submit": "sentra_ats.offboarding.on_separation_update"},
@@ -309,7 +319,7 @@ override_whitelisted_methods = {
 # Request Events
 # ----------------
 # before_request = ["sentra_ats.utils.before_request"]
-after_request = ["sentra_ats.security.add_headers"]
+after_request = ["sentra_ats.security.add_headers", "sentra_ats.roster.after_request"]
 
 # Job Events
 # ----------
@@ -367,5 +377,6 @@ website_route_rules = [
 	{"from_route": "/check-resume", "to_route": "check_resume"},
 	{"from_route": "/cv-check", "to_route": "check_resume"},
 	{"from_route": "/cek-cv", "to_route": "check_resume"},
+	{"from_route": "/job-form", "to_route": "job_form"},
 ]
 

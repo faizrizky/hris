@@ -13,7 +13,8 @@ sentra_ats.show_bulk_upload_dialog = function (job_opening) {
 				fieldname: "intro",
 				options: `<p class="text-muted">${__("Each readable CV becomes a Job Applicant for this job opening and is screened automatically. Scanned images, encrypted PDFs and CVs without an email address go to manual review.")}</p>`,
 			},
-			{ fieldtype: "Link", fieldname: "job_opening", label: __("Job Opening"), options: "Job Opening", reqd: 1, default: job_opening || "" },
+			{ fieldtype: "Link", fieldname: "job_opening", label: __("Job Opening"), options: "Job Opening", reqd: 1, default: job_opening || "", change: () => fill_template() },
+			{ fieldtype: "Link", fieldname: "screening_template", label: __("Screening Template"), options: "Resume Screening Template", get_query: () => ({ filters: { enabled: 1 } }), description: __("Filled from the job opening. Change it to screen this batch with another template.") },
 			{ fieldtype: "Button", fieldname: "choose", label: __("Choose CV files (PDF or DOCX)") },
 			{ fieldtype: "HTML", fieldname: "files" },
 			{
@@ -37,6 +38,7 @@ sentra_ats.show_bulk_upload_dialog = function (job_opening) {
 					job_opening: values.job_opening,
 					file_urls: JSON.stringify(file_urls),
 					consent_confirmed: 1,
+					screening_template: values.screening_template,
 				})
 				.then(() => {
 					dialog.hide();
@@ -44,6 +46,13 @@ sentra_ats.show_bulk_upload_dialog = function (job_opening) {
 				});
 		},
 	});
+	const fill_template = () => {
+		const opening = dialog.get_value("job_opening");
+		if (!opening) return dialog.set_value("screening_template", "");
+		frappe.db.get_value("Job Opening", opening, "screening_template").then((r) => {
+			dialog.set_value("screening_template", (r.message || {}).screening_template || "");
+		});
+	};
 	const render_files = () => {
 		const esc = frappe.utils.escape_html;
 		dialog.fields_dict.files.$wrapper.html(
@@ -67,4 +76,5 @@ sentra_ats.show_bulk_upload_dialog = function (job_opening) {
 	});
 	render_files();
 	dialog.show();
+	fill_template();
 };

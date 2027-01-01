@@ -12,6 +12,42 @@ const KNOCKOUT_PRESETS = [
 
 const WEIGHT_TOTAL = 100;
 
+// Per red flag: the most it may take off, its default criterion, and the help under each input.
+// The limits are enforced again by DEFAULT_PENALTY_RULES in the controller.
+const RED_FLAGS = {
+	"Job Hopping": { points: 15, threshold: 1.5, help: () => __("Average years per job below this counts as job hopping (default 1.5).") },
+	"No Impact": { points: 10, threshold: 1, help: () => __("Fewer measurable achievements than this counts as no impact (default 1).") },
+	Grammar: { points: 10, threshold: 3, help: () => __("Spelling mistakes above this percentage of the words (default 3).") },
+	Brevity: { points: 5, threshold: 3, words: 1000, help: () => __("More pages than this counts as too long (default 3).") },
+};
+
+function describe_red_flag(frm, cdn) {
+	const row = frm.fields_dict.penalty_rules.grid.grid_rows_by_docname[cdn];
+	const flag = RED_FLAGS[locals["Resume Screening Penalty Rule"][cdn].rule];
+	if (!row || !row.grid_form || !flag) return;
+	const help = {
+		points: __("Taken off the score when this red flag is found: 0 to {0} points.", [flag.points]),
+		threshold: flag.help(),
+	};
+	for (const [fieldname, text] of Object.entries(help)) {
+		const field = row.grid_form.fields_dict[fieldname];
+		if (field) field.set_description(text);
+	}
+}
+
+function fill_red_flag(frm, cdt, cdn) {
+	const flag = RED_FLAGS[locals[cdt][cdn].rule];
+	if (!flag) return;
+	frappe.model.set_value(cdt, cdn, { points: flag.points, threshold: flag.threshold, secondary_threshold: flag.words || 0 });
+	describe_red_flag(frm, cdn);
+}
+
+frappe.ui.form.on("Resume Screening Penalty Rule", {
+	penalty_rules_add: fill_red_flag,
+	rule: fill_red_flag,
+	form_render: (frm, cdt, cdn) => describe_red_flag(frm, cdn),
+});
+
 frappe.ui.form.on("Resume Screening Template", {
 	refresh(frm) {
 		frm.trigger("calculate_total_weight");
