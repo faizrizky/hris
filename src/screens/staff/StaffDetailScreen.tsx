@@ -167,11 +167,15 @@ export function StaffDetailScreen({ navigation, route }: ScreenProps) {
             value={t("stf.hari", { n: staff.leaveLeft })}
             label={t("stf.sisaCuti")}
           />
-          <View style={styles.statDivider} />
-          <Stat
-            value={formatDecimal(staff.kpiScore)}
-            label={t("stf.skorKpi")}
-          />
+          {canOpen("Appraisal") && (
+            <>
+              <View style={styles.statDivider} />
+              <Stat
+                value={formatDecimal(staff.kpiScore)}
+                label={t("stf.skorKpi")}
+              />
+            </>
+          )}
         </View>
 
         <View style={[styles.sheet, { marginTop: 12 }]}>
