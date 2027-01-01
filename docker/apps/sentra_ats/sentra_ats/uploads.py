@@ -49,9 +49,11 @@ class SigiFile(File):
 	def before_insert(self):
 		# Frappe's own before_insert parses the PDF; hooks run after it, so check here first.
 		check(self)
+		# Judged before Frappe's own before_insert, which may rename the file it saves.
+		self.flags.linked_photo = is_linked_photo(self)
 		super().before_insert()
 
 	def validate_attachment_references(self):
-		if is_linked_photo(self):
+		if self.flags.linked_photo:
 			self.flags.ignore_permissions = True
 		super().validate_attachment_references()
