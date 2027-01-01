@@ -13,10 +13,10 @@ if me:
     team = [e.name for e in frappe.get_all("Employee", filters={"reports_to": me[0].name, "status": "Active"},
                                            fields=["name"], limit_page_length=500)]
 if not is_hr and not team:
-    frappe.throw("Only supervisors and HR can review offline check-ins", frappe.PermissionError)
+    frappe.throw(_("Only supervisors and HR can review offline check-ins"), frappe.PermissionError)
 status = frappe.form_dict.get("status") or "Needs Review"
 if status not in ("Needs Review", "Approved", "Rejected", "all"):
-    frappe.throw("status must be Needs Review, Approved, Rejected or all")
+    frappe.throw(_("status must be Needs Review, Approved, Rejected or all"))
 filters = {"custom_review_status": ["!=", "None"]}
 if status != "all":
     filters["custom_review_status"] = status

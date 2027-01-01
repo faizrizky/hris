@@ -56,9 +56,9 @@ def fl_attach(dt, name, field, b64, fname):
     if not b64:
         return None
     if len(b64) > 7000000:
-        frappe.throw("The photo is larger than 5 MB")
+        frappe.throw(_("The photo is larger than 5 MB"))
     if not b64.startswith("/9j/"):
-        frappe.throw("Only JPEG photos are accepted")
+        frappe.throw(_("Only JPEG photos are accepted"))
     f = frappe.get_doc({"doctype": "File", "file_name": fname, "content": b64, "decode": 1, "is_private": 1,
                         "attached_to_doctype": dt, "attached_to_name": name, "attached_to_field": field})
     f.insert(ignore_permissions=True)

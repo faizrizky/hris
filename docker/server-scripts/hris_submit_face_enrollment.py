@@ -7,18 +7,18 @@ fd = frappe.form_dict
 me = frappe.get_all("Employee", filters={"user_id": frappe.session.user, "status": "Active"},
                     fields=["name", "employee_name", "image"], limit_page_length=1)
 if not me:
-    frappe.throw("This account is not linked to an active employee")
+    frappe.throw(_("This account is not linked to an active employee"))
 emp = me[0].name
 if not me[0].image:
-    frappe.throw("Set a profile photo before registering your face")
+    frappe.throw(_("Set a profile photo before registering your face"))
 raw = json.loads(fd.get("embeddings") or "[]")
 vs = [fl_parse(x) for x in raw]
 vs = [v for v in vs if v]
 if len(vs) < 1 or len(vs) > 12:
-    frappe.throw("Face scan is incomplete")
+    frappe.throw(_("Face scan is incomplete"))
 pe = fl_parse(fd.get("profile_embedding"))
 if not pe:
-    frappe.throw("No face could be read from the profile photo")
+    frappe.throw(_("No face could be read from the profile photo"))
 cen = fl_centroid(vs)
 for o in frappe.get_all("Face Enrollment", filters={"employee": emp, "status": "Pending"}, fields=["name"], limit_page_length=20):
     frappe.db.set_value("Face Enrollment", o.name, "status", "Superseded")
@@ -30,7 +30,7 @@ doc = frappe.get_doc({"doctype": "Face Enrollment", "employee": emp, "status": "
 doc.insert(ignore_permissions=True)
 fl_attach("Face Enrollment", doc.name, "selfie", fd.get("selfie_b64"), "face-selfie.jpg")
 for u in fl_hr_users():
-    fl_notify(u, "Face registration from " + me[0].employee_name + " needs review",
-              "Match with profile photo " + str(doc.score_profile) + "%.",
+    fl_notify(u, _("Face registration from {0} needs review", frappe.db.get_value("User", u, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", me[0].employee_name),
+              _("Match with profile photo {0}%.", frappe.db.get_value("User", u, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(doc.score_profile)),
               "Face Enrollment", doc.name)
 frappe.response["message"] = {"name": doc.name, "status": "Pending", "score_profile": doc.score_profile}

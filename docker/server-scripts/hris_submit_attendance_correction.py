@@ -26,18 +26,18 @@ me = frappe.get_all(
     limit_page_length=1,
 )
 if not me:
-    frappe.throw("This account is not linked to an active employee")
+    frappe.throw(_("This account is not linked to an active employee"))
 if not date or not valid_hhmm(check_in) or not valid_hhmm(check_out):
-    frappe.throw("date (YYYY-MM-DD), check_in and check_out (HH:MM) are required")
+    frappe.throw(_("date (YYYY-MM-DD), check_in and check_out (HH:MM) are required"))
 if not reason:
-    frappe.throw("Reason is required")
+    frappe.throw(_("Reason is required"))
 today = frappe.utils.nowdate()
 if frappe.utils.getdate(date) > frappe.utils.getdate(today):
-    frappe.throw("Correction date cannot be in the future")
+    frappe.throw(_("Correction date cannot be in the future"))
 if frappe.utils.date_diff(today, date) > 30:
-    frappe.throw("Corrections can only be made up to 30 days back")
+    frappe.throw(_("Corrections can only be made up to 30 days back"))
 if check_out <= check_in:
-    frappe.throw("Check-out must be after check-in")
+    frappe.throw(_("Check-out must be after check-in"))
 
 doc = frappe.get_doc(
     {

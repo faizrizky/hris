@@ -15,11 +15,11 @@ cycles = frappe.get_all("Appraisal Cycle", filters={"status": "In Progress"}, fi
 cycle = cycles[0].name if cycles else None
 
 if not is_hr and not caller:
-    frappe.throw("This account is not linked to an active employee", frappe.PermissionError)
+    frappe.throw(_("This account is not linked to an active employee"), frappe.PermissionError)
 filters = {"appraisal_cycle": cycle, "docstatus": ["<", 2]}
 if not is_hr:
     if frappe.db.count("Employee", {"reports_to": caller[0].name, "status": "Active"}) == 0:
-        frappe.throw("Only supervisors and HR can view team appraisals", frappe.PermissionError)
+        frappe.throw(_("Only supervisors and HR can view team appraisals"), frappe.PermissionError)
     team = [e.name for e in frappe.get_all("Employee", filters={"reports_to": caller[0].name, "status": "Active"},
                                            fields=["name"], limit_page_length=500)]
     filters["employee"] = ["in", team or ["-"]]

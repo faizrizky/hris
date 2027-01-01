@@ -7,10 +7,10 @@ is_hr = user == "Administrator" or len(
                                         "role": ["in", ["HR User", "HR Manager"]]}, limit_page_length=1)
 ) > 0
 if not is_hr:
-    frappe.throw("Only HR can view the offline check-in report", frappe.PermissionError)
+    frappe.throw(_("Only HR can view the offline check-in report"), frappe.PermissionError)
 month = frappe.form_dict.get("month") or frappe.utils.nowdate()[:7]
 if len(month) != 7 or month[4] != "-" or not (month[:4] + month[5:]).isdigit():
-    frappe.throw("month must be YYYY-MM")
+    frappe.throw(_("month must be YYYY-MM"))
 first = month + "-01"
 last = str(frappe.utils.get_last_day(first))
 stats = {}

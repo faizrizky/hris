@@ -11,7 +11,7 @@
 if frappe.session.user != "Administrator" and not frappe.get_all(
     "Has Role", filters={"parent": frappe.session.user, "parenttype": "User", "role": "System Manager"}, limit_page_length=1
 ):
-    frappe.throw("Travel Request is not available", frappe.PermissionError)
+    frappe.throw(_("Travel Request is not available"), frappe.PermissionError)
 fd = frappe.form_dict
 destination = (fd.get("destination") or "").strip()
 from_date = fd.get("from_date")
@@ -27,17 +27,17 @@ me = frappe.get_all(
     limit_page_length=1,
 )
 if not me:
-    frappe.throw("This account is not linked to an active employee")
+    frappe.throw(_("This account is not linked to an active employee"))
 if not destination or not from_date or not to_date or not purpose:
-    frappe.throw("destination, from_date, to_date and purpose are required")
+    frappe.throw(_("destination, from_date, to_date and purpose are required"))
 if frappe.utils.getdate(to_date) < frappe.utils.getdate(from_date):
-    frappe.throw("End date cannot be before start date")
+    frappe.throw(_("End date cannot be before start date"))
 if frappe.utils.date_diff(to_date, from_date) > 60:
-    frappe.throw("A trip cannot be longer than 60 days")
+    frappe.throw(_("A trip cannot be longer than 60 days"))
 modes = {"flight": "Flight", "train": "Train", "car": "Rented Car", "bus": "Taxi", "taxi": "Taxi"}
 mode = modes.get(transport.lower())
 if transport and not mode:
-    frappe.throw("transport must be one of Flight, Train, Car, Bus")
+    frappe.throw(_("transport must be one of Flight, Train, Car, Bus"))
 
 tz_map = {
     "jakarta": "Asia/Jakarta", "bandung": "Asia/Jakarta", "surabaya": "Asia/Jakarta", "medan": "Asia/Jakarta",
@@ -70,7 +70,7 @@ for c in costs:
     cat = c["category"] if c["category"] in ("Travel", "Food", "Medical", "Calls", "Others") else "Others"
     amount = frappe.utils.flt(c["amount"])
     if amount < 0:
-        frappe.throw("Cost amount cannot be negative")
+        frappe.throw(_("Cost amount cannot be negative"))
     cost_rows.append({"expense_type": cat, "total_amount": amount, "comments": c["description"]})
 
 if not frappe.db.exists("Purpose of Travel", "Business Trip"):
@@ -111,8 +111,8 @@ if boss_user:
                 "doctype": "Notification Log",
                 "type": "Alert",
                 "for_user": boss,
-                "subject": "Travel request from " + str(me[0].employee_name) + " is waiting for your approval",
-                "email_content": destination + ": " + from_date + " to " + to_date,
+                "subject": _("Travel request from {0} is waiting for your approval", frappe.db.get_value("User", boss, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(me[0].employee_name)),
+                "email_content": _("{0}: {1} to {2}", frappe.db.get_value("User", boss, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", destination).replace("{1}", from_date).replace("{2}", to_date),
                 "document_type": "Travel Request",
                 "document_name": doc.name,
             }

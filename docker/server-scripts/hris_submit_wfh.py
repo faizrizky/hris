@@ -18,17 +18,17 @@ for d in (fd.get("days") or "").split(","):
 me = frappe.get_all("Employee", filters={"user_id": frappe.session.user, "status": "Active"},
                     fields=["name", "reports_to", "employee_name"], limit_page_length=1)
 if not me:
-    frappe.throw("This account is not linked to an active employee")
+    frappe.throw(_("This account is not linked to an active employee"))
 if not from_date or not to_date:
-    frappe.throw("from_date and to_date are required")
+    frappe.throw(_("from_date and to_date are required"))
 if frappe.utils.getdate(to_date) < frappe.utils.getdate(from_date):
-    frappe.throw("The end date cannot be before the start date")
+    frappe.throw(_("The end date cannot be before the start date"))
 if frappe.utils.getdate(from_date) < frappe.utils.getdate(frappe.utils.nowdate()):
-    frappe.throw("WFH cannot start in the past")
+    frappe.throw(_("WFH cannot start in the past"))
 if frappe.utils.date_diff(to_date, from_date) > 92:
-    frappe.throw("A WFH request can span at most 3 months")
+    frappe.throw(_("A WFH request can span at most 3 months"))
 if not reason:
-    frappe.throw("A reason is required")
+    frappe.throw(_("A reason is required"))
 # Bentrok bila ada tanggal yang sama-sama dicakup pengajuan lama dan baru (daftar hari kosong = semua hari).
 for o in frappe.get_all("WFH Schedule", filters={"employee": me[0].name, "status": ["in", ["Pending", "Approved"]],
                                                  "enabled": 1, "from_date": ["<=", to_date],
@@ -41,7 +41,7 @@ for o in frappe.get_all("WFH Schedule", filters={"employee": me[0].name, "status
     for i in range(n + 1):
         nm = valid[frappe.utils.add_days(mulai, i).weekday()]
         if (not days or nm in days) and (not lama or nm in lama):
-            frappe.throw("You already have a WFH schedule that overlaps these dates")
+            frappe.throw(_("You already have a WFH schedule that overlaps these dates"))
 vals = {"doctype": "WFH Schedule", "employee": me[0].name, "from_date": from_date, "to_date": to_date,
         "reason": reason, "enabled": 1, "status": "Pending", "requested_by_employee": 1}
 for d in days:
@@ -51,8 +51,8 @@ doc.insert(ignore_permissions=True)
 boss = frappe.db.get_value("Employee", me[0].reports_to, "user_id") if me[0].reports_to else None
 if boss:
     frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": boss,
-                    "subject": "WFH request from " + str(me[0].employee_name) + " is waiting for your approval",
-                    "email_content": from_date + " to " + to_date + ": " + (", ".join(days) if days else "all days"),
+                    "subject": _("WFH request from {0} is waiting for your approval", frappe.db.get_value("User", boss, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(me[0].employee_name)),
+                    "email_content": _("{0} to {1}", frappe.db.get_value("User", boss, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", from_date).replace("{1}", to_date) + ": " + (", ".join([_(d.title(), frappe.db.get_value("User", boss, "language") or frappe.db.get_single_value("System Settings", "language")) for d in days]) if days else _("all days", frappe.db.get_value("User", boss, "language") or frappe.db.get_single_value("System Settings", "language"))),
                     "document_type": "WFH Schedule", "document_name": doc.name}).insert(ignore_permissions=True)
     share = frappe.get_doc({"doctype": "DocShare", "user": boss, "share_doctype": "WFH Schedule",
                             "share_name": doc.name, "read": 1})

@@ -6,15 +6,15 @@ user = frappe.session.user
 me = frappe.get_all("Employee", filters={"user_id": user, "status": "Active"},
                     fields=["name", "employee_name"], limit_page_length=1)
 if not me:
-    frappe.throw("This account is not linked to an active employee")
+    frappe.throw(_("This account is not linked to an active employee"))
 target_emp = me[0].name
 # @include: _lib/profile_input.py
 # @include: _lib/profile_current.py
 reason = (fd.get("reason") or "").strip()
 if not reason:
-    frappe.throw("A reason is required")
+    frappe.throw(_("A reason is required"))
 if len(reason) > 500:
-    frappe.throw("Reason is too long (max 500 characters)")
+    frappe.throw(_("Reason is too long (max 500 characters)"))
 
 existing = frappe.get_all("Profile Change Request", filters={"employee": target_emp, "status": "Pending"},
                           fields=["name", "proposed"], order_by="creation desc", limit_page_length=1)
@@ -54,7 +54,7 @@ for k in ("phone", "personal_email", "address", "marital_status", "emergency_con
     else:
         changes.append({"field": k, "label": labels[k], "current": cur[k], "proposed": proposed[k]})
 if not changes:
-    frappe.throw("No changes to submit")
+    frappe.throw(_("No changes to submit"))
 
 vals = {"reason": reason, "proposed": json.dumps(kept), "changes": json.dumps(changes), "status": "Pending"}
 if existing:
@@ -66,14 +66,13 @@ else:
     pcr = frappe.get_doc(vals)
     pcr.insert(ignore_permissions=True)
     pcr_name = pcr.name
-summary = ", ".join([c["label"] for c in changes])
 sent = []
 for u in frappe.get_all("Has Role", filters={"role": ["in", ["HR Manager", "HR User"]], "parenttype": "User"},
                         pluck="parent", limit_page_length=100):
     if u != "Administrator" and u != user and u not in sent:
         sent.append(u)
         frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": u,
-                        "subject": str(me[0].employee_name) + " requested a profile change (" + summary + ")",
+                        "subject": _("{0} requested a profile change ({1})", frappe.db.get_value("User", u, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(me[0].employee_name)).replace("{1}", ", ".join([_(c["label"], frappe.db.get_value("User", u, "language") or frappe.db.get_single_value("System Settings", "language")) for c in changes])),
                         "email_content": reason, "document_type": "Profile Change Request",
                         "document_name": pcr_name}).insert(ignore_permissions=True)
 row = frappe.get_all("Profile Change Request", filters={"name": pcr_name},

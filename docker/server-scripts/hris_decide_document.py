@@ -9,33 +9,33 @@ is_hr = user == "Administrator" or len(
                                         "role": ["in", ["HR User", "HR Manager"]]}, limit_page_length=1)
 ) > 0
 if not is_hr:
-    frappe.throw("Only HR can verify documents", frappe.PermissionError)
+    frappe.throw(_("Only HR can verify documents"), frappe.PermissionError)
 name = frappe.form_dict.get("name")
 decision = frappe.form_dict.get("decision")
 reason = (frappe.form_dict.get("reason") or "").strip()
 if decision not in ("verify", "reject", "allow_change", "deny_change"):
-    frappe.throw("decision must be verify, reject, allow_change or deny_change")
+    frappe.throw(_("decision must be verify, reject, allow_change or deny_change"))
 if not name or not frappe.db.exists("Employee Document", name):
-    frappe.throw("Document not found")
+    frappe.throw(_("Document not found"))
 if decision == "reject" and not reason:
-    frappe.throw("A reason is required when rejecting a document")
+    frappe.throw(_("A reason is required when rejecting a document"))
 has_file = frappe.db.count("File", {"attached_to_doctype": "Employee Document", "attached_to_name": name}) > 0
 if decision == "verify" and not has_file:
-    frappe.throw("Only documents with an uploaded file can be verified")
+    frappe.throw(_("Only documents with an uploaded file can be verified"))
 doc = frappe.get_doc("Employee Document", name)
 if decision == "allow_change" or decision == "deny_change":
     if doc.status != "Change Requested":
-        frappe.throw("This document has no pending change request")
+        frappe.throw(_("This document has no pending change request"))
     target = frappe.db.get_value("Employee", doc.employee, "user_id")
     if decision == "allow_change":
         doc.status = "Pending"
         doc.verified_by = None
-        msg = "Your change request for \"" + str(doc.document_name) + "\" was approved. You can upload a new file."
-        body = "Upload a new file; HR will verify it again."
+        msg = _("Your change request for \"{0}\" was approved. You can upload a new file.", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(doc.document_name))
+        body = _("Upload a new file; HR will verify it again.", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language"))
     else:
         doc.status = "Verified"
-        msg = "Your change request for \"" + str(doc.document_name) + "\" was denied"
-        body = reason or "No reason given"
+        msg = _("Your change request for \"{0}\" was denied", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(doc.document_name))
+        body = reason or _("No reason given", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language"))
     doc.flags.ignore_permissions = True
     doc.save()
     if target:

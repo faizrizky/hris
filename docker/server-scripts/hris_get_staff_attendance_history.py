@@ -16,7 +16,7 @@ is_hr = user == "Administrator" or len(
                    limit_page_length=1)
 ) > 0
 if not target or not frappe.db.exists("Employee", target):
-    frappe.throw("employee is required and must exist")
+    frappe.throw(_("employee is required and must exist"))
 allowed = is_hr
 if not allowed and caller:
     if caller[0].name == target:
@@ -24,7 +24,7 @@ if not allowed and caller:
     elif frappe.db.get_value("Employee", target, "reports_to") == caller[0].name:
         allowed = True
 if not allowed:
-    frappe.throw("You are not allowed to view this employee's attendance", frappe.PermissionError)
+    frappe.throw(_("You are not allowed to view this employee's attendance"), frappe.PermissionError)
 emp_id = target
 if emp_id:
     # --- zona waktu kerja aktif: custom_timezone Travel Request approved yang mencakup hari ini ---

@@ -6,7 +6,7 @@
 # @include: _lib/face_lib.py
 user = frappe.session.user
 if user != "Administrator" and not (user in fl_hr_users()):
-    frappe.throw("Only HR can review face registrations", frappe.PermissionError)
+    frappe.throw(_("Only HR can review face registrations"), frappe.PermissionError)
 rows = frappe.get_all("Face Enrollment", filters={"status": "Pending"},
                       fields=["name", "employee", "employee_name", "creation", "score_profile",
                               "selfie", "custom_spoof_mean"],

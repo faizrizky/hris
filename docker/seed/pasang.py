@@ -96,7 +96,7 @@ def server_script(SS_DIR):
                 if _ln.startswith("# @fitur: "):  # fitur berbayar: tolak bila tidak termasuk paket HRIS Subscription site ini
                     _out.extend(open(os.path.join(SS_DIR, "_lib/paket_lib.py"), encoding="utf-8").read().rstrip("\n").split("\n"))
                     _out += [f'if "{_ln[len("# @fitur: "):].strip()}" not in pk_info()["fitur"]:',
-                             '    frappe.throw("This feature is not included in your subscription plan", frappe.PermissionError)']
+                             '    frappe.throw(' + ('"{}"' if name.startswith("hris_get_") else '_("{}")').format("This feature is not included in your subscription plan") + ', frappe.PermissionError)']
                 elif _ln.strip().startswith("# @include: "):
                     _ind = _ln[:len(_ln) - len(_ln.lstrip())]
                     _snip = open(os.path.join(SS_DIR, _ln.strip()[len("# @include: "):].strip()), encoding="utf-8").read().rstrip("\n")

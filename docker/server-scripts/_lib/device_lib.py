@@ -5,7 +5,7 @@ def dv_notify_hr(emp_name, emp_label, dev_name, docname):
                             pluck="parent", limit_page_length=100):
         if u != "Administrator" and u != frappe.session.user:
             frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": u,
-                            "subject": "New device awaiting approval: " + str(emp_label),
+                            "subject": _("New device awaiting approval: {0}", frappe.db.get_value("User", u, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(emp_label)),
                             "email_content": str(dev_name or ""), "document_type": "Registered Device",
                             "document_name": docname}).insert(ignore_permissions=True)
 

@@ -16,21 +16,21 @@ for key in p_mapping:
         val = fd.get(key)
         val = "" if val is None else str(val).strip()
         if len(val) > p_mapping[key][1]:
-            frappe.throw(key + " is too long (max " + str(p_mapping[key][1]) + " characters)")
+            frappe.throw(_("{0} is too long (max {1} characters)").replace("{0}", key).replace("{1}", str(p_mapping[key][1])))
         if key == "personal_email" and val:
             at = val.find("@")
             if at < 1 or "." not in val[at:] or " " in val or val.endswith(".") or val.count("@") != 1:
-                frappe.throw("Invalid email format")
+                frappe.throw(_("Invalid email format"))
         if key in ("phone", "em2_phone") and val:
             for ch in val:
                 if ch not in "0123456789+-() ":
-                    frappe.throw("Invalid phone number format")
+                    frappe.throw(_("Invalid phone number format"))
         p_fields[p_mapping[key][0]] = val if val else None
 
 if "marital_status" in fd:
     ms = str(fd.get("marital_status") or "").strip()
     if ms not in ("Single", "Married", "Divorced", "Widowed"):
-        frappe.throw("marital_status must be Single, Married, Divorced or Widowed")
+        frappe.throw(_("marital_status must be Single, Married, Divorced or Widowed"))
     p_fields["marital_status"] = ms
 
 ec_rows = None
@@ -50,22 +50,22 @@ if "emergency_contacts" in fd:
                 bits.append("")
             items.append(bits[:3])
     if len(items) > 5:
-        frappe.throw("At most 5 emergency contacts are allowed")
+        frappe.throw(_("At most 5 emergency contacts are allowed"))
     allowed_rel = ["Mother", "Father", "Sibling", "Spouse", "Friend", "Other"]
     ec_rows = []
     for it in items:
         if not it[0] or not it[2]:
-            frappe.throw("Emergency contact name and phone are required")
+            frappe.throw(_("Emergency contact name and phone are required"))
         if len(it[0]) > 140:
-            frappe.throw("Emergency contact name is too long (max 140 characters)")
+            frappe.throw(_("Emergency contact name is too long (max 140 characters)"))
         digits = 0
         for ch in it[2]:
             if ch.isdigit():
                 digits = digits + 1
             elif ch not in "+-() ":
-                frappe.throw("Invalid phone number format")
+                frappe.throw(_("Invalid phone number format"))
         if digits < 8:
-            frappe.throw("Emergency contact phone must have at least 8 digits")
+            frappe.throw(_("Emergency contact phone must have at least 8 digits"))
         rel = it[1] if it[1] in allowed_rel else ("Other" if it[1] else None)
         ec_rows.append({"contact_name": it[0], "relation": rel, "phone": it[2]})
 
@@ -86,20 +86,20 @@ if "family" in fd:
                 bits.append("")
             fitems.append(bits[:4])
     if len(fitems) > 10:
-        frappe.throw("At most 10 family members are allowed")
+        frappe.throw(_("At most 10 family members are allowed"))
     rel_ok = ["Spouse", "Child", "Father", "Mother", "Sibling", "Other"]
     fam_rows = []
     for it in fitems:
         if not it[0]:
-            frappe.throw("Family member name is required")
+            frappe.throw(_("Family member name is required"))
         if len(it[0]) > 140:
-            frappe.throw("Family member name is too long (max 140 characters)")
+            frappe.throw(_("Family member name is too long (max 140 characters)"))
         dob = None
         if it[2]:
             if len(it[2]) != 10 or it[2][4] != "-" or it[2][7] != "-" or not (it[2][:4] + it[2][5:7] + it[2][8:]).isdigit():
-                frappe.throw("Invalid date of birth (use YYYY-MM-DD)")
+                frappe.throw(_("Invalid date of birth (use YYYY-MM-DD)"))
             if frappe.utils.getdate(it[2]) > frappe.utils.getdate(frappe.utils.nowdate()):
-                frappe.throw("Date of birth cannot be in the future")
+                frappe.throw(_("Date of birth cannot be in the future"))
             dob = it[2]
         fam_rows.append({"member_name": it[0], "relation": it[1] if it[1] in rel_ok else "Other",
                          "date_of_birth": dob, "is_dependent": 1 if it[3] in ("1", "true", "True") else 0})
