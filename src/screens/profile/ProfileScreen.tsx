@@ -142,21 +142,25 @@ export function ProfileScreen({ navigation }: ScreenProps) {
             value={`${yearsSince(employee.joinDate)} ${t("profil.th")}`}
             label={t("profil.masaKerja")}
           />
-          <View style={styles.statDivider} />
           {canOpen("LeaveRequest", "cuti") && (
             <>
+              <View style={styles.statDivider} />
               <Stat
                 value={`${leave?.remaining ?? "–"}`}
                 label={t("profil.sisaCuti")}
                 isLoading={balances === null}
               />
-              <View style={styles.statDivider} />
             </>
           )}
-          <Stat
-            value={employee.kpiScore.toFixed(1).replace(".", ",")}
-            label={t("profil.skorKpi")}
-          />
+          {canOpen("Appraisal") && (
+            <>
+              <View style={styles.statDivider} />
+              <Stat
+                value={employee.kpiScore.toFixed(1).replace(".", ",")}
+                label={t("profil.skorKpi")}
+              />
+            </>
+          )}
         </View>
 
         <SectionLabel title={t("profil.secAkun")} icon="person-outline" />
