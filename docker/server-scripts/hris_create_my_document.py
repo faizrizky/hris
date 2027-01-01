@@ -24,7 +24,7 @@ hr_users = frappe.get_all("Has Role", filters={"role": "HR Manager", "parenttype
 for u in hr_users:
     if u != "Administrator":
         frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": u,
-                        "subject": _("New document from {0} is waiting for verification", frappe.db.get_value("User", u, "language")).replace("{0}", str(me[0].employee_name)),
+                        "subject": _("New document from {0} is waiting for verification", frappe.db.get_value("User", u, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(me[0].employee_name)),
                         "email_content": doc_name + " (" + category + ")",
                         "document_type": "Employee Document", "document_name": doc.name}).insert(ignore_permissions=True)
 frappe.response["message"] = {"name": doc.name, "document_name": doc_name, "category": category,

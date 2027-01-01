@@ -51,8 +51,8 @@ doc.insert(ignore_permissions=True)
 boss = frappe.db.get_value("Employee", me[0].reports_to, "user_id") if me[0].reports_to else None
 if boss:
     frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": boss,
-                    "subject": _("WFH request from {0} is waiting for your approval", frappe.db.get_value("User", boss, "language")).replace("{0}", str(me[0].employee_name)),
-                    "email_content": _("{0} to {1}", frappe.db.get_value("User", boss, "language")).replace("{0}", from_date).replace("{1}", to_date) + ": " + (", ".join([_(d.title(), frappe.db.get_value("User", boss, "language")) for d in days]) if days else _("all days", frappe.db.get_value("User", boss, "language"))),
+                    "subject": _("WFH request from {0} is waiting for your approval", frappe.db.get_value("User", boss, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(me[0].employee_name)),
+                    "email_content": _("{0} to {1}", frappe.db.get_value("User", boss, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", from_date).replace("{1}", to_date) + ": " + (", ".join([_(d.title(), frappe.db.get_value("User", boss, "language") or frappe.db.get_single_value("System Settings", "language")) for d in days]) if days else _("all days", frappe.db.get_value("User", boss, "language") or frappe.db.get_single_value("System Settings", "language"))),
                     "document_type": "WFH Schedule", "document_name": doc.name}).insert(ignore_permissions=True)
     share = frappe.get_doc({"doctype": "DocShare", "user": boss, "share_doctype": "WFH Schedule",
                             "share_name": doc.name, "read": 1})

@@ -48,9 +48,9 @@ if decision == "approve":
             if req.photo_score_face is not None and req.photo_score_face < fl_setting("min_profile", 36):
                 upd["needs_reenroll"] = 1
                 upd["grace_until"] = frappe.utils.add_days(frappe.utils.nowdate(), int(fl_setting("reenroll_grace_days", 3)))
-                fl_notify(requester_user, _("Please register your face again", frappe.db.get_value("User", requester_user, "language")),
+                fl_notify(requester_user, _("Please register your face again", frappe.db.get_value("User", requester_user, "language") or frappe.db.get_single_value("System Settings", "language")),
                           _("Your new profile photo looks different from your registered face. Register again before {0}.",
-                            frappe.db.get_value("User", requester_user, "language")).replace("{0}", str(upd["grace_until"])), "Face Enrollment", act.name)
+                            frappe.db.get_value("User", requester_user, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(upd["grace_until"])), "Face Enrollment", act.name)
             frappe.db.set_value("Face Enrollment", act.name, upd)
 word = "approved" if decision == "approve" else "rejected"
 frappe.db.set_value("Profile Change Request", name,
@@ -58,8 +58,8 @@ frappe.db.set_value("Profile Change Request", name,
                      "decided_by": user, "decided_on": frappe.utils.now_datetime()})
 if requester_user:
     frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": requester_user,
-                    "subject": _("Your profile change request was approved" if decision == "approve" else "Your profile change request was rejected", frappe.db.get_value("User", requester_user, "language")),
-                    "email_content": note or _("Your profile data has been updated.", frappe.db.get_value("User", requester_user, "language")),
+                    "subject": _("Your profile change request was approved" if decision == "approve" else "Your profile change request was rejected", frappe.db.get_value("User", requester_user, "language") or frappe.db.get_single_value("System Settings", "language")),
+                    "email_content": note or _("Your profile data has been updated.", frappe.db.get_value("User", requester_user, "language") or frappe.db.get_single_value("System Settings", "language")),
                     "document_type": "Profile Change Request", "document_name": name}).insert(ignore_permissions=True)
 frappe.response["message"] = {"name": name, "status": "Approved" if decision == "approve" else "Rejected",
                               "hr_note": note or None, "decided_by": user}

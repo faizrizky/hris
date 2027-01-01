@@ -30,12 +30,12 @@ if decision == "allow_change" or decision == "deny_change":
     if decision == "allow_change":
         doc.status = "Pending"
         doc.verified_by = None
-        msg = _("Your change request for \"{0}\" was approved. You can upload a new file.", frappe.db.get_value("User", target, "language")).replace("{0}", str(doc.document_name))
-        body = _("Upload a new file; HR will verify it again.", frappe.db.get_value("User", target, "language"))
+        msg = _("Your change request for \"{0}\" was approved. You can upload a new file.", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(doc.document_name))
+        body = _("Upload a new file; HR will verify it again.", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language"))
     else:
         doc.status = "Verified"
-        msg = _("Your change request for \"{0}\" was denied", frappe.db.get_value("User", target, "language")).replace("{0}", str(doc.document_name))
-        body = reason or _("No reason given", frappe.db.get_value("User", target, "language"))
+        msg = _("Your change request for \"{0}\" was denied", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(doc.document_name))
+        body = reason or _("No reason given", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language"))
     doc.flags.ignore_permissions = True
     doc.save()
     if target:

@@ -64,8 +64,8 @@ else:
 target = frappe.db.get_value("Employee", ci.employee, "user_id")
 if target:
     frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": target,
-                    "subject": _("Your check-in was approved" if word == "approved" else "Your check-in was rejected", frappe.db.get_value("User", target, "language")),
-                    "email_content": note or _("{0} at {1}", frappe.db.get_value("User", target, "language")).replace("{0}", str(ci.log_type)).replace("{1}", str(ci.time)[:16]),
+                    "subject": _("Your check-in was approved" if word == "approved" else "Your check-in was rejected", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")),
+                    "email_content": note or _("{0} at {1}", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(ci.log_type)).replace("{1}", str(ci.time)[:16]),
                     "document_type": "Employee Checkin", "document_name": name}).insert(ignore_permissions=True)
 frappe.response["message"] = {"name": name, "review_status": ci.custom_review_status, "time": str(ci.time)[:19],
                               "reviewed_by": user}

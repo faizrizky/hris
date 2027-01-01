@@ -72,7 +72,7 @@ for u in frappe.get_all("Has Role", filters={"role": ["in", ["HR Manager", "HR U
     if u != "Administrator" and u != user and u not in sent:
         sent.append(u)
         frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": u,
-                        "subject": _("{0} requested a profile change ({1})", frappe.db.get_value("User", u, "language")).replace("{0}", str(me[0].employee_name)).replace("{1}", ", ".join([_(c["label"], frappe.db.get_value("User", u, "language")) for c in changes])),
+                        "subject": _("{0} requested a profile change ({1})", frappe.db.get_value("User", u, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(me[0].employee_name)).replace("{1}", ", ".join([_(c["label"], frappe.db.get_value("User", u, "language") or frappe.db.get_single_value("System Settings", "language")) for c in changes])),
                         "email_content": reason, "document_type": "Profile Change Request",
                         "document_name": pcr_name}).insert(ignore_permissions=True)
 row = frappe.get_all("Profile Change Request", filters={"name": pcr_name},

@@ -31,7 +31,7 @@ frappe.db.set_value("WFH Schedule", name, {"status": status, "decision_note": no
 target = frappe.db.get_value("Employee", req.employee, "user_id")
 if target:
     frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": target,
-                    "subject": _("Your WFH request was approved" if status == "Approved" else "Your WFH request was rejected", frappe.db.get_value("User", target, "language")),
-                    "email_content": (note + " - " if note else "") + _("{0} to {1}", frappe.db.get_value("User", target, "language")).replace("{0}", str(req.from_date)).replace("{1}", str(req.to_date)),
+                    "subject": _("Your WFH request was approved" if status == "Approved" else "Your WFH request was rejected", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")),
+                    "email_content": (note + " - " if note else "") + _("{0} to {1}", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(req.from_date)).replace("{1}", str(req.to_date)),
                     "document_type": "WFH Schedule", "document_name": name}).insert(ignore_permissions=True)
 frappe.response["message"] = {"name": name, "status": status.lower()}

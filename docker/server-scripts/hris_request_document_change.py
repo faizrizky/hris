@@ -25,7 +25,7 @@ for u in hr_users:
     if u != "Administrator" and u not in sent:
         sent.append(u)
         frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": u,
-                        "subject": _("{0} requested a change to \"{1}\"", frappe.db.get_value("User", u, "language")).replace("{0}", str(emp_name)).replace("{1}", str(doc_name)),
+                        "subject": _("{0} requested a change to \"{1}\"", frappe.db.get_value("User", u, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(emp_name)).replace("{1}", str(doc_name)),
                         "email_content": reason, "document_type": "Employee Document",
                         "document_name": name}).insert(ignore_permissions=True)
 frappe.response["message"] = {"name": name, "status": "Change Requested", "change_reason": reason}

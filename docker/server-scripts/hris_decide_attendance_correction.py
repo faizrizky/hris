@@ -46,8 +46,8 @@ if decision == "reject":
                 "doctype": "Notification Log",
                 "type": "Alert",
                 "for_user": target,
-                "subject": _("Your attendance correction was rejected", frappe.db.get_value("User", target, "language")),
-                "email_content": _("Attendance date: {0}", frappe.db.get_value("User", target, "language")).replace("{0}", str(req.from_date)),
+                "subject": _("Your attendance correction was rejected", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")),
+                "email_content": _("Attendance date: {0}", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(req.from_date)),
                 "document_type": "Attendance Request",
                 "document_name": name,
             }

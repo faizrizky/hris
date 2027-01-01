@@ -48,8 +48,8 @@ if target:
             "doctype": "Notification Log",
             "type": "Alert",
             "for_user": target,
-            "subject": _("Your travel request was approved" if status.lower() == "approved" else "Your travel request was rejected", frappe.db.get_value("User", target, "language")),
-            "email_content": _("{0}: {1} to {2}", frappe.db.get_value("User", target, "language")).replace("{0}", str(req.custom_destination)).replace("{1}", str(req.custom_from_date)).replace("{2}", str(req.custom_to_date)),
+            "subject": _("Your travel request was approved" if status.lower() == "approved" else "Your travel request was rejected", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")),
+            "email_content": _("{0}: {1} to {2}", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(req.custom_destination)).replace("{1}", str(req.custom_from_date)).replace("{2}", str(req.custom_to_date)),
             "document_type": "Travel Request",
             "document_name": name,
         }

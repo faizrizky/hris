@@ -6,5 +6,5 @@ for u in frappe.get_all("Has Role", filters={"role": ["in", ["HR Manager", "HR U
     if u not in sent:
         sent.append(u)
         frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": u,
-                        "subject": _("Leave encashment from {0} is waiting for review", frappe.db.get_value("User", u, "language")).replace("{0}", str(doc.employee_name)), "email_content": str(doc.leave_type),
+                        "subject": _("Leave encashment from {0} is waiting for review", frappe.db.get_value("User", u, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(doc.employee_name)), "email_content": str(doc.leave_type),
                         "document_type": "Leave Encashment", "document_name": doc.name}).insert(ignore_permissions=True)

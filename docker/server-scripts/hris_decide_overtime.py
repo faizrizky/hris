@@ -38,8 +38,8 @@ if target:
             "doctype": "Notification Log",
             "type": "Alert",
             "for_user": target,
-            "subject": _("Your overtime request was approved" if status == "approved" or status == "Approved" else "Your overtime request was rejected", frappe.db.get_value("User", target, "language")),
-            "email_content": _("{0}: {1} hours", frappe.db.get_value("User", target, "language")).replace("{0}", str(req.date)).replace("{1}", str(req.hours)),
+            "subject": _("Your overtime request was approved" if status == "approved" or status == "Approved" else "Your overtime request was rejected", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")),
+            "email_content": _("{0}: {1} hours", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(req.date)).replace("{1}", str(req.hours)),
             "document_type": "Overtime Request",
             "document_name": name,
         }

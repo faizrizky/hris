@@ -111,8 +111,8 @@ if boss_user:
                 "doctype": "Notification Log",
                 "type": "Alert",
                 "for_user": boss,
-                "subject": _("Travel request from {0} is waiting for your approval", frappe.db.get_value("User", boss, "language")).replace("{0}", str(me[0].employee_name)),
-                "email_content": _("{0}: {1} to {2}", frappe.db.get_value("User", boss, "language")).replace("{0}", destination).replace("{1}", from_date).replace("{2}", to_date),
+                "subject": _("Travel request from {0} is waiting for your approval", frappe.db.get_value("User", boss, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(me[0].employee_name)),
+                "email_content": _("{0}: {1} to {2}", frappe.db.get_value("User", boss, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", destination).replace("{1}", from_date).replace("{2}", to_date),
                 "document_type": "Travel Request",
                 "document_name": doc.name,
             }

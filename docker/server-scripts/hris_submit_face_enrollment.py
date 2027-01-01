@@ -30,7 +30,7 @@ doc = frappe.get_doc({"doctype": "Face Enrollment", "employee": emp, "status": "
 doc.insert(ignore_permissions=True)
 fl_attach("Face Enrollment", doc.name, "selfie", fd.get("selfie_b64"), "face-selfie.jpg")
 for u in fl_hr_users():
-    fl_notify(u, _("Face registration from {0} needs review", frappe.db.get_value("User", u, "language")).replace("{0}", me[0].employee_name),
-              _("Match with profile photo {0}%.", frappe.db.get_value("User", u, "language")).replace("{0}", str(doc.score_profile)),
+    fl_notify(u, _("Face registration from {0} needs review", frappe.db.get_value("User", u, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", me[0].employee_name),
+              _("Match with profile photo {0}%.", frappe.db.get_value("User", u, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(doc.score_profile)),
               "Face Enrollment", doc.name)
 frappe.response["message"] = {"name": doc.name, "status": "Pending", "score_profile": doc.score_profile}

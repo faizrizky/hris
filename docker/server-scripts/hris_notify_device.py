@@ -6,7 +6,7 @@ if prev and doc.has_value_changed("status") and (doc.status == "Approved" or doc
     if target:
         word = "approved" if doc.status == "Approved" else "rejected"
         frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": target,
-                        "subject": _("Your device \"{0}\" was approved" if word == "approved" else "Your device \"{0}\" was rejected", frappe.db.get_value("User", target, "language")).replace("{0}", str(doc.device_name or doc.device_id)),
+                        "subject": _("Your device \"{0}\" was approved" if word == "approved" else "Your device \"{0}\" was rejected", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(doc.device_name or doc.device_id)),
                         "email_content": str(doc.hr_note or ""), "document_type": "Registered Device",
                         "document_name": doc.name}).insert(ignore_permissions=True)
 

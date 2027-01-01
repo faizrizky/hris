@@ -68,8 +68,8 @@ if boss_user:
                 "doctype": "Notification Log",
                 "type": "Alert",
                 "for_user": boss,
-                "subject": _("Overtime request from {0} is waiting for your approval", frappe.db.get_value("User", boss, "language")).replace("{0}", str(me[0].employee_name)),
-                "email_content": _("{0}: {1} hours", frappe.db.get_value("User", boss, "language")).replace("{0}", date).replace("{1}", str(hours)),
+                "subject": _("Overtime request from {0} is waiting for your approval", frappe.db.get_value("User", boss, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(me[0].employee_name)),
+                "email_content": _("{0}: {1} hours", frappe.db.get_value("User", boss, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", date).replace("{1}", str(hours)),
                 "document_type": "Overtime Request",
                 "document_name": doc.name,
             }

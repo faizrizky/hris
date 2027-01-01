@@ -40,7 +40,7 @@ if selfie and decision == "reject":
     for f in frappe.get_all("File", filters={"file_url": selfie, "attached_to_name": name}, fields=["name"], limit_page_length=5):
         frappe.delete_doc("File", f.name, ignore_permissions=True, force=True)
 word = "approved" if decision == "approve" else "rejected"
-fl_notify(target, _("Your face registration was approved" if decision == "approve" else "Your face registration was rejected", frappe.db.get_value("User", target, "language")),
-          note or _("You can now clock in with face verification." if decision == "approve" else "Please register again.", frappe.db.get_value("User", target, "language")),
+fl_notify(target, _("Your face registration was approved" if decision == "approve" else "Your face registration was rejected", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")),
+          note or _("You can now clock in with face verification." if decision == "approve" else "Please register again.", frappe.db.get_value("User", target, "language") or frappe.db.get_single_value("System Settings", "language")),
           "Face Enrollment", name)
 frappe.response["message"] = {"name": name, "status": "Active" if decision == "approve" else "Rejected"}

@@ -105,8 +105,8 @@ else:
         target_user = frappe.db.get_value("Employee", target, "user_id")
         if target_user:
             frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": target_user,
-                            "subject": _("You received performance feedback from {0}", frappe.db.get_value("User", target_user, "language")).replace("{0}", str(caller[0].employee_name)),
-                            "email_content": _("Score: {0} / 5", frappe.db.get_value("User", target_user, "language")).replace("{0}", str(doc.total_score)),
+                            "subject": _("You received performance feedback from {0}", frappe.db.get_value("User", target_user, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(caller[0].employee_name)),
+                            "email_content": _("Score: {0} / 5", frappe.db.get_value("User", target_user, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(doc.total_score)),
                             "document_type": "Employee Performance Feedback", "document_name": doc.name}
                            ).insert(ignore_permissions=True)
     frappe.response["message"] = {"name": doc.name, "status": "submitted" if do_submit else "draft",

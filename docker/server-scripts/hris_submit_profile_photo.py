@@ -33,7 +33,7 @@ if not fd.get("dry_run"):
                           "photo_score_face": score_face})
     doc.insert(ignore_permissions=True)
     for u in fl_hr_users():
-        fl_notify(u, _("{0} requested a profile photo change", frappe.db.get_value("User", u, "language")).replace("{0}", me[0].employee_name), reason, "Profile Change Request", doc.name)
+        fl_notify(u, _("{0} requested a profile photo change", frappe.db.get_value("User", u, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", me[0].employee_name), reason, "Profile Change Request", doc.name)
     fl_attach("Profile Change Request", doc.name, "photo", fd.get("photo_b64"), "profile-photo.jpg")
     msg["name"] = doc.name
     msg["status"] = "Pending"

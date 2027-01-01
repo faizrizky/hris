@@ -278,7 +278,7 @@ if not done:
         for u in recipients:
             if u != frappe.session.user:
                 frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": u,
-                                "subject": _("Offline check-in needs review: {0}" if offline else "Check-in needs review: {0}", frappe.db.get_value("User", u, "language")).replace("{0}", str(me[0].employee_name)),
+                                "subject": _("Offline check-in needs review: {0}" if offline else "Check-in needs review: {0}", frappe.db.get_value("User", u, "language") or frappe.db.get_single_value("System Settings", "language")).replace("{0}", str(me[0].employee_name)),
                                 "email_content": "; ".join(all_flags), "document_type": "Employee Checkin",
                                 "document_name": doc.name}).insert(ignore_permissions=True)
     frappe.response["message"] = {"name": doc.name, "log_type": log_type, "time": time_value, "timezone": tz,
