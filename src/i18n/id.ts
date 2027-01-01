@@ -267,7 +267,7 @@ export const id = {
   "ff.lihat": "Lihat pengajuan",
   "ff.beranda": "Kembali ke Beranda",
   "hm.sapaMss": "Selamat pagi, ada approval menunggu",
-  "hm.sapaHr": "Payroll September menunggu review",
+  "hm.sapaHr": "Ringkasan HR hari ini",
   "hm.sapaEss": "{salam}, jangan lupa clock in",
   "hm.timKamu": "{dept} · tim kamu",
   "hm.karyawanAktif": "{n} karyawan aktif",

@@ -1126,6 +1126,8 @@ function mapNotification(r: NotificationRow): AppNotification {
 }
 
 const EMPLOYMENT_NAMES: Record<string, TranslationKey> = {
+  // label bawaan hris_get_employment_summary untuk karyawan tanpa employment_type
+  "Tidak diisi": "pd.belumDiisi",
   "Full-time": "api.permanen",
   Contract: "api.kontrak",
 };
