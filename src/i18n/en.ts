@@ -259,7 +259,7 @@ export const en: Record<TranslationKey, string> = {
   "ff.lihat": "View request",
   "ff.beranda": "Back to Home",
   "hm.sapaMss": "Good morning, approvals are waiting",
-  "hm.sapaHr": "September payroll awaits review",
+  "hm.sapaHr": "Today's HR summary",
   "hm.sapaEss": "{salam}, do not forget to clock in",
   "hm.timKamu": "{dept} · your team",
   "hm.karyawanAktif": "{n} active employees",
