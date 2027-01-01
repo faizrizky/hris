@@ -22,6 +22,7 @@ import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { Palette } from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeContext";
 import { useSession } from "@/services/session";
+import { useWebMenu } from "@/services/webMenu";
 import { useT } from "@/i18n";
 import type { TranslationKey } from "@/i18n/id";
 import { getFocusedRouteNameFromRoute } from "@react-navigation/native";
@@ -62,6 +63,7 @@ const HIDE_ON = [
   "ProfilePhoto",
 ];
 
+const MAX_TABS = 5; // jumlah tab bisa berubah saat menu web disegarkan
 const BAR_H = 62;
 const BUBBLE = 52;
 const RING = 6;
@@ -103,7 +105,8 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
       .catch(() => {});
   }, [employeeId, state.index]);
 
-  const order = tabOrder(employee?.role);
+  const { canOpen } = useWebMenu();
+  const order = tabOrder(employee?.role, canOpen);
   const idx = order.indexOf(currentRoute);
 
   const [barWidth, setBarWidth] = useState(0);
@@ -113,7 +116,10 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
   // kontinu. Semuanya selalu menuju keadaan akhir dari posisi terakhirnya, jadi
   // pindah tab beruntun dengan cepat tidak meninggalkan ikon setengah jalan.
   const [activeValues] = useState(() =>
-    order.map((_, i) => new Animated.Value(i === idx ? 1 : 0)),
+    Array.from(
+      { length: MAX_TABS },
+      (_, i) => new Animated.Value(i === idx ? 1 : 0),
+    ),
   );
   const [bubblePosition] = useState(() => new Animated.Value(Math.max(idx, 0)));
   const [dip] = useState(() => new Animated.Value(0));

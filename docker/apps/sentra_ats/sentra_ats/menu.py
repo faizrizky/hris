@@ -319,7 +319,36 @@ def menu_limit(conf):
 	roles = set(frappe.get_roles())
 	if "System Manager" in roles:
 		return None
-	return conf.get("hris_menu_only" if roles & {"HR User", "HR Manager"} else "hris_menu_only_staff")
+	limit = conf.get("hris_menu_only" if roles & {"HR User", "HR Manager"} else "hris_menu_only_staff")
+	if limit and "Overtime Request" in limit.get("Leaves", ()):
+		# arrange_requests has moved the entry to this menu by now; a site may still list it under Leaves
+		limit = {**limit, "Shift & Attendance": [*limit.get("Shift & Attendance", ()), "Overtime Request"]}
+	return limit
+
+
+def visible_links(bootinfo) -> list[str]:
+	"""Targets (doctype, page or url) of every menu entry left on the user's desk."""
+	sidebars = bootinfo.get("module_sidebars") or {}
+	links = set()
+	for app in bootinfo.get("app_data") or []:
+		if app.get("on_apps_screen") is False:
+			continue
+		for tile in app.get("dock") or []:
+			for item in (sidebars.get(tile.get("link_to")) or {}).get("items") or []:
+				if item.get("type") != "Section Break" and not item.get("hidden"):
+					links.add(item.get("link_to") or item.get("url"))
+	return sorted(filter(None, links))
+
+
+@frappe.whitelist()
+def get_my_menu() -> list[str]:
+	"""The caller's website menu, for the mobile app: read from the very payload the desk page loads, so the two cannot
+	differ. A Website User has no desk, hence no menu."""
+	import frappe.sessions
+
+	if frappe.db.get_value("User", frappe.session.user, "user_type") != "System User":
+		return []
+	return visible_links(frappe.sessions.get())
 
 
 def extend_bootinfo(bootinfo):

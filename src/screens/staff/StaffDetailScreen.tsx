@@ -26,10 +26,12 @@ import {
   formatShortDateWithYear,
 } from "@/utils/date";
 import { useT } from "@/i18n";
+import { useWebMenu } from "@/services/webMenu";
 import { goBackAnimated } from "@/navigation/navigationBack";
 import { useStaffDetail } from "@/hooks/useStaffDetail";
 
 export function StaffDetailScreen({ navigation, route }: ScreenProps) {
+  const { canOpen } = useWebMenu();
   const {
     reload,
     staff,
@@ -231,14 +233,16 @@ export function StaffDetailScreen({ navigation, route }: ScreenProps) {
         </View>
 
         <View style={styles.actions}>
-          <Pressable
-            style={styles.secondaryBtn}
-            onPress={() => navigation.navigate("Approval")}
-          >
-            <Text style={styles.secondaryText}>
-              {t("stf.riwayatPengajuan")}
-            </Text>
-          </Pressable>
+          {canOpen("Approval") && (
+            <Pressable
+              style={styles.secondaryBtn}
+              onPress={() => navigation.navigate("Approval")}
+            >
+              <Text style={styles.secondaryText}>
+                {t("stf.riwayatPengajuan")}
+              </Text>
+            </Pressable>
+          )}
           <Pressable
             style={styles.primaryBtn}
             onPress={() => Linking.openURL(`mailto:${staff.email}`)}

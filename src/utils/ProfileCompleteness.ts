@@ -1,10 +1,4 @@
-import { EditableProfile } from "@/services/types";
-import { translate } from "@/i18n";
-
-export interface Shortcoming {
-  title: string;
-  reason: string;
-}
+import { PersonalProfile } from "@/services/types";
 
 export function isValidEmail(v: string) {
   return /^\S+@\S+\.\S+$/.test(v.trim());
@@ -14,29 +8,29 @@ export function isValidPhone(v: string) {
   return v.replace(/\D/g, "").length >= 8;
 }
 
-/** Satu-satunya tempat yang tahu apa saja yang kurang. */
-export function findShortcomings(e: EditableProfile): Shortcoming[] {
-  const out: Shortcoming[] = [];
-  if (!isValidEmail(e.personalEmail))
-    out.push({
-      title: translate("kl.email"),
-      reason: translate("kl.emailAlasan"),
-    });
-  if (!e.contacts.some((k) => k.name.trim() && isValidPhone(k.phone)))
-    out.push({
-      title: translate("kl.kontak2"),
-      reason: translate("kl.kontak2Alasan"),
-    });
-  return out;
-}
-
-// 72% sudah terisi HR dan tidak bisa diubah karyawan; sisanya dua item di atas.
-const BASE_FIELDS = 72;
-const PER_ITEM = 14;
-export const TOTAL_ITEM = 2;
-
-export function completenessPercent(e: EditableProfile) {
-  return BASE_FIELDS + (TOTAL_ITEM - findShortcomings(e).length) * PER_ITEM;
+// Hanya isian yang punya sumber data: NIK, agama, dan NPWP selalu kosong di aplikasi, jadi tidak dihitung.
+export function completeness(p: PersonalProfile) {
+  const e = p.editable;
+  const values = [
+    p.fullName,
+    p.birthDate,
+    p.gender,
+    e.maritalStatus,
+    p.workEmail,
+    p.idAddress,
+    e.phone,
+    e.personalEmail,
+    e.address,
+    e.family.length ? "ada" : "",
+    [p.primaryEmergency, ...e.contacts].some((k) => k.name && k.name !== "—")
+      ? "ada"
+      : "",
+  ];
+  const filled = values.filter((v) => v && v !== "—").length;
+  return {
+    percent: Math.round((filled / values.length) * 100),
+    missing: values.length - filled,
+  };
 }
 
 export function initialsOf(nama: string) {

@@ -15,6 +15,7 @@ const FIELD: Record<string, TranslationKey> = {
   address: "pc.f.address",
   emergency_contacts: "pc.f.emergency_contacts",
   family: "pc.f.family",
+  photo: "pc.f.photo",
 };
 
 // Ringkasan satu permintaan perubahan: status, alasan, dan perbandingan

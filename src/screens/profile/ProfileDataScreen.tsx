@@ -4,13 +4,7 @@ import { TourTarget } from "@/components/TourTarget";
 import { useMemo } from "react";
 import { IconBox } from "@/components/IconBox";
 import type { ScreenProps } from "@/navigation/types";
-import {
-  Image,
-  Linking,
-  Pressable,
-  StyleSheet,
-  View,
-} from "react-native";
+import { Image, Linking, Pressable, StyleSheet, View } from "react-native";
 import { Text } from "@/components/Text";
 import { RevealScrollView as ScrollView } from "@/components/Reveal";
 import { LinearGradient } from "expo-linear-gradient";
@@ -37,7 +31,7 @@ export function ProfileDataScreen({ navigation }: ScreenProps) {
     errorMessage,
     photoUri,
     load,
-    shortcomings,
+    missing,
     percent,
     isComplete,
     shouldShowHero,
@@ -58,14 +52,6 @@ export function ProfileDataScreen({ navigation }: ScreenProps) {
         <Ionicons name="chevron-back" size={18} color={c.ink} />
       </Pressable>
       <Text style={styles.headerTitle}>{t("pd.judul")}</Text>
-      <Pressable
-        style={styles.editBtn}
-        onPress={() => navigation.navigate("ProfileEdit")}
-      >
-        <Text style={styles.editText}>
-          {t(profile && !profile.canEditDirectly ? "pc.ajukan" : "pd.ubah")}
-        </Text>
-      </Pressable>
     </View>
   );
 
@@ -100,6 +86,7 @@ export function ProfileDataScreen({ navigation }: ScreenProps) {
 
   const e = profile.editable;
   const unfilledText = t("pd.belumDiisi");
+  const filled = (v: string) => (v && v !== "—" ? v : unfilledText);
 
   const sections = [
     {
@@ -152,238 +139,215 @@ export function ProfileDataScreen({ navigation }: ScreenProps) {
       <Arcs />
       {header}
 
-        <ScrollView
-          refreshControl={refreshControl}
-          contentContainerStyle={styles.content}
-          >
-          <TourTarget id="p.fotoCard">
-            <View style={[styles.card, styles.photoCard]}>
-              {photoUri ? (
-                <Image source={{ uri: photoUri }} style={styles.photo} />
-              ) : (
-                <LinearGradient
-                  colors={[c.accent, c.accent2]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.photo}
-                >
-                  <Text style={styles.photoInitial}>
-                    {initialsOf(profile.fullName)}
-                  </Text>
-                </LinearGradient>
-              )}
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={styles.cardTitle}>{t("pd.fotoProfil")}</Text>
-                <Text style={styles.famMeta}>
-                  {photoUri ? t("pd.fotoAda") : t("pd.fotoBelum")}
-                </Text>
-              </View>
-              <Pressable
-                style={styles.photoBtn}
-                onPress={() => navigation.navigate("ProfilePhoto")}
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={styles.content}
+      >
+        <TourTarget id="p.fotoCard">
+          <View style={[styles.card, styles.photoCard]}>
+            {photoUri ? (
+              <Image source={{ uri: photoUri }} style={styles.photo} />
+            ) : (
+              <LinearGradient
+                colors={[c.accent, c.accent2]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.photo}
               >
-                <Text style={styles.addBtnText}>{t("pd.ubahFoto")}</Text>
-              </Pressable>
-            </View>
-          </TourTarget>
-
-          {shouldShowHero ? (
-            <LinearGradient
-              colors={[c.accent, c.accent2]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={[styles.hero, { marginTop: 12 }]}
-            >
-              <View style={styles.heroBlob} />
-              <View style={styles.heroTop}>
-                <Text style={styles.heroLabel}>{t("pd.kelengkapan")}</Text>
-                <View style={styles.heroBadge}>
-                  <Text style={styles.heroBadgeText}>
-                    {isComplete
-                      ? t("pd.lengkap")
-                      : t("pd.perluN", { n: shortcomings.length })}
-                  </Text>
-                </View>
-              </View>
-
-              <Text style={styles.heroPct}>{percent}%</Text>
-
-              <View style={styles.heroTrack}>
-                <View style={[styles.heroFill, { width: `${percent}%` }]} />
-              </View>
-
-              <Text style={styles.heroNote}>
-                {isComplete
-                  ? t("pd.noteLengkap")
-                  : t("pd.noteKurang", {
-                      daftar: shortcomings
-                        .map((k) => k.title.toLowerCase())
-                        .join(t("pe.dan")),
-                    })}
+                <Text style={styles.photoInitial}>
+                  {initialsOf(profile.fullName)}
+                </Text>
+              </LinearGradient>
+            )}
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.cardTitle}>{t("pd.fotoProfil")}</Text>
+              <Text style={styles.famMeta}>
+                {photoUri ? t("pd.fotoAda") : t("pd.fotoBelum")}
               </Text>
-            </LinearGradient>
-          ) : null}
-
-          {profile.pendingChange ? (
-            <View style={styles.pendingBanner}>
-              <Text style={styles.pendingText}>{t("pc.menunggu")}</Text>
             </View>
-          ) : null}
+            <Pressable
+              style={styles.photoBtn}
+              onPress={() => navigation.navigate("ProfilePhoto")}
+            >
+              <Text style={styles.addBtnText}>{t("pd.ubahFoto")}</Text>
+            </Pressable>
+          </View>
+        </TourTarget>
 
-          {pendingRequest.length > 0 ? (
-            <View style={[styles.card, { marginTop: 12 }]}>
-              <Text style={styles.cardTitle}>{t("pc.riwayat")}</Text>
-              <View style={{ gap: 12, marginTop: 12 }}>
-                {pendingRequest.slice(0, 5).map((p) => (
-                  <ChangeSummary key={p.id} p={p} />
-                ))}
-              </View>
-            </View>
-          ) : null}
-
-          {!isComplete ? (
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>{t("pd.belumLengkap")}</Text>
-              <View style={{ gap: 10, marginTop: 12 }}>
-                {shortcomings.map((k) => (
-                  <Pressable
-                    key={k.title}
-                    style={styles.todoRow}
-                    onPress={() => navigation.navigate("ProfileEdit")}
-                  >
-                    <LineIcon d={ICON.late} color={c.warn.ink} size={17} />
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={styles.todoTitle}>{k.title}</Text>
-                      <Text style={styles.todoSub}>{k.reason}</Text>
-                    </View>
-                    <Text style={styles.todoCta}>{t("pd.isi")}</Text>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-          ) : null}
-
-          {sections.map((s, idx) => (
-            <View key={s.title} style={[styles.card, { marginTop: 12 }]}>
-              <View style={styles.cardHead}>
-                <IconBox icon={s.icon} color={c.info.ink} size={34} />
-                <Text style={styles.cardTitle}>{s.title}</Text>
-                {idx === 0 && isComplete ? (
-                  <View style={styles.okPill}>
-                    <LineIcon
-                      d={ICON.attendanceRate}
-                      color={c.ok.ink}
-                      size={13}
-                    />
-                    <Text style={styles.okPillText}>{t("pd.okTitle")}</Text>
-                  </View>
-                ) : null}
-              </View>
-              <View style={{ gap: 12, marginTop: 14 }}>
-                {s.rows.map(([k, v]) => (
-                  <View key={k} style={styles.row}>
-                    <Text style={styles.rowKey}>{k}</Text>
-                    <Text
-                      style={[
-                        styles.rowValue,
-                        v === unfilledText && { color: c.warn.ink },
-                      ]}
-                    >
-                      {v}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            </View>
-          ))}
-
-          <View style={[styles.card, { marginTop: 12 }]}>
-            <View style={styles.cardHead}>
-              <IconBox icon="people-outline" color={c.ok.ink} size={34} />
-              <Text style={styles.cardTitle}>{t("pd.keluarga")}</Text>
-              <View style={styles.softBadge}>
-                <Text style={styles.softBadgeText}>
-                  PTKP {profile.ptkpStatus}
+        {shouldShowHero ? (
+          <LinearGradient
+            colors={[c.accent, c.accent2]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.hero, { marginTop: 12 }]}
+          >
+            <View style={styles.heroBlob} />
+            <View style={styles.heroTop}>
+              <Text style={styles.heroLabel}>{t("pd.kelengkapan")}</Text>
+              <View style={styles.heroBadge}>
+                <Text style={styles.heroBadgeText}>
+                  {isComplete
+                    ? t("pd.lengkap")
+                    : t("pd.perluN", { n: missing })}
                 </Text>
               </View>
             </View>
 
-            <View style={{ gap: 13, marginTop: 14 }}>
-              {e.family.length === 0 ? (
-                <Text style={styles.famMeta}>{t("pd.keluargaKosong")}</Text>
-              ) : (
-                e.family.map((m, i) => (
-                  <View key={`${m.name}-${i}`} style={styles.famRow}>
-                    <View style={styles.famAvatar}>
-                      <Text style={styles.famAvatarText}>
-                        {initialsOf(m.name)}
-                      </Text>
-                    </View>
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={styles.famName}>{m.name}</Text>
-                      <Text style={styles.famMeta}>
-                        {translateServerLabel("relation", m.relation)}
-                        {m.birthDate
-                          ? ` · ${t("pd.umur", { n: yearsSince(m.birthDate) })}`
-                          : ""}
-                      </Text>
-                    </View>
-                    <View style={styles.chipBadge}>
-                      <Text style={styles.chipBadgeText}>
-                        {m.dependent
-                          ? t("pd.tanggungan")
-                          : t("pd.nonTanggungan")}
-                      </Text>
-                    </View>
-                  </View>
-                ))
-              )}
+            <Text style={styles.heroPct}>{percent}%</Text>
+
+            <View style={styles.heroTrack}>
+              <View style={[styles.heroFill, { width: `${percent}%` }]} />
             </View>
 
-            </View>
+            <Text style={styles.heroNote}>
+              {t(isComplete ? "pd.noteLengkap" : "pd.noteKurang")}
+            </Text>
+          </LinearGradient>
+        ) : null}
 
+        {profile.pendingChange ? (
+          <View style={styles.pendingBanner}>
+            <Text style={styles.pendingText}>{t("pc.menunggu")}</Text>
+          </View>
+        ) : null}
+
+        {pendingRequest.length > 0 ? (
           <View style={[styles.card, { marginTop: 12 }]}>
-            <View style={styles.cardHead}>
-              <IconBox icon="medkit-outline" color={c.bad.ink} size={34} />
-              <Text style={styles.cardTitle}>{t("pd.kontakDarurat")}</Text>
-              <View style={styles.softBadge}>
-                <Text style={styles.softBadgeText}>
-                  {t("pd.nKontak", { n: emergency.length })}
-                </Text>
-              </View>
+            <Text style={styles.cardTitle}>{t("pc.riwayat")}</Text>
+            <View style={{ gap: 12, marginTop: 12 }}>
+              {pendingRequest.slice(0, 5).map((p) => (
+                <ChangeSummary key={p.id} p={p} />
+              ))}
             </View>
+          </View>
+        ) : null}
 
-            <View style={{ marginTop: 6 }}>
-              {emergency.map((k) => (
-                <View key={k.phone} style={styles.emRow}>
-                  <View style={styles.emAvatar}>
-                    <Text style={styles.emAvatarText}>
-                      {initialsOf(k.name)}
-                    </Text>
-                  </View>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <View style={styles.emNameRow}>
-                      <Text style={styles.emName}>{k.name}</Text>
-                      <View style={styles.chipBadge}>
-                        <Text style={styles.chipBadgeText}>{k.relation}</Text>
-                      </View>
-                    </View>
-                    <Text style={styles.emPhone}>{k.phone}</Text>
-                  </View>
-                  <Pressable
-                    style={styles.callBtn}
-                    onPress={() =>
-                      Linking.openURL(`tel:${k.phone.replace(/\s/g, "")}`)
-                    }
+        <Pressable
+          style={styles.updateBtn}
+          accessibilityRole="button"
+          onPress={() => navigation.navigate("ProfileEdit")}
+        >
+          <Text style={styles.editText}>{t("pd.perbarui")}</Text>
+        </Pressable>
+
+        {sections.map((s, idx) => (
+          <View key={s.title} style={[styles.card, { marginTop: 12 }]}>
+            <View style={styles.cardHead}>
+              <IconBox icon={s.icon} color={c.info.ink} size={34} />
+              <Text style={styles.cardTitle}>{s.title}</Text>
+              {idx === 0 && isComplete ? (
+                <View style={styles.okPill}>
+                  <LineIcon
+                    d={ICON.attendanceRate}
+                    color={c.ok.ink}
+                    size={13}
+                  />
+                  <Text style={styles.okPillText}>{t("pd.okTitle")}</Text>
+                </View>
+              ) : null}
+            </View>
+            <View style={{ gap: 12, marginTop: 14 }}>
+              {s.rows.map(([k, v]) => (
+                <View key={k} style={styles.row}>
+                  <Text style={styles.rowKey}>{k}</Text>
+                  <Text
+                    style={[
+                      styles.rowValue,
+                      filled(v) === unfilledText && { color: c.warn.ink },
+                    ]}
                   >
-                    <LineIcon d={ICON.phone} color={c.ok.ink} size={16} />
-                  </Pressable>
+                    {filled(v)}
+                  </Text>
                 </View>
               ))}
             </View>
+          </View>
+        ))}
 
+        <View style={[styles.card, { marginTop: 12 }]}>
+          <View style={styles.cardHead}>
+            <IconBox icon="people-outline" color={c.ok.ink} size={34} />
+            <Text style={styles.cardTitle}>{t("pd.keluarga")}</Text>
+            <View style={styles.softBadge}>
+              <Text style={styles.softBadgeText}>
+                PTKP {profile.ptkpStatus}
+              </Text>
             </View>
-        </ScrollView>
+          </View>
+
+          <View style={{ gap: 13, marginTop: 14 }}>
+            {e.family.length === 0 ? (
+              <Text style={styles.famMeta}>{t("pd.keluargaKosong")}</Text>
+            ) : (
+              e.family.map((m, i) => (
+                <View key={`${m.name}-${i}`} style={styles.famRow}>
+                  <View style={styles.famAvatar}>
+                    <Text style={styles.famAvatarText}>
+                      {initialsOf(m.name)}
+                    </Text>
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={styles.famName}>{m.name}</Text>
+                    <Text style={styles.famMeta}>
+                      {translateServerLabel("relation", m.relation)}
+                      {m.birthDate
+                        ? ` · ${t("pd.umur", { n: yearsSince(m.birthDate) })}`
+                        : ""}
+                    </Text>
+                  </View>
+                  <View style={styles.chipBadge}>
+                    <Text style={styles.chipBadgeText}>
+                      {m.dependent ? t("pd.tanggungan") : t("pd.nonTanggungan")}
+                    </Text>
+                  </View>
+                </View>
+              ))
+            )}
+          </View>
+        </View>
+
+        <View style={[styles.card, { marginTop: 12 }]}>
+          <View style={styles.cardHead}>
+            <IconBox icon="medkit-outline" color={c.bad.ink} size={34} />
+            <Text style={styles.cardTitle}>{t("pd.kontakDarurat")}</Text>
+            <View style={styles.softBadge}>
+              <Text style={styles.softBadgeText}>
+                {t("pd.nKontak", { n: emergency.length })}
+              </Text>
+            </View>
+          </View>
+
+          <View style={{ marginTop: 6 }}>
+            {emergency.length === 0 ? (
+              <Text style={styles.famMeta}>{t("pd.daruratKosong")}</Text>
+            ) : null}
+            {emergency.map((k) => (
+              <View key={k.phone} style={styles.emRow}>
+                <View style={styles.emAvatar}>
+                  <Text style={styles.emAvatarText}>{initialsOf(k.name)}</Text>
+                </View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <View style={styles.emNameRow}>
+                    <Text style={styles.emName}>{k.name}</Text>
+                    <View style={styles.chipBadge}>
+                      <Text style={styles.chipBadgeText}>{k.relation}</Text>
+                    </View>
+                  </View>
+                  <Text style={styles.emPhone}>{k.phone}</Text>
+                </View>
+                <Pressable
+                  style={styles.callBtn}
+                  onPress={() =>
+                    Linking.openURL(`tel:${k.phone.replace(/\s/g, "")}`)
+                  }
+                >
+                  <LineIcon d={ICON.phone} color={c.ok.ink} size={16} />
+                </Pressable>
+              </View>
+            ))}
+          </View>
+        </View>
+      </ScrollView>
     </View>
   );
 }
@@ -415,13 +379,14 @@ const makeStyles = (c: Palette) =>
       justifyContent: "center",
     },
     headerTitle: { flex: 1, fontSize: 15, fontWeight: "700", color: c.ink },
-    editBtn: {
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      borderRadius: 999,
+    updateBtn: {
+      marginTop: 12,
+      alignItems: "center",
+      paddingVertical: 14,
+      borderRadius: 14,
       backgroundColor: c.accent,
     },
-    editText: { fontSize: 11.5, fontWeight: "600", color: "#fff" },
+    editText: { fontSize: 14, fontWeight: "700", color: "#fff" },
 
     content: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 170 },
 
@@ -551,25 +516,6 @@ const makeStyles = (c: Palette) =>
       marginTop: 2,
       opacity: 0.9,
     },
-
-    todoRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 12,
-      paddingHorizontal: 12,
-      paddingVertical: 11,
-      borderRadius: 14,
-      backgroundColor: c.warn.bg,
-    },
-    todoTitle: { fontSize: 12.5, fontWeight: "700", color: c.warn.ink },
-    todoSub: {
-      fontSize: 10.5,
-      fontWeight: "500",
-      color: c.warn.ink,
-      marginTop: 2,
-      opacity: 0.85,
-    },
-    todoCta: { fontSize: 11.5, fontWeight: "700", color: c.warn.ink },
 
     row: { flexDirection: "row", justifyContent: "space-between", gap: 16 },
     rowKey: { fontSize: 12.5, fontWeight: "500", color: c.muted },

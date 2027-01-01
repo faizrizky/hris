@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { SessionProvider } from "@/services/session";
+import { WebMenuProvider } from "@/services/webMenu";
 import { TenantProvider, useTenant } from "@/services/tenant";
 import { AppLockProvider } from "@/services/appLock";
 import { RootNavigator } from "@/navigation/RootNavigator";
@@ -27,7 +28,9 @@ export default function App() {
           <ConfirmProvider>
             <TenantProvider>
               <SessionProvider>
-                <AppShell />
+                <WebMenuProvider>
+                  <AppShell />
+                </WebMenuProvider>
               </SessionProvider>
             </TenantProvider>
           </ConfirmProvider>

@@ -721,6 +721,8 @@ export interface HrisApi {
 
   getColleagues(employeeId: string): Promise<Colleague[]>;
 
+  /** Entri menu web (DocType / url) yang tampil untuk akun yang login. */
+  getWebMenu(): Promise<string[]>;
   getFeed(employeeId: string, role: Role): Promise<FeedItem[]>;
 
   getNotificationInbox(employeeId: string): Promise<AppNotification[]>;

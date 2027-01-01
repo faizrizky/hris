@@ -27,10 +27,12 @@ import { Skeleton } from "@/components/Skeleton";
 import { describeError } from "@/services/api/http";
 import { ErrorState } from "@/components/ErrorState";
 import { useT } from "@/i18n";
+import { useWebMenu } from "@/services/webMenu";
 import { goBackOrHome, goHome } from "@/navigation/navigationBack";
 import { useClock } from "@/hooks/useClock";
 
 export function ClockScreen({ navigation }: ScreenProps) {
+  const { canOpen } = useWebMenu();
   const {
     state,
     setState,
@@ -311,7 +313,7 @@ export function ClockScreen({ navigation }: ScreenProps) {
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.locationName}>
-                  {state.workLocation ?? t("ab.kantor")}
+                  {state.workLocation ?? t("ab.tanpaLokasi")}
                 </Text>
                 <Text style={styles.locationCoord}>
                   {permission === "ditolak"
@@ -462,26 +464,36 @@ export function ClockScreen({ navigation }: ScreenProps) {
           </TourTarget>
 
           <TourTarget id="a.lainnya" style={styles.actionsGroup}>
-            <Pressable
-              style={styles.secondary}
-              onPress={() => navigation.navigate("History")}
-            >
-              <Text style={styles.secondaryText}>{t("ab.riwayat")}</Text>
-            </Pressable>
+            {canOpen("History") && (
+              <Pressable
+                style={styles.secondary}
+                onPress={() => navigation.navigate("History")}
+              >
+                <Text style={styles.secondaryText}>{t("ab.riwayat")}</Text>
+              </Pressable>
+            )}
 
-            <Pressable
-              style={styles.secondary}
-              onPress={() => navigation.navigate("AttendanceCorrection")}
-            >
-              <Text style={styles.secondaryText}>{t("ab.koreksi")}</Text>
-            </Pressable>
+            {canOpen("AttendanceCorrection") && (
+              <Pressable
+                style={styles.secondary}
+                onPress={() => navigation.navigate("AttendanceCorrection")}
+              >
+                <Text style={styles.secondaryText}>{t("ab.koreksi")}</Text>
+              </Pressable>
+            )}
 
-            <Pressable
-              style={styles.secondary}
-              onPress={() => navigation.navigate("AttendanceCorrectionHistory")}
-            >
-              <Text style={styles.secondaryText}>{t("ab.riwayatKoreksi")}</Text>
-            </Pressable>
+            {canOpen("AttendanceCorrectionHistory") && (
+              <Pressable
+                style={styles.secondary}
+                onPress={() =>
+                  navigation.navigate("AttendanceCorrectionHistory")
+                }
+              >
+                <Text style={styles.secondaryText}>
+                  {t("ab.riwayatKoreksi")}
+                </Text>
+              </Pressable>
+            )}
           </TourTarget>
         </View>
       </ScrollView>

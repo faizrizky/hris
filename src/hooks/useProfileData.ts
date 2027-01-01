@@ -5,10 +5,7 @@ import { hrisApi } from "@/services/api";
 import { describeError } from "@/services/api/http";
 import { useSession } from "@/services/session";
 import { PersonalProfile, ProfileChange } from "@/services/types";
-import {
-  findShortcomings,
-  completenessPercent,
-} from "@/utils/ProfileCompleteness";
+import { completeness } from "@/utils/ProfileCompleteness";
 import { useProfilePhoto } from "@/hooks/useProfilePhoto";
 
 export function useProfileData() {
@@ -36,9 +33,10 @@ export function useProfileData() {
       .catch((e) => setErrorMessage(describeError(e)));
   }, [employee]);
   useFocusEffect(load);
-  const shortcomings = profile ? findShortcomings(profile.editable) : [];
-  const percent = profile ? completenessPercent(profile.editable) : 0;
-  const isComplete = shortcomings.length === 0;
+  const { percent, missing } = profile
+    ? completeness(profile)
+    : { percent: 0, missing: 0 };
+  const isComplete = missing === 0;
   const seenKey = `hris.pd.lengkapDilihat.${employee?.id ?? ""}`;
   useEffect(() => {
     if (!profile) return;
@@ -60,7 +58,7 @@ export function useProfileData() {
     errorMessage,
     photoUri,
     load,
-    shortcomings,
+    missing,
     percent,
     isComplete,
     shouldShowHero,

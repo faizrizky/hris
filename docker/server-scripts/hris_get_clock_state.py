@@ -49,13 +49,16 @@ if me:
     shift_type = None
     sa = frappe.get_all("Shift Assignment", filters={"employee": me[0].name, "docstatus": 1, "status": "Active",
                                                      "start_date": ["<=", today], "end_date": [">=", today]},
-                        fields=["shift_type"], order_by="start_date desc", limit_page_length=1)
+                        fields=["shift_type", "shift_location"], order_by="start_date desc", limit_page_length=1)
     if not sa:
         sa = frappe.get_all("Shift Assignment", filters={"employee": me[0].name, "docstatus": 1, "status": "Active",
                                                          "start_date": ["<=", today], "end_date": ["is", "not set"]},
-                            fields=["shift_type"], order_by="start_date desc", limit_page_length=1)
+                            fields=["shift_type", "shift_location"], order_by="start_date desc", limit_page_length=1)
     if sa:
         shift_type = sa[0].shift_type
+    # Lokasi kerja: tujuan dinas, lalu Shift Location penugasan, lalu cabang karyawan.
+    if not work_location:
+        state["work_location"] = (sa[0].shift_location if sa else None) or frappe.db.get_value("Employee", me[0].name, "branch")
     if not shift_type:
         shift_type = frappe.db.get_value("Employee", me[0].name, "default_shift")
     if shift_type:
