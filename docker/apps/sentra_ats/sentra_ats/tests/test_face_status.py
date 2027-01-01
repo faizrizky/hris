@@ -5,14 +5,13 @@ from types import SimpleNamespace
 import pytest
 
 SCRIPT = Path(__file__).resolve().parents[4] / "server-scripts" / "hris_get_face_status.py"
-if not SCRIPT.exists():
-	pytest.skip("server-scripts are not shipped with the app", allow_module_level=True)
-
 FRESH = {"needs_reenroll": 0, "grace_until": None}
 IN_GRACE = {"needs_reenroll": 1, "grace_until": "2027-01-10"}
 EXPIRED = {"needs_reenroll": 1, "grace_until": "2026-12-20"}
 
 
+# A decorator, not a module-level skip: bench run-tests imports this file too and does not understand pytest.skip.
+@pytest.mark.skipif(not SCRIPT.exists(), reason="server-scripts are not shipped with the app")
 @pytest.mark.parametrize("active, pending, expected", [
 	(FRESH, True, "active"),
 	(IN_GRACE, True, "active"),
