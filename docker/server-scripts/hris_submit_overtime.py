@@ -15,18 +15,18 @@ me = frappe.get_all(
     limit_page_length=1,
 )
 if not me:
-    frappe.throw("This account is not linked to an active employee")
+    frappe.throw(_("This account is not linked to an active employee"))
 if not date or len(end_time) != 5 or end_time[2] != ":" or not (end_time[:2].isdigit() and end_time[3:].isdigit()):
-    frappe.throw("date (YYYY-MM-DD) and end_time (HH:MM) are required")
+    frappe.throw(_("date (YYYY-MM-DD) and end_time (HH:MM) are required"))
 if int(end_time[:2]) > 23 or int(end_time[3:]) > 59:
-    frappe.throw("Invalid end_time")
+    frappe.throw(_("Invalid end_time"))
 if not note:
-    frappe.throw("Work description is required")
+    frappe.throw(_("Work description is required"))
 today = frappe.utils.nowdate()
 if frappe.utils.getdate(date) > frappe.utils.getdate(today):
-    frappe.throw("Overtime date cannot be in the future")
+    frappe.throw(_("Overtime date cannot be in the future"))
 if frappe.utils.date_diff(today, date) > 30:
-    frappe.throw("Overtime can only be submitted up to 30 days back")
+    frappe.throw(_("Overtime can only be submitted up to 30 days back"))
 
 is_holiday = frappe.utils.getdate(date).weekday() == 6
 if me[0].holiday_list and frappe.db.count("Holiday", {"parent": me[0].holiday_list, "holiday_date": date}) > 0:
@@ -35,12 +35,12 @@ start_minute = 8 * 60 if is_holiday else 17 * 60
 max_hours = 8 if is_holiday else 4
 end_minute = int(end_time[:2]) * 60 + int(end_time[3:])
 if end_minute <= start_minute:
-    frappe.throw("End time must be after the start time")
+    frappe.throw(_("End time must be after the start time"))
 hours = round((end_minute - start_minute) / 60.0, 2)
 if hours > max_hours:
-    frappe.throw("Overtime cannot exceed " + str(max_hours) + " hours on this day")
+    frappe.throw(_("Overtime cannot exceed {0} hours on this day").replace("{0}", str(max_hours)))
 if frappe.db.exists("Overtime Request", {"employee": me[0].name, "date": date, "status": ["!=", "rejected"]}):
-    frappe.throw("An overtime request already exists for this date")
+    frappe.throw(_("An overtime request already exists for this date"))
 
 def hhmm(m):
     return ("0" + str(m // 60))[-2:] + ":" + ("0" + str(m % 60))[-2:]
@@ -68,8 +68,8 @@ if boss_user:
                 "doctype": "Notification Log",
                 "type": "Alert",
                 "for_user": boss,
-                "subject": "Overtime request from " + str(me[0].employee_name) + " is waiting for your approval",
-                "email_content": date + ": " + str(hours) + " hours",
+                "subject": _("Overtime request from {0} is waiting for your approval", frappe.db.get_value("User", boss, "language")).replace("{0}", str(me[0].employee_name)),
+                "email_content": _("{0}: {1} hours", frappe.db.get_value("User", boss, "language")).replace("{0}", date).replace("{1}", str(hours)),
                 "document_type": "Overtime Request",
                 "document_name": doc.name,
             }

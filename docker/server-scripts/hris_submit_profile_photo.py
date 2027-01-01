@@ -7,12 +7,12 @@ fd = frappe.form_dict
 me = frappe.get_all("Employee", filters={"user_id": frappe.session.user, "status": "Active"},
                     fields=["name", "employee_name"], limit_page_length=1)
 if not me:
-    frappe.throw("This account is not linked to an active employee")
+    frappe.throw(_("This account is not linked to an active employee"))
 emp = me[0].name
 reason = (fd.get("reason") or "").strip() or "Change profile photo"
 pe = fl_parse(fd.get("embedding"))
 if not pe:
-    frappe.throw("No face could be read from this photo. Use a clear, front-facing photo.")
+    frappe.throw(_("No face could be read from this photo. Use a clear, front-facing photo."))
 score_face = None
 act = fl_active(emp)
 if act:
@@ -33,7 +33,7 @@ if not fd.get("dry_run"):
                           "photo_score_face": score_face})
     doc.insert(ignore_permissions=True)
     for u in fl_hr_users():
-        fl_notify(u, me[0].employee_name + " requested a profile photo change", reason, "Profile Change Request", doc.name)
+        fl_notify(u, _("{0} requested a profile photo change", frappe.db.get_value("User", u, "language")).replace("{0}", me[0].employee_name), reason, "Profile Change Request", doc.name)
     fl_attach("Profile Change Request", doc.name, "photo", fd.get("photo_b64"), "profile-photo.jpg")
     msg["name"] = doc.name
     msg["status"] = "Pending"

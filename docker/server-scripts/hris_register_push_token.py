@@ -3,7 +3,7 @@
 fd = frappe.form_dict
 token = (fd.get("token") or "").strip()
 if not (token.startswith("ExponentPushToken[") or token.startswith("ExpoPushToken[")) or len(token) > 200:
-    frappe.throw("token must be a valid Expo push token")
+    frappe.throw(_("token must be a valid Expo push token"))
 vals = {"user": frappe.session.user, "platform": (fd.get("platform") or "")[:20],
         "device_name": (fd.get("device_name") or "")[:140], "last_seen": frappe.utils.now_datetime()}
 if frappe.db.exists("Push Token", token):

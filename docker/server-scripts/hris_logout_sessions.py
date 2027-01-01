@@ -4,7 +4,7 @@
 # Hasil: sisa sesi, bentuk sama dengan hris_get_active_sessions.
 ids = json.loads(frappe.form_dict.get("ids") or "[]")
 if not ids or len(ids) > 8:
-    frappe.throw("ids must contain 1 to 8 session ids")
+    frappe.throw(_("ids must contain 1 to 8 session ids"))
 user_doc = frappe.get_doc("User", frappe.session.user)
 boleh = {}
 for s in user_doc.active_sessions:
@@ -12,12 +12,12 @@ for s in user_doc.active_sessions:
         boleh[s.name] = True
 for sid_hash in ids:
     if sid_hash not in boleh:
-        frappe.throw("Session not found or is the current session")
+        frappe.throw(_("Session not found or is the current session"))
 for sid_hash in ids:
     try:
         frappe.call("frappe.core.doctype.user.user.clear_session", sid_hash=sid_hash)
     except Exception:
-        frappe.throw("Too many sign-out requests in the last hour. Please try again later.")
+        frappe.throw(_("Too many sign-out requests in the last hour. Please try again later."))
 user_doc = frappe.get_doc("User", frappe.session.user)
 result = []
 for s in user_doc.active_sessions:

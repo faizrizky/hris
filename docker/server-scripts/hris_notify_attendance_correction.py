@@ -3,7 +3,7 @@
 # hris_decide_attendance_correction karena penolakan tidak men-submit dokumen).
 target = frappe.db.get_value("Employee", doc.employee, "user_id")
 if target:
-    subject = "Your attendance correction was approved"
+    subject = _("Your attendance correction was approved", frappe.db.get_value("User", target, "language"))
     if not frappe.db.exists(
         "Notification Log",
         {"for_user": target, "document_type": "Attendance Request", "document_name": doc.name, "subject": subject},
@@ -14,7 +14,7 @@ if target:
                 "type": "Alert",
                 "for_user": target,
                 "subject": subject,
-                "email_content": "Attendance date: " + str(doc.from_date),
+                "email_content": _("Attendance date: {0}", frappe.db.get_value("User", target, "language")).replace("{0}", str(doc.from_date)),
                 "document_type": "Attendance Request",
                 "document_name": doc.name,
             }

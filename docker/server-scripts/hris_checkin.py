@@ -20,11 +20,11 @@
 fd = frappe.form_dict
 log_type = (fd.get("log_type") or "").upper()
 if log_type != "IN" and log_type != "OUT":
-    frappe.throw("log_type must be IN or OUT")
+    frappe.throw(_("log_type must be IN or OUT"))
 me = frappe.get_all("Employee", filters={"user_id": frappe.session.user, "status": "Active"},
                     fields=["name", "employee_name", "reports_to"], limit_page_length=1)
 if not me:
-    frappe.throw("This account is not linked to an active employee")
+    frappe.throw(_("This account is not linked to an active employee"))
 client_id = str(fd.get("client_id") or "").strip()
 done = False
 if client_id:
@@ -113,7 +113,7 @@ if not done:
             last = frappe.get_all("Employee Checkin", filters={"employee": me[0].name}, fields=["time"],
                                   order_by="time desc", limit_page_length=1)
             if last and str(last[0].time)[:19] > time_value:
-                frappe.throw("Offline check-in is earlier than your last recorded check-in")
+                frappe.throw(_("Offline check-in is earlier than your last recorded check-in"))
         else:
             time_value = local_now
             # beberapa item antrean mencurigakan dapat tiba dalam detik yang sama: geser 1 detik agar tidak bentrok
@@ -131,7 +131,7 @@ if not done:
             pass  # belum ada perangkat terdaftar sama sekali: aplikasi lama masih diizinkan
         elif log_type == "IN" and not offline:
             frappe.db.commit()  # simpan perangkat Pending yang baru terdaftar sebelum menolak
-            frappe.throw("Clock In blocked: this device is " + ("not recognised" if dev_status == "Unknown" else "awaiting HR approval" if dev_status == "Pending" else "not allowed") + ". Ask HR to approve it.")
+            frappe.throw(_("Clock In blocked: this device is {0}. Ask HR to approve it.").replace("{0}", _("not recognised" if dev_status == "Unknown" else "awaiting HR approval" if dev_status == "Pending" else "not allowed")))
         else:
             dev_flags.append("device not approved (" + dev_status.lower() + ")")
     # ---- Geofence dan validasi GPS (tidak mengubah penentuan jam di atas) ----
@@ -202,9 +202,9 @@ if not done:
                 if wfh_today:
                     geo_status = "WFH"
                 if log_type == "IN" and not exempt:
-                    geo_flags.append("outside geofence (" + str(dist) + " m from " + str(work_loc) + ")")
+                    geo_flags.append(_("outside geofence ({0} m from {1})").replace("{0}", str(dist)).replace("{1}", str(work_loc)))
         if gps_acc > gsetting("max_accuracy_m", 100):
-            geo_flags.append("GPS accuracy too low (" + str(int(gps_acc)) + " m)")
+            geo_flags.append(_("GPS accuracy too low ({0} m)").replace("{0}", str(int(gps_acc))))
         gps_ms = frappe.utils.flt(fd.get("gps_ms"))
         if gps_ms > 0:
             ref_s = now_s
@@ -212,17 +212,17 @@ if not done:
                 ref_s = cap_ms / 1000.0
             gps_skew = abs(gps_ms / 1000.0 - ref_s)
             if gps_skew > gsetting("gps_skew_tolerance_seconds", 300):
-                geo_flags.append("GPS time differs from device time (" + str(int(gps_skew)) + "s)")
+                geo_flags.append(_("GPS time differs from device time ({0}s)").replace("{0}", str(int(gps_skew))))
         if mocked and frappe.db.get_single_value("Geofence Settings", "block_mock_location") != 0:
-            geo_flags.append("location is mocked")
+            geo_flags.append(_("location is mocked"))
     elif wfh_today:
         geo_status = "WFH"
     elif log_type == "IN" and not exempt and frappe.db.get_single_value("Geofence Settings", "require_location"):
-        geo_flags.append("no location provided")
+        geo_flags.append(_("no location provided"))
     if mode == "Off":
         geo_flags = []
     if geo_flags and mode == "Block" and log_type == "IN" and not offline:
-        frappe.throw("Clock In blocked: " + "; ".join(geo_flags))
+        frappe.throw(_("Clock In blocked: {0}").replace("{0}", "; ".join(geo_flags)))
     # @include: _lib/face_lib.py
     face_flags = []
     face_act = fl_active(me[0].name)
@@ -230,7 +230,7 @@ if not done:
     if face_act:
         if face_act.needs_reenroll and face_act.grace_until and not offline \
                 and frappe.utils.getdate(frappe.utils.nowdate()) > frappe.utils.getdate(face_act.grace_until):
-            frappe.throw("Face re-registration is required before you can clock in or out")
+            frappe.throw(_("Face re-registration is required before you can clock in or out"))
         fv = fl_parse(face_raw)
         if not fv:
             face_flags.append("face not verified")
@@ -239,7 +239,7 @@ if not done:
             if fpct is None or fpct < fl_setting("min_checkin", 36):
                 face_flags.append("face mismatch (" + str(fpct) + "%)")
     elif log_type == "IN" and not offline and fl_setting("require_enrollment", 0):
-        frappe.throw("Register your face first (Profile > Face registration)")
+        frappe.throw(_("Register your face first (Profile > Face registration)"))
     spoof_flags = []
     spoof_m = fd.get("spoof_mean")
     if spoof_m not in (None, "") and frappe.utils.flt(spoof_m) < 0.5:
@@ -278,7 +278,7 @@ if not done:
         for u in recipients:
             if u != frappe.session.user:
                 frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": u,
-                                "subject": ("Offline check-in needs review: " if offline else "Check-in needs review: ") + str(me[0].employee_name),
+                                "subject": _("Offline check-in needs review: {0}" if offline else "Check-in needs review: {0}", frappe.db.get_value("User", u, "language")).replace("{0}", str(me[0].employee_name)),
                                 "email_content": "; ".join(all_flags), "document_type": "Employee Checkin",
                                 "document_name": doc.name}).insert(ignore_permissions=True)
     frappe.response["message"] = {"name": doc.name, "log_type": log_type, "time": time_value, "timezone": tz,

@@ -4,7 +4,7 @@ if (doc.status == "Approved" or doc.status == "Rejected") and doc.has_value_chan
     target = frappe.db.get_value("Employee", doc.employee, "user_id")
     if target:
         word = "approved" if doc.status == "Approved" else "rejected"
-        subject = "Your leave request was " + word
+        subject = _("Your leave request was approved" if word == "approved" else "Your leave request was rejected", frappe.db.get_value("User", target, "language"))
         if not frappe.db.exists(
             "Notification Log",
             {"for_user": target, "document_type": "Leave Application", "document_name": doc.name, "subject": subject},

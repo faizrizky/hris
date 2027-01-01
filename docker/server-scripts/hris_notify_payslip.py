@@ -2,7 +2,8 @@
 # Notifikasi untuk karyawan ketika slip gaji di-submit.
 target = frappe.db.get_value("Employee", doc.employee, "user_id")
 if target:
-    subject = "Your " + frappe.utils.formatdate(doc.start_date, "MMMM yyyy") + " payslip is available"
+    period = frappe.utils.formatdate(doc.start_date, "MMMM yyyy").split(" ")
+    subject = _("Your {0} payslip is available", frappe.db.get_value("User", target, "language")).replace("{0}", _(period[0], frappe.db.get_value("User", target, "language")) + " " + period[1])
     if not frappe.db.exists(
         "Notification Log",
         {"for_user": target, "document_type": "Salary Slip", "document_name": doc.name},

@@ -9,12 +9,12 @@ fd = frappe.form_dict
 name = fd.get("name")
 decision = fd.get("decision")
 if decision != "approve" and decision != "reject":
-    frappe.throw("decision must be approve or reject")
+    frappe.throw(_("decision must be approve or reject"))
 if not name or not frappe.db.exists("Attendance Request", name):
-    frappe.throw("Correction request not found")
+    frappe.throw(_("Correction request not found"))
 req = frappe.get_doc("Attendance Request", name)
 if req.docstatus != 0 or req.custom_rejected:
-    frappe.throw("This correction has already been decided")
+    frappe.throw(_("This correction has already been decided"))
 
 is_hr = user == "Administrator" or len(
     frappe.get_all(
@@ -35,7 +35,7 @@ mine = frappe.get_all("Employee", filters={"user_id": user}, fields=["name"], li
 if mine and mine[0].name == req.employee and not (user == "Administrator"):
     allowed = False
 if not allowed:
-    frappe.throw("You are not the direct supervisor of the requester", frappe.PermissionError)
+    frappe.throw(_("You are not the direct supervisor of the requester"), frappe.PermissionError)
 
 if decision == "reject":
     frappe.db.set_value("Attendance Request", name, "custom_rejected", 1)
@@ -46,8 +46,8 @@ if decision == "reject":
                 "doctype": "Notification Log",
                 "type": "Alert",
                 "for_user": target,
-                "subject": "Your attendance correction was rejected",
-                "email_content": "Attendance date: " + str(req.from_date),
+                "subject": _("Your attendance correction was rejected", frappe.db.get_value("User", target, "language")),
+                "email_content": _("Attendance date: {0}", frappe.db.get_value("User", target, "language")).replace("{0}", str(req.from_date)),
                 "document_type": "Attendance Request",
                 "document_name": name,
             }

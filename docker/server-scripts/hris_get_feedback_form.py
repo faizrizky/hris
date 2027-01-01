@@ -16,16 +16,16 @@ cycle = cycles[0].name if cycles else None
 
 target = frappe.form_dict.get("employee")
 if not target or not frappe.db.exists("Employee", target):
-    frappe.throw("employee is required and must exist")
+    frappe.throw(_("employee is required and must exist"))
 is_self = bool(caller and caller[0].name == target)  # penilaian diri: Appraisal.self_ratings + reflections
 allowed = is_self or is_hr or (caller and frappe.db.get_value("Employee", target, "reports_to") == caller[0].name)
 if not allowed:
-    frappe.throw("You can only review your direct reports", frappe.PermissionError)
+    frappe.throw(_("You can only review your direct reports"), frappe.PermissionError)
 apr = frappe.get_all("Appraisal", filters={"employee": target, "appraisal_cycle": cycle, "docstatus": ["<", 2]},
                      fields=["name", "appraisal_template", "docstatus", "self_score", "reflections"],
                      limit_page_length=1) if cycle else []
 if not apr:
-    frappe.throw("This employee has no appraisal in the active cycle")
+    frappe.throw(_("This employee has no appraisal in the active cycle"))
 appraisal = apr[0].name
 crit = []
 if apr[0].appraisal_template:

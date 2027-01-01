@@ -3,5 +3,5 @@
 target = frappe.db.get_value("Employee", doc.employee, "user_id")
 if target:
     frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": target,
-                    "subject": "Your promotion has been recorded", "email_content": "Effective date: " + str(doc.promotion_date),
+                    "subject": _("Your promotion has been recorded", frappe.db.get_value("User", target, "language")), "email_content": _("Effective date: {0}", frappe.db.get_value("User", target, "language")).replace("{0}", str(doc.promotion_date)),
                     "document_type": "Employee Promotion", "document_name": doc.name}).insert(ignore_permissions=True)

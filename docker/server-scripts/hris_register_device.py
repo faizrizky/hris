@@ -7,7 +7,7 @@ fd = frappe.form_dict
 me = frappe.get_all("Employee", filters={"user_id": frappe.session.user, "status": "Active"},
                     fields=["name", "employee_name"], limit_page_length=1)
 if not me:
-    frappe.throw("This account is not linked to an active employee")
+    frappe.throw(_("This account is not linked to an active employee"))
 st = dv_resolve(me[0].name, me[0].employee_name, fd.get("device_id"), fd.get("device_name"), fd.get("platform"))
 mine = frappe.get_all("Registered Device", filters={"employee": me[0].name,
                       "device_id": (fd.get("device_id") or "").strip()[:140] or "-"},

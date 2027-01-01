@@ -16,16 +16,16 @@ cycle = cycles[0].name if cycles else None
 
 target = frappe.form_dict.get("employee")
 if not target or not frappe.db.exists("Employee", target):
-    frappe.throw("employee is required and must exist")
+    frappe.throw(_("employee is required and must exist"))
 is_self = bool(caller and caller[0].name == target)  # penilaian diri: Appraisal.self_ratings + reflections
 allowed = is_self or is_hr or (caller and frappe.db.get_value("Employee", target, "reports_to") == caller[0].name)
 if not allowed:
-    frappe.throw("You can only review your direct reports", frappe.PermissionError)
+    frappe.throw(_("You can only review your direct reports"), frappe.PermissionError)
 apr = frappe.get_all("Appraisal", filters={"employee": target, "appraisal_cycle": cycle, "docstatus": ["<", 2]},
                      fields=["name", "appraisal_template", "docstatus", "self_score", "reflections"],
                      limit_page_length=1) if cycle else []
 if not apr:
-    frappe.throw("This employee has no appraisal in the active cycle")
+    frappe.throw(_("This employee has no appraisal in the active cycle"))
 appraisal = apr[0].name
 crit = []
 if apr[0].appraisal_template:
@@ -47,7 +47,7 @@ mine = frappe.get_all("Employee Performance Feedback",
 fd = frappe.form_dict
 text = (fd.get("feedback") or "").strip()
 if not text:
-    frappe.throw("Feedback text is required")
+    frappe.throw(_("Feedback text is required"))
 do_submit = str(fd.get("submit") or "0") == "1"
 raw = fd.get("ratings")
 given = {}
@@ -59,23 +59,23 @@ elif raw:
         if part.strip():
             bits = part.split("|")
             if len(bits) != 2:
-                frappe.throw("ratings must look like criteria|value;criteria|value")
+                frappe.throw(_("ratings must look like criteria|value;criteria|value"))
             given[bits[0].strip()] = bits[1].strip()
 rows = []
 for c in criteria:
     if c["criteria"] not in given:
-        frappe.throw("Missing rating for " + c["criteria"])
+        frappe.throw(_("Missing rating for {0}").replace("{0}", c["criteria"]))
     v = frappe.utils.flt(given[c["criteria"]])
     if v < 0 or v > 5 or (v * 2) != int(v * 2):
-        frappe.throw("Ratings must be between 0 and 5 in steps of 0.5")
+        frappe.throw(_("Ratings must be between 0 and 5 in steps of 0.5"))
     rows.append({"criteria": c["criteria"], "per_weightage": c["per_weightage"], "rating": v / 5.0})
 for k in given:
     if k not in [c["criteria"] for c in criteria]:
-        frappe.throw("Unknown criteria: " + k)
+        frappe.throw(_("Unknown criteria: {0}").replace("{0}", k))
 if is_self:
     # Penilaian diri boleh diubah sampai HR men-submit Appraisal; hrms menghitung self_score saat disimpan.
     if apr[0].docstatus == 1:
-        frappe.throw("This appraisal is already final and cannot be changed")
+        frappe.throw(_("This appraisal is already final and cannot be changed"))
     doc = frappe.get_doc("Appraisal", appraisal)
     doc.set("self_ratings", rows)
     doc.reflections = text
@@ -85,7 +85,7 @@ if is_self:
                                   "appraisal_final_score": doc.final_score}
 else:
     if mine and mine[0].docstatus == 1:
-        frappe.throw("Feedback has already been submitted and cannot be changed")
+        frappe.throw(_("Feedback has already been submitted and cannot be changed"))
     if mine:
         doc = frappe.get_doc("Employee Performance Feedback", mine[0].name)
         doc.set("feedback_ratings", rows)
@@ -105,8 +105,8 @@ else:
         target_user = frappe.db.get_value("Employee", target, "user_id")
         if target_user:
             frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": target_user,
-                            "subject": "You received performance feedback from " + str(caller[0].employee_name),
-                            "email_content": "Score: " + str(doc.total_score) + " / 5",
+                            "subject": _("You received performance feedback from {0}", frappe.db.get_value("User", target_user, "language")).replace("{0}", str(caller[0].employee_name)),
+                            "email_content": _("Score: {0} / 5", frappe.db.get_value("User", target_user, "language")).replace("{0}", str(doc.total_score)),
                             "document_type": "Employee Performance Feedback", "document_name": doc.name}
                            ).insert(ignore_permissions=True)
     frappe.response["message"] = {"name": doc.name, "status": "submitted" if do_submit else "draft",

@@ -952,6 +952,14 @@ def setup_approver_label():
 	make_property_setter("Leave Application", "sb_other_details", "label", "Roster Color", "Data")
 
 
+def limit_languages():
+	"""Sigi is offered in English and Indonesian only; the language picker lists enabled Languages."""
+	frappe.db.set_value("Language", {"name": ("not in", ("en", "id")), "enabled": 1}, "enabled", 0)
+	frappe.db.set_value("Language", {"name": ("in", ("en", "id"))}, "enabled", 1)
+	frappe.db.set_value("User", {"language": ("not in", ("", "en", "id"))}, "language", "id")
+	frappe.clear_cache()
+
+
 def after_migrate():
 	setup_roles()
 	setup_job_applicant_source()
@@ -986,6 +994,7 @@ def after_migrate():
 	remove_legacy_langganan()
 	setup_site_wide_rules()
 	setup_branding()
+	limit_languages()
 	open_all_for_hr_managers()
 	from sentra_ats.employee_rights import lock_self_approval, setup_employee_rights
 	setup_employee_rights()

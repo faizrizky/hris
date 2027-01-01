@@ -5,11 +5,11 @@
 kind = frappe.form_dict.get("kind")
 need = {"shift_request": "absensi", "leave_encashment": "cuti"}.get(kind)
 if need and need not in pk_info()["fitur"]:
-    frappe.throw("This feature is not included in your subscription plan", frappe.PermissionError)
+    frappe.throw(_("This feature is not included in your subscription plan"), frappe.PermissionError)
 rows = frappe.get_all("Employee", filters={"user_id": frappe.session.user, "status": "Active"},
                       fields=["name", "company", "department", "reports_to", "shift_request_approver"], limit_page_length=1)
 if not rows:
-    frappe.throw("This account is not linked to an active employee")
+    frappe.throw(_("This account is not linked to an active employee"))
 me = rows[0]
 today = frappe.utils.nowdate()
 items = []
@@ -110,6 +110,6 @@ elif kind == "onboarding":
                           "detail": frappe.utils.strip_html(a.description) if a.description else None,
                           "from": None, "to": None, "status": "done" if done else "todo"})
 else:
-    frappe.throw("Unknown kind")
+    frappe.throw(_("Unknown kind"))
 
 frappe.response["message"] = {"items": items, "fields": fields, "notice": notice}

@@ -10,10 +10,10 @@ is_hr = user == "Administrator" or len(
                                         "role": ["in", ["HR User", "HR Manager"]]}, limit_page_length=1)
 ) > 0
 if not is_hr:
-    frappe.throw("Personal data is managed by HR. Submit a change request instead.", frappe.PermissionError)
+    frappe.throw(_("Personal data is managed by HR. Submit a change request instead."), frappe.PermissionError)
 me = frappe.get_all("Employee", filters={"user_id": user, "status": "Active"}, fields=["name"], limit_page_length=1)
 if not me:
-    frappe.throw("This account is not linked to an active employee")
+    frappe.throw(_("This account is not linked to an active employee"))
 target_emp = me[0].name
 # @include: _lib/profile_input.py
 # @include: _lib/profile_apply.py

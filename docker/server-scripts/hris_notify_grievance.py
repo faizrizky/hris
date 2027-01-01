@@ -8,11 +8,11 @@ if not prev:
         if u not in sent:
             sent.append(u)
             frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": u,
-                            "subject": "A new grievance is waiting for review", "email_content": str(doc.subject),
+                            "subject": _("A new grievance is waiting for review", frappe.db.get_value("User", u, "language")), "email_content": str(doc.subject),
                             "document_type": "Employee Grievance", "document_name": doc.name}).insert(ignore_permissions=True)
 elif prev.status != doc.status:
     target = frappe.db.get_value("Employee", doc.raised_by, "user_id")
     if target:
         frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": target,
-                        "subject": "Your grievance is now " + doc.status.lower(), "email_content": str(doc.subject),
+                        "subject": _({"Open": "Your grievance is now open", "Investigated": "Your grievance is now investigated", "Resolved": "Your grievance is now resolved", "Invalid": "Your grievance is now invalid", "Cancelled": "Your grievance is now cancelled"}.get(doc.status, doc.status), frappe.db.get_value("User", target, "language")), "email_content": str(doc.subject),
                         "document_type": "Employee Grievance", "document_name": doc.name}).insert(ignore_permissions=True)

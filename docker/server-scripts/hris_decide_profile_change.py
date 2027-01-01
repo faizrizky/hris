@@ -7,23 +7,23 @@ is_hr = user == "Administrator" or len(
                                         "role": ["in", ["HR User", "HR Manager"]]}, limit_page_length=1)
 ) > 0
 if not is_hr:
-    frappe.throw("Only HR can decide profile changes", frappe.PermissionError)
+    frappe.throw(_("Only HR can decide profile changes"), frappe.PermissionError)
 # @include: _lib/face_lib.py
 name = frappe.form_dict.get("name")
 decision = frappe.form_dict.get("decision")
 note = (frappe.form_dict.get("note") or "").strip()
 if decision != "approve" and decision != "reject":
-    frappe.throw("decision must be approve or reject")
+    frappe.throw(_("decision must be approve or reject"))
 if not name or not frappe.db.exists("Profile Change Request", name):
-    frappe.throw("Profile change request not found")
+    frappe.throw(_("Profile change request not found"))
 req = frappe.get_doc("Profile Change Request", name)
 if req.status != "Pending":
-    frappe.throw("This request has already been decided")
+    frappe.throw(_("This request has already been decided"))
 requester_user = frappe.db.get_value("Employee", req.employee, "user_id")
 if requester_user == user and user != "Administrator":
-    frappe.throw("You cannot decide your own request. Another HR member must do it.", frappe.PermissionError)
+    frappe.throw(_("You cannot decide your own request. Another HR member must do it."), frappe.PermissionError)
 if decision == "reject" and not note:
-    frappe.throw("A note is required when rejecting a request")
+    frappe.throw(_("A note is required when rejecting a request"))
 if decision == "approve":
     prop = json.loads(req.proposed) if req.proposed else {}
     target_emp = req.employee
@@ -48,9 +48,9 @@ if decision == "approve":
             if req.photo_score_face is not None and req.photo_score_face < fl_setting("min_profile", 36):
                 upd["needs_reenroll"] = 1
                 upd["grace_until"] = frappe.utils.add_days(frappe.utils.nowdate(), int(fl_setting("reenroll_grace_days", 3)))
-                fl_notify(requester_user, "Please register your face again",
-                          "Your new profile photo looks different from your registered face. Register again before "
-                          + str(upd["grace_until"]) + ".", "Face Enrollment", act.name)
+                fl_notify(requester_user, _("Please register your face again", frappe.db.get_value("User", requester_user, "language")),
+                          _("Your new profile photo looks different from your registered face. Register again before {0}.",
+                            frappe.db.get_value("User", requester_user, "language")).replace("{0}", str(upd["grace_until"])), "Face Enrollment", act.name)
             frappe.db.set_value("Face Enrollment", act.name, upd)
 word = "approved" if decision == "approve" else "rejected"
 frappe.db.set_value("Profile Change Request", name,
@@ -58,8 +58,8 @@ frappe.db.set_value("Profile Change Request", name,
                      "decided_by": user, "decided_on": frappe.utils.now_datetime()})
 if requester_user:
     frappe.get_doc({"doctype": "Notification Log", "type": "Alert", "for_user": requester_user,
-                    "subject": "Your profile change request was " + word,
-                    "email_content": note or "Your profile data has been updated.",
+                    "subject": _("Your profile change request was approved" if decision == "approve" else "Your profile change request was rejected", frappe.db.get_value("User", requester_user, "language")),
+                    "email_content": note or _("Your profile data has been updated.", frappe.db.get_value("User", requester_user, "language")),
                     "document_type": "Profile Change Request", "document_name": name}).insert(ignore_permissions=True)
 frappe.response["message"] = {"name": name, "status": "Approved" if decision == "approve" else "Rejected",
                               "hr_note": note or None, "decided_by": user}

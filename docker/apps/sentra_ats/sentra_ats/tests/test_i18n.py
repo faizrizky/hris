@@ -525,3 +525,24 @@ def test_id_csv_rows_are_quoted_correctly():
 	with open(ID_CSV_PATH, encoding="utf-8") as f:
 		bad = [row for row in csv.reader(f) if len(row) not in (2, 3)]
 	assert not bad, bad
+
+
+# A decorator, not a module-level skip: bench run-tests imports this file too and does not understand pytest.skip.
+SERVER_SCRIPTS = os.path.join(BASE_APP_DIR, "..", "..", "..", "server-scripts")
+
+
+@pytest.mark.skipif(not os.path.isdir(SERVER_SCRIPTS), reason="server-scripts are not shipped with the app")
+def test_server_script_messages_are_translated():
+	with open(ID_CSV_PATH, encoding="utf-8") as f:
+		rows = {r[0] for r in csv.reader(f) if r}
+	missing = []
+	for path in glob.glob(os.path.join(SERVER_SCRIPTS, "**", "*.py"), recursive=True):
+		with open(path, encoding="utf-8") as f:
+			code = f.read()
+		missing += [f"{path}: not wrapped" for _m in re.findall(r"frappe\.(?:throw|msgprint)\(\s*(?!_\()", code)]
+		for node in ast.walk(ast.parse(code)):
+			if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "_":
+				arg = node.args[0]
+				if isinstance(arg, ast.Constant) and arg.value not in rows:
+					missing.append(arg.value)
+	assert not missing, missing

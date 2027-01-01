@@ -7,10 +7,10 @@ fd = frappe.form_dict
 dt = fd.get("doctype")
 name = fd.get("name")
 if dt not in ("Salary Slip",):
-    frappe.throw("This document type cannot be downloaded")
+    frappe.throw(_("This document type cannot be downloaded"))
 # frappe.get_list menerapkan izin baca (termasuk User Permission karyawan); has_permission tidak tersedia di Server Script.
 if not name or not frappe.get_list(dt, filters={"name": name, "docstatus": 1}, pluck="name", limit_page_length=1):
-    frappe.throw("You are not permitted to download this document", frappe.PermissionError)
+    frappe.throw(_("You are not permitted to download this document"), frappe.PermissionError)
 company = frappe.db.get_value(dt, name, "company")
 letterhead = frappe.db.get_value("Company", company, "default_letter_head") if company else None
 # Template company: Print Format bernama "Slip Gaji - <company>"; kalau tidak ada, bawaan DocType, lalu template standar.

@@ -6,12 +6,12 @@ user = frappe.session.user
 name = frappe.form_dict.get("name")
 decision = frappe.form_dict.get("decision")
 if decision != "approve" and decision != "reject":
-    frappe.throw("decision must be approve or reject")
+    frappe.throw(_("decision must be approve or reject"))
 if not name or not frappe.db.exists("Overtime Request", name):
-    frappe.throw("Overtime request not found")
+    frappe.throw(_("Overtime request not found"))
 req = frappe.get_doc("Overtime Request", name)
 if req.status != "pending":
-    frappe.throw("This overtime request has already been decided")
+    frappe.throw(_("This overtime request has already been decided"))
 is_hr = user == "Administrator" or len(
     frappe.get_all(
         "Has Role",
@@ -28,7 +28,7 @@ mine = frappe.get_all("Employee", filters={"user_id": user}, fields=["name"], li
 if mine and mine[0].name == req.employee and user != "Administrator":
     allowed = False
 if not allowed:
-    frappe.throw("You are not the direct supervisor of the requester", frappe.PermissionError)
+    frappe.throw(_("You are not the direct supervisor of the requester"), frappe.PermissionError)
 status = "approved" if decision == "approve" else "rejected"
 frappe.db.set_value("Overtime Request", name, "status", status)
 target = frappe.db.get_value("Employee", req.employee, "user_id")
@@ -38,8 +38,8 @@ if target:
             "doctype": "Notification Log",
             "type": "Alert",
             "for_user": target,
-            "subject": "Your overtime request was " + status,
-            "email_content": str(req.date) + ": " + str(req.hours) + " hours",
+            "subject": _("Your overtime request was approved" if status == "approved" or status == "Approved" else "Your overtime request was rejected", frappe.db.get_value("User", target, "language")),
+            "email_content": _("{0}: {1} hours", frappe.db.get_value("User", target, "language")).replace("{0}", str(req.date)).replace("{1}", str(req.hours)),
             "document_type": "Overtime Request",
             "document_name": name,
         }

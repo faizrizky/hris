@@ -6,10 +6,10 @@ is_hr = user == "Administrator" or len(
                                         "role": ["in", ["HR User", "HR Manager"]]}, limit_page_length=1)
 ) > 0
 if not is_hr:
-    frappe.throw("Only HR can review profile changes", frappe.PermissionError)
+    frappe.throw(_("Only HR can review profile changes"), frappe.PermissionError)
 status = frappe.form_dict.get("status") or "Pending"
 if status not in ("Pending", "Approved", "Rejected", "all"):
-    frappe.throw("status must be Pending, Approved, Rejected or all")
+    frappe.throw(_("status must be Pending, Approved, Rejected or all"))
 filters = {}
 if status != "all":
     filters["status"] = status

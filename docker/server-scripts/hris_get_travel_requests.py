@@ -6,7 +6,7 @@
 if frappe.session.user != "Administrator" and not frappe.get_all(
     "Has Role", filters={"parent": frappe.session.user, "parenttype": "User", "role": "System Manager"}, limit_page_length=1
 ):
-    frappe.throw("Travel Request is not available", frappe.PermissionError)
+    frappe.throw(_("Travel Request is not available"), frappe.PermissionError)
 user = frappe.session.user
 scope = frappe.form_dict.get("scope")
 me = frappe.get_all("Employee", filters={"user_id": user, "status": "Active"}, fields=["name"], limit_page_length=1)

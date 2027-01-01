@@ -6,17 +6,17 @@
 if frappe.session.user != "Administrator" and not frappe.get_all(
     "Has Role", filters={"parent": frappe.session.user, "parenttype": "User", "role": "System Manager"}, limit_page_length=1
 ):
-    frappe.throw("Travel Request is not available", frappe.PermissionError)
+    frappe.throw(_("Travel Request is not available"), frappe.PermissionError)
 user = frappe.session.user
 name = frappe.form_dict.get("name")
 decision = frappe.form_dict.get("decision")
 if decision != "approve" and decision != "reject":
-    frappe.throw("decision must be approve or reject")
+    frappe.throw(_("decision must be approve or reject"))
 if not name or not frappe.db.exists("Travel Request", name):
-    frappe.throw("Travel request not found")
+    frappe.throw(_("Travel request not found"))
 req = frappe.get_doc("Travel Request", name)
 if req.docstatus != 0 or req.custom_rejected:
-    frappe.throw("This travel request has already been decided")
+    frappe.throw(_("This travel request has already been decided"))
 is_hr = user == "Administrator" or len(
     frappe.get_all(
         "Has Role",
@@ -33,7 +33,7 @@ mine = frappe.get_all("Employee", filters={"user_id": user}, fields=["name"], li
 if mine and mine[0].name == req.employee and user != "Administrator":
     allowed = False
 if not allowed:
-    frappe.throw("You are not the direct supervisor of the requester", frappe.PermissionError)
+    frappe.throw(_("You are not the direct supervisor of the requester"), frappe.PermissionError)
 if decision == "reject":
     frappe.db.set_value("Travel Request", name, "custom_rejected", 1)
     status = "rejected"
@@ -48,8 +48,8 @@ if target:
             "doctype": "Notification Log",
             "type": "Alert",
             "for_user": target,
-            "subject": "Your travel request was " + status,
-            "email_content": str(req.custom_destination) + ": " + str(req.custom_from_date) + " to " + str(req.custom_to_date),
+            "subject": _("Your travel request was approved" if status.lower() == "approved" else "Your travel request was rejected", frappe.db.get_value("User", target, "language")),
+            "email_content": _("{0}: {1} to {2}", frappe.db.get_value("User", target, "language")).replace("{0}", str(req.custom_destination)).replace("{1}", str(req.custom_from_date)).replace("{2}", str(req.custom_to_date)),
             "document_type": "Travel Request",
             "document_name": name,
         }

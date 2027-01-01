@@ -5,23 +5,23 @@
 # @include: _lib/face_lib.py
 user = frappe.session.user
 if user != "Administrator" and not (user in fl_hr_users()):
-    frappe.throw("Only HR can decide face registrations", frappe.PermissionError)
+    frappe.throw(_("Only HR can decide face registrations"), frappe.PermissionError)
 fd = frappe.form_dict
 name = fd.get("name")
 decision = fd.get("decision")
 note = (fd.get("note") or "").strip()
 if decision != "approve" and decision != "reject":
-    frappe.throw("decision must be approve or reject")
+    frappe.throw(_("decision must be approve or reject"))
 if not name or not frappe.db.exists("Face Enrollment", name):
-    frappe.throw("Face registration not found")
+    frappe.throw(_("Face registration not found"))
 doc = frappe.get_doc("Face Enrollment", name)
 if doc.status != "Pending":
-    frappe.throw("This registration has already been decided")
+    frappe.throw(_("This registration has already been decided"))
 target = frappe.db.get_value("Employee", doc.employee, "user_id")
 if target == user and user != "Administrator":
-    frappe.throw("You cannot decide your own face registration. Another HR member must do it.", frappe.PermissionError)
+    frappe.throw(_("You cannot decide your own face registration. Another HR member must do it."), frappe.PermissionError)
 if decision == "reject" and not note:
-    frappe.throw("A note is required when rejecting")
+    frappe.throw(_("A note is required when rejecting"))
 if decision == "approve":
     for o in frappe.get_all("Face Enrollment", filters={"employee": doc.employee, "status": "Active"},
                             fields=["name", "selfie"], limit_page_length=20):
@@ -40,7 +40,7 @@ if selfie and decision == "reject":
     for f in frappe.get_all("File", filters={"file_url": selfie, "attached_to_name": name}, fields=["name"], limit_page_length=5):
         frappe.delete_doc("File", f.name, ignore_permissions=True, force=True)
 word = "approved" if decision == "approve" else "rejected"
-fl_notify(target, "Your face registration was " + word,
-          note or ("You can now clock in with face verification." if decision == "approve" else "Please register again."),
+fl_notify(target, _("Your face registration was approved" if decision == "approve" else "Your face registration was rejected", frappe.db.get_value("User", target, "language")),
+          note or _("You can now clock in with face verification." if decision == "approve" else "Please register again.", frappe.db.get_value("User", target, "language")),
           "Face Enrollment", name)
 frappe.response["message"] = {"name": name, "status": "Active" if decision == "approve" else "Rejected"}

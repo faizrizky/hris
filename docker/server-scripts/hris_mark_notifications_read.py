@@ -35,11 +35,11 @@ for r in rows:
     subj = nt_teks(r.subject)
     low = subj.lower()
     tone = "info"
-    if "approved" in low:
+    if "approved" in low or "disetujui" in low:
         tone = "ok"
-    elif "rejected" in low:
+    elif "rejected" in low or "ditolak" in low:
         tone = "bad"
-    elif "waiting" in low or "requested" in low or "needs review" in low:
+    elif "waiting" in low or "requested" in low or "needs review" in low or "menunggu" in low or "perlu ditinjau" in low or "mengajukan" in low:
         tone = "warn"
     file_url = None
     file_name = None

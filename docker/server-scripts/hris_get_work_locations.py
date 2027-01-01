@@ -4,7 +4,7 @@
 me = frappe.get_all("Employee", filters={"user_id": frappe.session.user, "status": "Active"},
                     fields=["name"], limit_page_length=1)
 if not me:
-    frappe.throw("This account is not linked to an active employee")
+    frappe.throw(_("This account is not linked to an active employee"))
 today = frappe.utils.getdate(frappe.utils.get_datetime_in_timezone(frappe.utils.get_system_timezone()))
 names = frappe.get_all("Shift Assignment",
                        filters={"employee": me[0].name, "docstatus": 1, "status": "Active",
